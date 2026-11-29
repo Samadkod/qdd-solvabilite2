@@ -269,11 +269,17 @@ EXTENSIONS = [
                   'sas/sorties/verification_sas.csv dans resultats_sas/.',
          prerequis='Exécution SAS par le propriétaire (valeurs attendues inchangées depuis le 21/10/2026).',
          effort='Faible'),
-    dict(id='E14', statut='En attente de décision', titre='Assistant : historique durable et notes sur les réponses',
-         pourquoi='Retrouver ses conversations d’une visite à l’autre, noter les réponses pour améliorer l’assistant.',
-         prerequis='Base de données extérieure (par exemple PostgreSQL hébergé) et connexion des utilisateurs '
-                   '(compte Google ou Microsoft) ; information des utilisateurs et durée de conservation des questions. '
-                   'Deux comptes à créer par le propriétaire ; à décider selon l’usage réel.', effort='Moyen'),
+    dict(id='E14', statut='Plus tard', titre='Connexion Google facultative, assistant limité sans compte, historique',
+         pourquoi='Décision du propriétaire (29/11/2026) : sans connexion, tout le site, les réponses préparées et '
+                  'l’assistant en direct limité à 2 ou 3 questions par visite (un recruteur voit tout sans rien faire) ; '
+                  'avec une connexion Google facultative, plus de questions, l’historique conservé (base Neon), puis '
+                  'les rôles (lecteur, responsable de contrôle, administrateur QDD).',
+         prerequis='Identifiant de connexion créé par le propriétaire dans la console Google Cloud, collé dans les '
+                   'secrets Streamlit ; base Neon pour l’historique.', effort='Moyen'),
+    dict(id='E37', statut='Plus tard', titre='Page d’accueil « En 1 minute » pour les recruteurs',
+         pourquoi='Qui je suis et le poste visé, ce que l’application prouve en trois points, parcours de 60 secondes '
+                  '(Synthèse, une anomalie et sa preuve, une question à l’assistant), fiche d’une page en PDF.',
+         prerequis='Texte de présentation validé par le propriétaire.', effort='Faible'),
     dict(id='F17', statut='Fait', titre='Rapprochement avec la notice ACPR QDD',
          pourquoi='Référentiel des contrôles complété (risque, réalisation, mode opératoire), contrôle de niveau 2, '
                   'données en défaut archivées avec empreinte, fiche d’ajustement, origine des données externes, '
