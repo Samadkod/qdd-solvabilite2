@@ -45,6 +45,7 @@ from assurance_style import appliquer_style, bandeau, comportement_interface, co
 from chargement import SEUIL_VARIATION, execution as executer_controles, volumetrie
 from assurance_feuille import afficher_feuille_de_route
 from evaluation_projet import afficher as afficher_avis_projet
+from securite import afficher as afficher_securite
 from operations_qdd.ui import afficher_diagnostic, afficher_impact, afficher_resolution, afficher_dossier
 from lignes_anomalie import afficher_lignes, afficher_regles, lignes as lignes_en_anomalie, referentiel
 from synthese import tuiles
@@ -145,6 +146,8 @@ PAGES = {
     "atelier": ("Se former", "Atelier QDD", ":material/quiz:", "Résolution fictive et atelier de révision conservé."),
     "entreprise": ("Technique", "Mise en place en entreprise", ":material/business_center:",
                    "Ce qu'il faut changer une fois, puis faire chaque trimestre, pour faire tourner la chaîne SAS sur les vraies données."),
+    "securite": ("Technique", "Sécurité et passage en entreprise", ":material/shield_lock:",
+                 "Ce qui protège le site public, ce qu'il ne fait pas, et ce que la version entreprise apportera."),
     "code": ("Technique", "Code SAS / SQL", ":material/terminal:", "La version production en SAS / PROC SQL et les 20 contrôles SQL."),
 }
 
@@ -504,4 +507,5 @@ def page_code() -> None:
     "acpr": lambda: afficher_constats_acpr(c, aller, PAGES),
     "glossaire": lambda: afficher_glossaire(aller, PAGES),
     "entreprise": afficher_passage_entreprise,
+    "securite": afficher_securite,
 }[page]()

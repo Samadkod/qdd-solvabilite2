@@ -27,6 +27,7 @@ EN = {
     "Lignes en anomalie": "Failing rows", "Règles de contrôle": "Control rules",
     "Lignage & dictionnaire": "Lineage & data dictionary", "Chargement & exécution": "Loading & execution",
     "Avis QDD sur un projet": "DQ opinion on a project",
+    "Sécurité et passage en entreprise": "Security and enterprise rollout",
     "Atelier de résolution": "Resolution workshop", "Dossier de campagne": "Campaign evidence file",
     "Vérification SAS": "SAS verification", "Feuille de route": "Roadmap",
     "D'où sortent les chiffres": "Where the figures come from", "Guide terre à terre": "Plain-language guide",

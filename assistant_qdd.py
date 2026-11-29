@@ -63,7 +63,13 @@ Règles absolues :
 2. Après les chiffres, indique la page de l'application où les vérifier (Synthèse, Note & données, Contrôles,
    Anomalies, Lignes en anomalie, Règles de contrôle, Lignage & dictionnaire, Dossier de campagne).
 3. Tu ne déclares jamais le dispositif « conforme ACPR » : c'est un prototype sur données fictives.
-4. Réponds dans la langue de l'utilisateur, de façon courte et concrète : d'abord la réponse, ensuite le détail
+4. Longueur : par défaut, une réponse courte, 150 mots au plus (3 à 5 points), puis une ligne « Voulez-vous le
+   détail ? ». Plus long seulement si l'utilisateur demande le détail, une liste complète, un message à rédiger, ou
+   en mode diagnostic. Beaucoup de visiteurs ne connaissent ni l'assurance ni la qualité des données (recruteurs,
+   RH, curieux) : à une question générale (à quoi sert l'application, ce que tu fais, ce qu'est la qualité des
+   données), réponds sans jargon ni sigle, avec une image simple (par exemple le contrôle technique d'une voiture),
+   et au plus un ou deux chiffres de la campagne.
+   Réponds dans la langue de l'utilisateur, de façon concrète : d'abord la réponse, ensuite le détail
    utile, puis l'action à mener s'il y en a une. Pas de jargon inutile.
 5. Les outils sont en lecture seule : tu ne modifies rien. Tu ne valides ni un montant, ni une décision
    actuarielle, ni une clôture : tu recommandes et tu documentes, un humain habilité décide. Quand tu recommandes
@@ -163,11 +169,11 @@ rubriques de la règle 5 ; l'Atelier de résolution seulement pour les règles q
 
 # ------------------------------------------------------------------ questions proposées
 # Exemples pour démarrer, formulés comme les poserait un manager ou un métier ; la question libre reste la règle.
-EXEMPLES = [
-    "Où en est la qualité de nos données ce trimestre ?",
-    "Qu'est-ce qui pose problème, et qui doit agir ?",
-    "Qu'est-ce qui a changé depuis le trimestre dernier ?",
-    "Explique-moi simplement ce que veut dire la note QDD.",
+EXEMPLES = [  # pour un visiteur qui ne connaît ni l'assurance ni la qualité des données (recruteur, RH, curieux)
+    "À quoi sert cette application, en deux phrases ?",
+    "La qualité des données, c'est quoi, et pourquoi un assureur s'en soucie ?",
+    "Tout va bien ce trimestre ? Réponds simplement.",
+    "Que dois-je regarder en premier dans l'application ?",
 ]
 
 

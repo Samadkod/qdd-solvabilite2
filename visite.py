@@ -33,6 +33,9 @@ USAGES = {
     "projet": ("Déclarer ce qu'un projet informatique touche (systèmes, flux) : données critiques, contrôles à "
                "rejouer, étapes sans contrôle, états QRT, niveau de risque par règles écrites, exigences de recette "
                "et fiche d'avis QDD en PDF.", "Quand un projet change un outil ou un flux (notice ACPR, point 18)."),
+    "securite": ("Ce qui protège le site public (données fictives, secrets, assistant en lecture seule, budget, "
+                 "preuves), ce qu'il ne fait pas, et le tableau du passage en entreprise.",
+                 "Pour répondre à « et la sécurité ? » en entretien, ou préparer la version entreprise."),
     "resolution": ("Proposer une correction sur une copie des données, relancer les 20 contrôles, faire valider "
                    "par une autre personne, exporter la preuve. La campagne de référence n'est jamais modifiée.",
                    "Pour montrer comment une anomalie se corrige et se prouve."),

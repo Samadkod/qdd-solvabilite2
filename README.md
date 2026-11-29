@@ -104,3 +104,6 @@ Prototype sur données fictives : ce rapprochement ne vaut pas attestation de co
 - Une donnée critique à dire d'expert reçoit par convention la sensibilité moyenne : c'est un choix à valider.
 - Les états QRT sont simplifiés ; ils ne suivent pas la taxonomie EIOPA.
 - Le script Qlik et le gabarit ODBC sont fournis non testés, faute de Qlik et de bases distantes dans l'environnement.
+
+## Licence
+Tous droits réservés (voir `LICENSE`) : le dépôt est public pour être consulté, pas pour être réutilisé.
