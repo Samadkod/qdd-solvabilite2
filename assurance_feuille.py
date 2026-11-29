@@ -292,8 +292,8 @@ EXTENSIONS = [
     dict(id='E37', statut='Plus tard', titre='Page d’accueil « En 1 minute » pour les recruteurs',
          pourquoi='Qui je suis et le poste visé, ce que l’application prouve en trois points, parcours de 60 secondes '
                   '(Synthèse, une anomalie et sa preuve, une question à l’assistant), fiche d’une page en PDF.',
-         prerequis='Validé le 29/11/2026 : nom, « J’ai conçu et développé », lien LinkedIn (adresse à fournir), '
-                   'ligne SAS / Python après E35 ; même présentation que la fiche de l’assistant, page d’accueil.',
+         prerequis='Validé le 29/11/2026 : nom, « J’ai conçu et développé », lien LinkedIn (linkedin.com/in/skodon), '
+                   'ligne SAS / Python après E35 ; forme de la fiche de l’assistant, missions du poste en colonnes de cartes (forme de la feuille de route), page d’accueil.',
          effort='Faible'),
     dict(id='F17', statut='Fait', titre='Rapprochement avec la notice ACPR QDD',
          pourquoi='Référentiel des contrôles complété (risque, réalisation, mode opératoire), contrôle de niveau 2, '
