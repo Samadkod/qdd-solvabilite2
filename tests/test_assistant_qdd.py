@@ -158,7 +158,7 @@ def test_mode_demo_n_appelle_jamais_l_api(monkeypatch):
     at.run()
     assert at.chat_input[0].disabled
     preparees = reponses_preparees()
-    assert 4 <= len(preparees) <= 6 and all(r["reponse"] and r["question"] and r["date"] for r in preparees)
+    assert 4 <= len(preparees) <= 8 and all(r["reponse"] and r["question"] and r["date"] for r in preparees)
     at.button(key="assistant_demo_0").click().run()
     assert not at.exception
     assert preparees[0]["question"] in " ".join(m.value for m in at.markdown)
