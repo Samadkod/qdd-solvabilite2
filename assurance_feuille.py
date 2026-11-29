@@ -276,6 +276,13 @@ EXTENSIONS = [
                   'les rôles (lecteur, responsable de contrôle, administrateur QDD).',
          prerequis='Identifiant de connexion créé par le propriétaire dans la console Google Cloud, collé dans les '
                    'secrets Streamlit ; base Neon pour l’historique.', effort='Moyen'),
+    dict(id='E38', statut='Plus tard', titre='Rendre l’assureur fictif générique : assurance IARD',
+         pourquoi='Demande du propriétaire (29/11/2026) : retirer BTP et « dommages », qui situent le type '
+                  'd’entreprise. Proposé : Assurance IARD ; RC décennale → RC générale ; dommages-ouvrage → '
+                  'multirisque biens ; code activité BTP → code activité. Données régénérées, parités revérifiées, '
+                  'mêmes chiffres attendus.',
+         prerequis='Noms des segments et sort des archives à valider ; exécution SAS (E35) à faire après.',
+         effort='Moyen'),
     dict(id='E37', statut='Plus tard', titre='Page d’accueil « En 1 minute » pour les recruteurs',
          pourquoi='Qui je suis et le poste visé, ce que l’application prouve en trois points, parcours de 60 secondes '
                   '(Synthèse, une anomalie et sa preuve, une question à l’assistant), fiche d’une page en PDF.',
