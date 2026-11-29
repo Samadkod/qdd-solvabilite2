@@ -151,12 +151,11 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
-    dict(id='F44', statut='Fait', titre='Sécurité, licence, assistant plus court et pour débutants',
+    dict(id='F44', statut='Fait', titre='Sécurité, assistant plus court et pour débutants',
          pourquoi='Page « Sécurité et passage en entreprise » (ce qui protège le site public, ses limites, tableau '
-                  'de la version entreprise ; limites de l’assistant lues dans son code) ; licence « tous droits '
-                  'réservés ». Assistant : réponses de 150 mots au plus par défaut, détail sur demande ; exemples '
+                  'de la version entreprise ; limites de l’assistant lues dans son code). Assistant : réponses de 150 mots au plus par défaut, détail sur demande ; exemples '
                   'pensés pour un visiteur qui ne connaît ni l’assurance ni la qualité des données.',
-         prerequis='Tests sur la page et la licence.', effort='—'),
+         prerequis='Tests sur la page.', effort='—'),
     dict(id='F43', statut='Fait', titre='Assistant : réponses préparées et mode démo ; feuille de route en colonnes',
          pourquoi='Étape 1 de la refonte (audit du 28/11/2026). Cinq réponses réelles de l’assistant, enregistrées et '
                   'revérifiées, se lisent sans aucun appel ni coût. Mode démo sans clé, ou si le propriétaire met '

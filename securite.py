@@ -28,8 +28,8 @@ def mesures() -> list[tuple[str, str]]:
                             f"et {LIGNES_MAX} lignes au plus. Ne jamais y joindre de données réelles."),
         ("Conservation", "Aucune base de données : corrections, validations et conversations disparaissent à la "
                          "fin de la visite."),
-        ("Code", "Dépôt public pour la transparence, sous licence « tous droits réservés » : lecture permise, "
-                 "réutilisation interdite sans accord."),
+        ("Code", "Dépôt public pour la transparence : on peut le lire, pas le modifier sans les accès du "
+                 "propriétaire."),
         ("Qualité du code", "Tests automatiques à chaque modification (calculs, parité Python / SQL / JavaScript / "
                             "Excel, pages, assistant sans appel réel)."),
     ]
