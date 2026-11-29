@@ -276,6 +276,12 @@ EXTENSIONS = [
                   'les rôles (lecteur, responsable de contrôle, administrateur QDD).',
          prerequis='Identifiant de connexion créé par le propriétaire dans la console Google Cloud, collé dans les '
                    'secrets Streamlit ; base Neon pour l’historique.', effort='Moyen'),
+    dict(id='E39', statut='Plus tard', titre='Synthèse : barre de la note à échelle agrandie mieux signalée',
+         pourquoi='Remarque du propriétaire (29/11/2026) : la barre va de 95 à 100 % sur toute la largeur, ce qui '
+                  'grossit des écarts de quelques dixièmes de point. Garder le zoom (sans lui, note, objectif et N-1 '
+                  'se superposent) mais l’annoncer (« échelle agrandie », coupure au début de la barre) et raccourcir '
+                  'la barre ; l’écart réel reste écrit en clair.',
+         prerequis='Aucun calcul changé.', effort='Faible'),
     dict(id='E38', statut='Plus tard', titre='Rendre l’assureur fictif générique : assurance IARD',
          pourquoi='Demande du propriétaire (29/11/2026) : retirer BTP et « dommages », qui situent le type '
                   'd’entreprise. Proposé : Assurance IARD ; RC décennale → RC générale ; dommages-ouvrage → '
