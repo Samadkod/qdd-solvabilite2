@@ -23,6 +23,9 @@ USAGES = {
              "comité, un audit ou à la prise de poste, pour situer le dispositif."),
     "lignes": ("Les lignes fautives elles-mêmes (contrat, sinistre, titre), avec un message en clair, et leurs "
                "regroupements.", "Pour transmettre à un propriétaire exactement quoi corriger."),
+    "graves": ("Les gros sinistres (au-delà d'un seuil de provision) vérifiés un par un : contrôles de l'application, "
+               "comparaison à l'entrepôt, part des provisions, responsable de chaque constat.",
+               "Pour une revue des dossiers les plus lourds, avant un arrêté ou un comité."),
     "regles": ("Le catalogue des 20 contrôles : ce que chacun vérifie, sa famille, son responsable.",
                "Pour présenter le dispositif ou ajouter un contrôle."),
     "lignage": ("Le trajet de chaque donnée (gestion, entrepôt, actuariat, SCR), les passages sans contrôle, le "

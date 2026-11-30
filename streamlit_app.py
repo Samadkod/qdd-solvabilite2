@@ -47,6 +47,7 @@ from assurance_feuille import afficher_feuille_de_route
 from evaluation_projet import afficher as afficher_avis_projet
 from securite import afficher as afficher_securite
 from accueil import afficher as afficher_accueil
+from sinistres_graves import afficher as afficher_graves
 from acces import PRIVEES, est_dev, visible, zone_dev
 from operations_qdd.ui import afficher_diagnostic, afficher_impact, afficher_resolution, afficher_dossier
 from lignes_anomalie import afficher_lignes, afficher_regles, lignes as lignes_en_anomalie, referentiel
@@ -120,6 +121,8 @@ PAGES = {
                  "Pour chaque responsable : ce qui lui revient, et le message prêt à envoyer."),
     "lignes": ("Pilotage QDD", "Lignes en anomalie", ":material/table_rows:",
                "Chaque ligne en erreur, contrôle par contrôle : quoi corriger, exactement."),
+    "graves": ("Pilotage QDD", "Sinistralité grave", ":material/priority_high:",
+               "Les gros dossiers de sinistres, vérifiés un par un."),
     "regles": ("Pilotage QDD", "Règles de contrôle", ":material/rule:",
                "Le catalogue des 20 contrôles : famille, message, responsable, état dans la campagne."),
     "lignage": ("Pilotage QDD", "Lignage & dictionnaire", ":material/account_tree:",
@@ -512,6 +515,7 @@ def page_code() -> None:
     "assistant": lambda: afficher_assistant(c, camps[:k + 1], var, base_fictive()),
     "fiche_assistant": lambda: afficher_fiche_assistant(aller, bool(cle_api())),
     "lignes": lambda: afficher_lignes(c, base_fictive()),
+    "graves": lambda: afficher_graves(c, base_fictive(), aller),
     "regles": lambda: afficher_regles(c, base_fictive()),
     "donnees": page_donnees,
     "controles": page_controles,

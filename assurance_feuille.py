@@ -151,6 +151,15 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F49', statut='Fait', titre='Sinistralité grave : les gros dossiers vérifiés un par un',
+         pourquoi='Mission « sinistralité grave » : au-delà d’un seuil de provision (500 000 € par défaut, '
+                  'réglable), chaque dossier est vérifié avec les contrôles de l’application (C04 à C07, repris de '
+                  '« Lignes en anomalie ») et des vérifications propres aux gros dossiers (entrepôt ligne à ligne, '
+                  'déclaration après l’arrêté, règlements négatifs) ; part des provisions, concentration, responsable '
+                  'de chaque constat, export. Fiche en tête de page. Campagne N : 188 dossiers graves, 27 % des '
+                  'provisions, 13 en anomalie.',
+         prerequis='Suivi d’un arrêté à l’autre écarté : les données fictives tirent les montants '
+                   'indépendamment à chaque arrêté. Hors note QDD.', effort='—'),
     dict(id='F48', statut='Fait', titre='Application plus légère : ouverture sur la Synthèse, espace développement',
          pourquoi='Retour d’un visiteur (« ça fait portfolio », « c’est chargé »). L’application s’ouvre sur la '
                   'Synthèse ; la présentation devient « À propos du projet », en bas du menu et en pied de chaque '
@@ -257,12 +266,6 @@ EXTENSIONS = [
          prerequis='Documents de l’ACPR lus en entier ; les 15 citations vérifiées mot pour mot dans les textes. Les '
                    'enquêtes sont déclaratives (rappel de l’ACPR) ; les constats propres à un organisme restent '
                    'confidentiels et internes.', effort='—'),
-    dict(id='E29', statut='Plus tard', titre='Sinistralité grave : qualité des données des gros sinistres',
-         pourquoi='Mission « sinistralité grave » : isoler les sinistres au-dessus d’un seuil et vérifier leurs '
-                  'données une à une (dates, provision, règlements, segment), car une erreur sur un gros dossier '
-                  'pèse lourd dans les provisions.',
-         prerequis='Analyse hors note (aucune valeur de référence ne bouge) ; seuil de gravité à fixer avec '
-                   'l’actuariat.', effort='Moyen'),
     dict(id='E30', statut='Plus tard', titre='Données de l’ORSA et de la tarification',
          pourquoi='Missions « études prospectives (ORSA) » et « analyses tarifaires » : identifier les données qui les '
                   'alimentent et leurs contrôles.',

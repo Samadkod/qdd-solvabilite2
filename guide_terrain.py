@@ -77,7 +77,7 @@ MISSIONS = [
      "Assister à une revue de provisions et noter quelles données y entrent"),
     ("Travaux actuariels", "Études prospectives (ORSA), analyses tarifaires, sinistralité grave",
      "Contribuer avec des données fiables aux projections, aux tarifs et au suivi des très gros sinistres",
-     ["guide"], "À développer",
+     ["graves", "guide"], "Partiel",
      "Demander quelles données alimentent l'ORSA, la tarification et le suivi des sinistres graves"),
     ("Travaux actuariels", "Contribuer aux contrôles, analyses et documentation associées",
      "Mettre les contrôles et leur documentation au service des travaux de l'actuariat",
@@ -107,7 +107,7 @@ PROFIL = [
 ]
 COUVERTURES_MISSION = ["Couvert", "Partiel", "À développer"]
 TITRES_PAGES = {"synthese": "Synthèse", "donnees": "Note & données", "controles": "Contrôles", "anomalies": "Anomalies",
-                "relances": "Relances", "lignes": "Lignes en anomalie", "regles": "Règles de contrôle",
+                "relances": "Relances", "lignes": "Lignes en anomalie", "graves": "Sinistralité grave", "regles": "Règles de contrôle",
                 "lignage": "Lignage & dictionnaire", "chargement": "Chargement & exécution", "projet": "Avis QDD sur un projet",
                 "resolution": "Atelier de résolution", "dossier": "Dossier de campagne", "verif_sas": "Vérification SAS",
                 "assistant": "Assistant QDD", "guide": "Guide terre à terre", "glossaire": "Glossaire",
