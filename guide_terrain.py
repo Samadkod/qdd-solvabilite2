@@ -233,18 +233,28 @@ def _essentiel(c: dict) -> None:
         "| Le carnet d'entretien | Le **registre des anomalies** et le **journal** |")
 
     st.header("Une campagne, étape par étape")
-    st.markdown(
-        "Une **campagne**, c'est le contrôle complet à une date d'arrêté (fin de trimestre). "
-        "Voici ce qui se passe, et le programme SAS qui le fait (*Documentation → Code SAS / SQL*) :\n\n"
-        "| # | Ce qu'on fait | En clair | Programme |\n"
-        "|---|---|---|---|\n"
-        "| 1 | Paramétrer et se connecter | Date d'arrêté, seuils, accès aux bases (ODBC en production) | `00_config.sas` |\n"
-        "| 2 | Récupérer les données | Ici, les fichiers fictifs ; en entreprise, les bases de gestion, comptabilité, actuariat | `01_import_demo.sas` |\n"
-        "| 3 | Lancer les contrôles | Les 20 contrôles tournent tout seuls | `02_controles.sas` |\n"
-        "| 4 | Calculer les notes | Note par donnée, note globale, comparaison aux minimums, explication de la variation | `03_campagne.sas`, `04_variation.sas` |\n"
-        "| 5 | Ouvrir ou fermer les anomalies | Nouveau problème : on l'ouvre. Problème corrigé et recontrôlé : on le ferme | `06_gouvernance.sas` |\n"
-        "| 6 | Publier | Rapport, tableau de bord Qlik, journal d'exécution | `05_rapport.sas`, `07_export_qlik.sas` |\n"
-        "| 7 | Faire agir | Envoyer à chaque propriétaire ses anomalies, suivre les échéances, présenter en comité | *humain* |\n")
+    from acces import est_dev
+    etapes = [
+        ("Paramétrer et se connecter", "Date d'arrêté, seuils, accès aux bases (ODBC en production)", "`00_config.sas`"),
+        ("Récupérer les données", "Ici, les fichiers fictifs ; en entreprise, les bases de gestion, comptabilité, "
+         "actuariat", "`01_import_demo.sas`"),
+        ("Lancer les contrôles", "Les 20 contrôles tournent tout seuls", "`02_controles.sas`"),
+        ("Calculer les notes", "Note par donnée, note globale, comparaison aux minimums, explication de la variation",
+         "`03_campagne.sas`, `04_variation.sas`"),
+        ("Ouvrir ou fermer les anomalies", "Nouveau problème : on l'ouvre. Problème corrigé et recontrôlé : on le "
+         "ferme", "`06_gouvernance.sas`"),
+        ("Publier", "Rapport, tableau de bord Qlik, journal d'exécution", "`05_rapport.sas`, `07_export_qlik.sas`"),
+        ("Faire agir", "Envoyer à chaque propriétaire ses anomalies, suivre les échéances, présenter en comité",
+         "*humain*"),
+    ]
+    dev = est_dev()  # la colonne des programmes SAS et le renvoi au code sont réservés à l'espace développement
+    entete = ("Voici ce qui se passe, et le programme SAS qui le fait (*Documentation → Code SAS / SQL*) :"
+              if dev else "Voici ce qui se passe :")
+    lignes = ["| # | Ce qu'on fait | En clair |" + (" Programme |" if dev else ""),
+              "|---|---|---|" + ("---|" if dev else "")]
+    lignes += [f"| {k} | {a} | {b} |" + (f" {c} |" if dev else "") for k, (a, b, c) in enumerate(etapes, 1)]
+    st.markdown("Une **campagne**, c'est le contrôle complet à une date d'arrêté (fin de trimestre). " + entete
+                + "\n\n" + "\n".join(lignes) + "\n")
     st.caption("Les étapes 1 à 6 sont faites pour tourner sans intervention, à chaque arrêté : c'est là que se "
                "joue l'automatisation. L'étape 7 reste humaine : c'est là que se joue le rôle de pilote.")
 

@@ -49,3 +49,9 @@ def test_code_verifie():
         assert verifier("abc") and not verifier("abd") and not verifier("")
     finally:
         del os.environ["CODE_DEV"]
+
+
+def test_guide_sans_programmes_sas_pour_un_visiteur(monkeypatch):
+    texte = lambda at: " ".join(m.value for m in at.markdown)
+    assert "00_config.sas" not in texte(_ouvrir(monkeypatch, "secret-test", page="guide"))
+    assert "00_config.sas" in texte(_ouvrir(monkeypatch, "secret-test", page="guide", dev=True))
