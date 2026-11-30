@@ -11,9 +11,15 @@ from html import escape
 
 AUTEUR = "Samadou Kodon"
 LINKEDIN = "https://www.linkedin.com/in/skodon"
-POSTE = {"fr": "Analyste données · Qualité des données, migration, analyse de performance et segmentation",
-         "en": "Data analyst · Data quality, migration, performance analysis and segmentation"}
-OUTILS = ["SQL", "Python", "SAS", "Power BI"]
+POSTE = {"fr": "Data analyst · Qualité des données et migration · Modélisation statistique et machine learning",
+         "en": "Data analyst · Data quality and migration · Statistical modelling and machine learning"}
+PARCOURS = {"fr": "4 ans d'expérience (France et international) · Master Big Data & Data Science (major de promotion) "
+                  "· Master Analyse statistique et économique · Segmentation, scoring (régression logistique, GLM, "
+                  "forêts aléatoires), économétrie",
+            "en": "4 years' experience (France and abroad) · MSc Big Data & Data Science (top of class) · MSc "
+                  "Statistical and Economic Analysis · Segmentation, scoring (logistic regression, GLM, random "
+                  "forests), econometrics"}
+OUTILS = ["SQL", "Python", "SAS", "R", "Power BI"]
 BLOCS = {"Socle": "Le socle", "Qualité & gouvernance": "Qualité et gouvernance",
          "Optimisation & automatisation": "Optimisation", "Travaux actuariels": "Travaux actuariels"}
 TEXTES = {
@@ -118,7 +124,8 @@ def markdown(c: dict, lang: str = "fr") -> str:
     tx, ch = TEXTES[lang], chiffres(c)
     fait = [f.format(regles=ch["regles"], note=_pct(ch["note"], lang), objectif=_pct(ch["objectif"], lang))
             for f in tx["fait"]]
-    l = [f"# {AUTEUR}", "", f"**{POSTE[lang]}** · {LINKEDIN.replace('https://www.', '')}", "", tx["accroche"], "",
+    l = [f"# {AUTEUR}", "", f"**{POSTE[lang]}** · {LINKEDIN.replace('https://www.', '')}", "", PARCOURS[lang], "",
+         tx["accroche"], "",
          f"## {tx['probleme_t']}", "", tx["probleme"], "", f"## {tx['fait_t']}", ""]
     l += [f"- {x}" for x in fait] + ["", f"## {tx['montre_t']}", ""]
     l += [f"- {x}" for x in tx["montre"] + [ligne_sas(lang)]] + ["", f"## {tx['missions_t']}", ""]
@@ -139,7 +146,8 @@ def afficher(c: dict, aller, pages: dict) -> None:
     st.markdown(f'''<div class="qdd-fiche-hero">
   <div class="qdd-acc-surtitre">{tx["surtitre"]}</div>
   <div class="qdd-acc-titre">{AUTEUR}</div>
-  <div class="qdd-acc-texte"><b>{escape(POSTE[lang])}</b><br>{escape(tx["accroche"])}</div>
+  <div class="qdd-acc-texte"><b>{escape(POSTE[lang])}</b><br><span style="opacity:.8">{escape(PARCOURS[lang])}</span>
+  <br><br>{escape(tx["accroche"])}</div>
   <div class="qdd-fiche-tags">{"".join(f"<span>{o}</span>" for o in OUTILS)}<span>{escape(tx["fictif"])}</span></div>
 </div>''', unsafe_allow_html=True)
     g, d, _ = st.columns([1.2, 1.2, 2])
