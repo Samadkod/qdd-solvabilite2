@@ -11,15 +11,17 @@ from html import escape
 
 AUTEUR = "Samadou Kodon"
 LINKEDIN = "https://www.linkedin.com/in/skodon"
-POSTE = {"fr": "Analyste qualité des données · Solvabilité 2 (SAS, SQL)",
-         "en": "Data quality analyst · Solvency II (SAS, SQL)"}
+POSTE = {"fr": "Analyste données · Qualité des données, migration, analyse de performance et segmentation",
+         "en": "Data analyst · Data quality, migration, performance analysis and segmentation"}
+OUTILS = ["SQL", "Python", "SAS", "Power BI"]
 BLOCS = {"Socle": "Le socle", "Qualité & gouvernance": "Qualité et gouvernance",
          "Optimisation & automatisation": "Optimisation", "Travaux actuariels": "Travaux actuariels"}
 TEXTES = {
     "fr": {
-        "surtitre": "Présentation · en 1 minute",
-        "accroche": "J'ai conçu et développé cette application pour montrer, sur un assureur entièrement fictif, "
-                    "comment on rend fiables les chiffres d'un assureur.",
+        "surtitre": "Projet Solvabilité 2 · en 1 minute",
+        "accroche": "Projet personnel : j'ai conçu et développé cette application de qualité des données "
+                    "Solvabilité 2, sur un assureur entièrement fictif, pour montrer comment on rend fiables les "
+                    "chiffres d'un assureur.",
         "probleme_t": "Le problème",
         "probleme": "Un assureur met de l'argent de côté pour payer les sinistres. Le montant se calcule à partir de ses "
                     "données : si elles sont fausses, le montant l'est aussi, et l'autorité de contrôle le vérifie.",
@@ -33,15 +35,15 @@ TEXTES = {
         "montre_t": "Ce que ce projet montre de mon travail",
         "montre": ["La méthode : contrôles, suivi des anomalies, traçabilité de la donnée.",
                    "La rigueur : aucun chiffre sans source, des limites écrites noir sur blanc."],
-        "sas_ok": "Les outils du poste : la même campagne calculée en SAS et en Python donne les mêmes valeurs "
+        "sas_ok": "Les outils : la même campagne calculée en SAS et en Python donne les mêmes valeurs "
                   "({ok} sur {n}).",
-        "sas_sans": "Les outils du poste : une chaîne de production en SAS et SQL, comparée valeur par valeur au "
+        "sas_sans": "Les outils : une chaîne de production en SAS et SQL, comparée valeur par valeur au "
                     "moteur Python (page Vérification SAS).",
         "parcours_t": "À voir en 60 secondes",
         "parcours": [("La situation du trimestre", "synthese", ":material/dashboard:"),
                      ("Une erreur et sa preuve", "resolution", ":material/build:"),
                      ("Poser une question", "assistant", ":material/smart_toy:")],
-        "missions_t": "Les missions du poste, et où les voir",
+        "missions_t": "Ce que fait un analyste qualité des données Solvabilité 2, et où le voir",
         "missions_c": "{couvertes} missions sur {total} montrées dans l'application. Cliquez sur une carte.",
         "voir": "Voir",
         "entrer": "Entrer dans l'atelier",
@@ -50,9 +52,9 @@ TEXTES = {
         "fictif": "Données 100 % fictives. Aucune donnée réelle d'entreprise.",
     },
     "en": {
-        "surtitre": "Introduction · in 1 minute",
-        "accroche": "I designed and built this application to show, on an entirely fictitious insurer, how an "
-                    "insurer's figures are made reliable.",
+        "surtitre": "Solvency II project · in 1 minute",
+        "accroche": "Personal project: I designed and built this Solvency II data quality application, on an "
+                    "entirely fictitious insurer, to show how an insurer's figures are made reliable.",
         "probleme_t": "The problem",
         "probleme": "An insurer sets money aside to pay claims. The amount is computed from its data: if the data is "
                     "wrong, so is the amount, and the supervisor checks it.",
@@ -65,15 +67,15 @@ TEXTES = {
         "montre_t": "What this project shows about my work",
         "montre": ["Method: controls, issue tracking, data lineage.",
                    "Rigour: no figure without a source, limits written down."],
-        "sas_ok": "The tools of the job: the same campaign computed in SAS and in Python gives the same values "
+        "sas_ok": "The tools: the same campaign computed in SAS and in Python gives the same values "
                   "({ok} out of {n}).",
-        "sas_sans": "The tools of the job: a production chain in SAS and SQL, compared value by value with the "
+        "sas_sans": "The tools: a production chain in SAS and SQL, compared value by value with the "
                     "Python engine (SAS verification page).",
         "parcours_t": "See it in 60 seconds",
         "parcours": [("This quarter's situation", "synthese", ":material/dashboard:"),
                      ("An error and its evidence", "resolution", ":material/build:"),
                      ("Ask a question", "assistant", ":material/smart_toy:")],
-        "missions_t": "The job's missions, and where to see them",
+        "missions_t": "What a Solvency II data quality analyst does, and where to see it",
         "missions_c": "{couvertes} of {total} missions shown in the application (details in French). Click a card.",
         "voir": "See",
         "entrer": "Enter the workshop",
@@ -138,7 +140,7 @@ def afficher(c: dict, aller, pages: dict) -> None:
   <div class="qdd-acc-surtitre">{tx["surtitre"]}</div>
   <div class="qdd-acc-titre">{AUTEUR}</div>
   <div class="qdd-acc-texte"><b>{escape(POSTE[lang])}</b><br>{escape(tx["accroche"])}</div>
-  <div class="qdd-fiche-tags"><span>Solvabilité 2</span><span>SAS · SQL · Python</span><span>{escape(tx["fictif"])}</span></div>
+  <div class="qdd-fiche-tags">{"".join(f"<span>{o}</span>" for o in OUTILS)}<span>{escape(tx["fictif"])}</span></div>
 </div>''', unsafe_allow_html=True)
     g, d, _ = st.columns([1.2, 1.2, 2])
     if g.button(tx["entrer"], icon=":material/arrow_forward:", type="primary", key="accueil_entrer", width="stretch"):

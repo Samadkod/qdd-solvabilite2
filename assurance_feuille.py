@@ -155,7 +155,7 @@ EXTENSIONS = [
          pourquoi='Remarque du propriétaire : 95 à 100 % sur toute la largeur grossissait des écarts de quelques '
                   'dixièmes. Barre raccourcie, mention « échelle agrandie », coupure au début et explication au '
                   'survol ; aucun chiffre changé.', prerequis='—', effort='—'),
-    dict(id='F45', statut='Fait', titre='Page d’accueil « En 1 minute » pour les recruteurs',
+    dict(id='F45', statut='Fait', titre='Page d’accueil « En 1 minute » : le projet et son auteur',
          pourquoi='Première page du site : l’auteur et le poste visé, le problème en une phrase, ce que fait '
                   'l’application (chiffres lus dans le moteur), parcours de 60 secondes, missions du poste en cartes '
                   '(reprises du guide), fiche du projet en PDF, lien LinkedIn ; en français et en anglais. Forme de la '
