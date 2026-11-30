@@ -870,8 +870,9 @@ def _bandeau_compte(qui: dict | None, posees: int) -> None:
     import streamlit as st
     g, d = st.columns([4, 1.4], vertical_alignment="center")
     if qui:
-        g.caption(f":material/verified_user: Connecté{(' : ' + qui['nom']) if qui['nom'] else ''} · questions "
-                  "selon le budget de la visite. Aucune donnée de compte n'est conservée par l'application.")
+        g.markdown(f":green-badge[:material/verified_user: Connecté{(' : ' + qui['nom']) if qui['nom'] else ''}] "
+                   ":gray[· questions selon le budget de la visite. Aucune donnée de compte n'est conservée par "
+                   "l'application.]")
         d.button("Se déconnecter", icon=":material/logout:", key="assistant_logout", type="tertiary",
                  on_click=st.logout)
         return
