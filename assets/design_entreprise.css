@@ -133,6 +133,9 @@ button:focus-visible, a:focus-visible {outline: 2px solid #5ea2ef !important; ou
   transform: translateX(-5px) rotate(45deg);}
 .qdd-regle-note {position: absolute; top: -4px; width: 18px; height: 18px; border-radius: 50%; background: var(--qdd-accent);
   border: 3px solid #fff; box-shadow: 0 0 0 1px var(--qdd-accent); transform: translateX(-9px);}
+.qdd-regle, .qdd-regle-echelle, .qdd-regle-legende {max-width: 440px;}
+.qdd-regle-coupure {position: absolute; left: -3px; top: -4px; width: 8px; height: 18px; z-index: 1;
+  background: linear-gradient(115deg, transparent 40%, var(--qdd-surface) 40% 60%, transparent 60%);}
 .qdd-regle-echelle {display: flex; justify-content: space-between; font-size: .68rem; color: var(--qdd-gris);}
 .qdd-regle-legende {font-size: .76rem; color: var(--qdd-encre); margin-top: .5rem; font-variant-numeric: tabular-nums;}
 .qdd-regle-legende span {display: inline-block; vertical-align: middle; margin: 0 .3rem 0 .2rem;}

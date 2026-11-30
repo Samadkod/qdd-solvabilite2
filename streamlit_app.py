@@ -46,6 +46,7 @@ from chargement import SEUIL_VARIATION, execution as executer_controles, volumet
 from assurance_feuille import afficher_feuille_de_route
 from evaluation_projet import afficher as afficher_avis_projet
 from securite import afficher as afficher_securite
+from accueil import afficher as afficher_accueil
 from operations_qdd.ui import afficher_diagnostic, afficher_impact, afficher_resolution, afficher_dossier
 from lignes_anomalie import afficher_lignes, afficher_regles, lignes as lignes_en_anomalie, referentiel
 from synthese import tuiles
@@ -110,6 +111,8 @@ COULEUR = {"vert": "background-color:#DCF1E4;color:#22744A", "orange": "backgrou
 
 # page -> (rubrique, titre, icône, description)
 PAGES = {
+    "accueil": ("Présentation", "En 1 minute", ":material/waving_hand:",
+                "L'application et son auteur, en une minute."),
     "synthese": ("Pilotage QDD", "Synthèse", ":material/dashboard:", "Tout l'état de la campagne en un écran. Cliquez sur ↗ pour le détail."),
     "donnees": ("Pilotage QDD", "Note & données", ":material/monitoring:", "La note de chaque donnée, pourquoi elle a bougé et où sont les écarts."),
     "controles": ("Pilotage QDD", "Contrôles", ":material/fact_check:", "Liste de suivi : exécution, résultat, échéance et durée de chaque point de contrôle."),
@@ -157,7 +160,7 @@ MARQUE_SVG = ('<svg width="22" height="22" viewBox="0 0 24 24" fill="#0E5A69" st
 DOC = {"Comprendre", "Se former", "Technique"}  # rubriques rangées sous le bouton « Documentation »
 
 if "page" not in st.session_state:
-    demandee = st.query_params.get("page", "synthese")
+    demandee = st.query_params.get("page", "accueil")
     st.session_state["page"] = demandee if demandee in PAGES else "synthese"
 
 
@@ -239,6 +242,8 @@ c, prev = camps[k], camps[k - 1] if k > 0 else None
 rub, titre, icone, description = PAGES[page]
 if page == "synthese":
     bandeau(c["campagne"], pd.Timestamp(c["date"]))
+elif page == "accueil":
+    pass  # la page d'accueil a son propre en-tête (forme de la fiche de l'assistant), traduit
 else:
     entete_page(t(rub), t(titre), t(description), f"{t('Campagne')} {c['campagne']} · {pd.Timestamp(c['date']):%d/%m/%Y}",
                 c["campagne"], pd.Timestamp(c["date"]))
@@ -485,6 +490,7 @@ def page_code() -> None:
     "resolution": lambda: afficher_resolution(c, base_fictive(), {"methode_ecart": ecart, "ponderation_montant": montant}),
     "dossier": lambda: afficher_comite(c, prev, var if k == len(camps) - 1 else None) or afficher_dossier(c, prev, *_contexte(c, prev), xlsx, base_fictive(), {"methode_ecart": ecart, "ponderation_montant": montant}, ouvert=True),
     "synthese": page_synthese,
+    "accueil": lambda: afficher_accueil(c, aller, PAGES),
     "chargement": page_chargement,
     "projet": lambda: afficher_avis_projet(c),
     "verif_sas": afficher_verification_sas,

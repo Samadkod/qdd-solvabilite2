@@ -33,6 +33,8 @@ USAGES = {
     "projet": ("Déclarer ce qu'un projet informatique touche (systèmes, flux) : données critiques, contrôles à "
                "rejouer, étapes sans contrôle, états QRT, niveau de risque par règles écrites, exigences de recette "
                "et fiche d'avis QDD en PDF.", "Quand un projet change un outil ou un flux (notice ACPR, point 18)."),
+    "accueil": ("L'application et son auteur en une minute : le problème, ce qu'elle fait, le parcours de 60 "
+                "secondes, les missions du poste et la fiche du projet en PDF.", "En arrivant, ou pour la présenter."),
     "securite": ("Ce qui protège le site public (données fictives, secrets, assistant en lecture seule, budget, "
                  "preuves), ce qu'il ne fait pas, et le tableau du passage en entreprise.",
                  "Pour répondre à « et la sécurité ? » en entretien, ou préparer la version entreprise."),

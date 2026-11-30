@@ -151,6 +151,17 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F46', statut='Fait', titre='Synthèse : barre de la note à échelle agrandie signalée',
+         pourquoi='Remarque du propriétaire : 95 à 100 % sur toute la largeur grossissait des écarts de quelques '
+                  'dixièmes. Barre raccourcie, mention « échelle agrandie », coupure au début et explication au '
+                  'survol ; aucun chiffre changé.', prerequis='—', effort='—'),
+    dict(id='F45', statut='Fait', titre='Page d’accueil « En 1 minute » pour les recruteurs',
+         pourquoi='Première page du site : l’auteur et le poste visé, le problème en une phrase, ce que fait '
+                  'l’application (chiffres lus dans le moteur), parcours de 60 secondes, missions du poste en cartes '
+                  '(reprises du guide), fiche du projet en PDF, lien LinkedIn ; en français et en anglais. Forme de la '
+                  'fiche de l’assistant et de la feuille de route.',
+         prerequis='Ligne SAS chiffrée affichée seulement quand un résultat d’exécution est versionné (E35).',
+         effort='—'),
     dict(id='F44', statut='Fait', titre='Sécurité, assistant plus court et pour débutants',
          pourquoi='Page « Sécurité et passage en entreprise » (ce qui protège le site public, ses limites, tableau '
                   'de la version entreprise ; limites de l’assistant lues dans son code). Assistant : réponses de 150 mots au plus par défaut, détail sur demande ; exemples '
@@ -276,12 +287,6 @@ EXTENSIONS = [
                   'les rôles (lecteur, responsable de contrôle, administrateur QDD).',
          prerequis='Identifiant de connexion créé par le propriétaire dans la console Google Cloud, collé dans les '
                    'secrets Streamlit ; base Neon pour l’historique.', effort='Moyen'),
-    dict(id='E39', statut='Plus tard', titre='Synthèse : barre de la note à échelle agrandie mieux signalée',
-         pourquoi='Remarque du propriétaire (29/11/2026) : la barre va de 95 à 100 % sur toute la largeur, ce qui '
-                  'grossit des écarts de quelques dixièmes de point. Garder le zoom (sans lui, note, objectif et N-1 '
-                  'se superposent) mais l’annoncer (« échelle agrandie », coupure au début de la barre) et raccourcir '
-                  'la barre ; l’écart réel reste écrit en clair.',
-         prerequis='Aucun calcul changé.', effort='Faible'),
     dict(id='E38', statut='Plus tard', titre='Rendre l’assureur fictif générique : assurance IARD',
          pourquoi='Demande du propriétaire (29/11/2026) : retirer BTP et « dommages », qui situent le type '
                   'd’entreprise. Proposé : Assurance IARD ; RC décennale → RC générale ; dommages-ouvrage → '
@@ -289,12 +294,6 @@ EXTENSIONS = [
                   'mêmes chiffres attendus.',
          prerequis='Noms des segments et sort des archives à valider ; exécution SAS (E35) à faire après.',
          effort='Moyen'),
-    dict(id='E37', statut='Plus tard', titre='Page d’accueil « En 1 minute » pour les recruteurs',
-         pourquoi='Qui je suis et le poste visé, ce que l’application prouve en trois points, parcours de 60 secondes '
-                  '(Synthèse, une anomalie et sa preuve, une question à l’assistant), fiche d’une page en PDF.',
-         prerequis='Validé le 29/11/2026 : nom, « J’ai conçu et développé », lien LinkedIn (linkedin.com/in/skodon), '
-                   'ligne SAS / Python après E35 ; forme de la fiche de l’assistant, missions du poste en colonnes de cartes (forme de la feuille de route), page d’accueil.',
-         effort='Faible'),
     dict(id='F17', statut='Fait', titre='Rapprochement avec la notice ACPR QDD',
          pourquoi='Référentiel des contrôles complété (risque, réalisation, mode opératoire), contrôle de niveau 2, '
                   'données en défaut archivées avec empreinte, fiche d’ajustement, origine des données externes, '

@@ -103,10 +103,10 @@ def afficher_synthese(c: dict, prev: dict | None, xlsx: bytes, aller, df_lignes:
       <span style="color:{COULEURS[par_cle["note"].delta_ton]}">{escape(tr(delta_note))}</span></div>
   </div>
   <div class="qdd-verdict-droite">
-    <div class="qdd-regle"><span class="qdd-regle-zone" style="left:{pos(objectif):.2f}%"></span>
+    <div class="qdd-regle" title="{tr("Échelle agrandie : la barre ne commence pas à 0 %, pour séparer des valeurs proches.")}"><span class="qdd-regle-coupure"></span><span class="qdd-regle-zone" style="left:{pos(objectif):.2f}%"></span>
       <span class="qdd-regle-obj" style="left:{pos(objectif):.2f}%"></span>{repere_n1}
       <span class="qdd-regle-note" style="left:{pos(note):.2f}%"></span></div>
-    <div class="qdd-regle-echelle"><span>{pct(bas, 0)} %</span><span>100 %</span></div>
+    <div class="qdd-regle-echelle"><span>{pct(bas, 0)} % · {tr("échelle agrandie")}</span><span>100 %</span></div>
     <div class="qdd-regle-legende"><span class="qdd-leg-note"></span>{tr("Note")} {pct(note)} % ·
       <span class="qdd-leg-obj"></span>{tr("Objectif")} {pct(objectif)} %{legende_n1}</div>
     <p><b>{marge_txt} pt</b> {tr("au-dessus de l'objectif" if marge >= 0 else "sous l'objectif")}{"," if reserves and conforme else "."}
