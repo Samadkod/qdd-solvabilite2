@@ -6,3 +6,4 @@ duckdb
 altair
 anthropic==2.14.0
 fpdf2==2.9.0
+Authlib==1.6.5  # connexion Google facultative (st.login), E14

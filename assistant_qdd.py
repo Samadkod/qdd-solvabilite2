@@ -24,6 +24,7 @@ EFFORT = "medium"
 MAX_JETONS_REPONSE = 8000      # réflexion comprise ; une réponse ne coûte jamais plus de 0,16 $ en sortie par tour
 DELAI_APPEL = 120              # secondes par appel à l'API : une réponse lente ne bloque pas la page
 ARRET_BUDGET = "Budget de la visite atteint pendant l'enquête : je m'arrête avant de dépenser davantage."
+QUESTIONS_SANS_COMPTE = 3      # questions en direct par visite sans connexion (décision du 29/11/2026, E14)
 BUDGET_VISITE = 0.50            # $ par visite (session de navigateur) : protège le crédit sur le lien public
 TYPES_FICHIERS = ["csv", "xlsx", "pdf", "txt", "md"]
 TAILLE_MAX = 5 * 1024 * 1024    # octets par fichier joint
@@ -864,6 +865,25 @@ def cle_api() -> str | None:
 DEMO = Path(__file__).parent / "referentiels" / "assistant_demo.json"
 
 
+def _bandeau_compte(qui: dict | None, posees: int) -> None:
+    """Sans compte : questions restantes et connexion facultative ; connecté : prénom et déconnexion."""
+    import streamlit as st
+    g, d = st.columns([4, 1.4], vertical_alignment="center")
+    if qui:
+        g.caption(f":material/verified_user: Connecté{(' : ' + qui['nom']) if qui['nom'] else ''} · questions "
+                  "selon le budget de la visite. Aucune donnée de compte n'est conservée par l'application.")
+        d.button("Se déconnecter", icon=":material/logout:", key="assistant_logout", type="tertiary",
+                 on_click=st.logout)
+        return
+    reste = max(QUESTIONS_SANS_COMPTE - posees, 0)
+    g.caption(f":material/chat: Sans compte : {reste} question{'s' if reste > 1 else ''} en direct sur "
+              f"{QUESTIONS_SANS_COMPTE} pour cette visite ; réponses préparées sans limite."
+              + (" Connexion Google facultative pour continuer." if connexion_configuree() else ""))
+    if connexion_configuree():
+        d.button("Se connecter avec Google", icon=":material/login:", key="assistant_login", type="secondary",
+                 on_click=st.login, width="stretch")
+
+
 def reponses_preparees() -> list[dict]:
     """Réponses réelles de l'assistant, enregistrées et revérifiées : consultables sans aucun appel à l'API."""
     return json.loads(DEMO.read_text(encoding="utf-8"))
@@ -878,6 +898,37 @@ def mode_demo(cle: str | None) -> bool:
     except Exception:  # noqa: BLE001 — pas de fichier de secrets
         force = False
     return not cle or force or os.environ.get("ASSISTANT_MODE", "").lower() == "demo"
+
+
+def connexion_configuree() -> bool:
+    """La connexion Google est proposée seulement si le propriétaire a mis la section [auth] dans les secrets."""
+    import streamlit as st
+    try:
+        return bool(st.secrets.get("auth"))
+    except Exception:  # noqa: BLE001 — pas de fichier de secrets
+        return False
+
+
+def utilisateur() -> dict | None:
+    """Le visiteur connecté (prénom, adresse), ou None. Rien n'est conservé par l'application."""
+    import streamlit as st
+    if not connexion_configuree():
+        return None
+    try:
+        if st.user.is_logged_in:
+            return {"nom": st.user.get("given_name") or st.user.get("name") or "", "email": st.user.get("email", "")}
+    except Exception:  # noqa: BLE001
+        return None
+    return None
+
+
+def questions_posees(convs: list) -> int:
+    """Réponses en direct obtenues pendant la visite (une erreur ne compte pas)."""
+    return sum(1 for k in convs for m in k["fil"] if m["role"] == "assistant" and m.get("cout", 0) > 0)
+
+
+def limite_atteinte(convs: list, connecte: bool) -> bool:
+    return not connecte and questions_posees(convs) >= QUESTIONS_SANS_COMPTE
 
 
 def afficher_preparee(r: dict) -> None:
@@ -947,7 +998,9 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
     conv = convs[actif]
     # budget de la visite : seules les réponses facturées le consomment (une erreur ne coûte rien)
     cout_session = sum(k["compteur"]["cout"] for k in convs)
-    epuise = cout_session >= BUDGET_VISITE
+    qui = utilisateur()
+    limite = limite_atteinte(convs, qui is not None)
+    epuise = cout_session >= BUDGET_VISITE or limite
 
     historique, zone = st.columns([1.05, 4], gap="large")
     with historique, st.container(key="assistant_historique"):
@@ -969,6 +1022,8 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
     regenerer = False
     with zone, st.container(key="assistant_zone"):
         question = None
+        if not demo:
+            _bandeau_compte(qui, questions_posees(convs))
         if demo:
             st.warning("**Mode démo** : réponses réelles de l'assistant, préparées à l'avance et revérifiées. Aucun "
                        "appel, aucun coût. Les questions libres sont désactivées.", icon=":material/info:")
@@ -1087,7 +1142,15 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
                            "action par objet. Plus de consultations, donc plus long et plus coûteux.")
         pied_g.caption(":material/lock: " + AVERTISSEMENT)
         pied_d.markdown(anneau_html(cout_session, BUDGET_VISITE, conv["compteur"]["contexte"]), unsafe_allow_html=True)
-        if cle and epuise:
+        if cle and limite:
+            st.info(f"Vous avez posé vos {QUESTIONS_SANS_COMPTE} questions gratuites de la visite. "
+                    + ("Connectez-vous avec Google pour continuer, ou lisez les réponses préparées (sans coût)."
+                       if connexion_configuree() else "Les réponses préparées restent consultables, sans coût."),
+                    icon=":material/lock:")
+            if connexion_configuree():
+                st.button("Se connecter avec Google", icon=":material/login:", key="assistant_login_fin",
+                          on_click=st.login)
+        elif cle and epuise:
             st.caption("Budget de la visite atteint : l'assistant reprendra lors d'une prochaine visite.")
 
     if not cle or epuise or not (question or regenerer):

@@ -209,7 +209,7 @@ def test_roadmap_assistant_et_sas_preserve():
     df = tableau().set_index('id')
     assert df.loc['F16', 'statut'] == 'Fait' and 'Claude' in df.loc['F16', 'titre']
     assert df.loc['F28', 'statut'] == 'Fait' and 'Clé enregistrée' in df.loc['F28', 'pourquoi']
-    assert df.loc['E14', 'statut'] == 'Plus tard' and 'Connexion Google facultative' in df.loc['E14', 'titre']  # décidé le 29/11
+    assert df.loc['E14', 'statut'] == 'Plus tard' and 'Historique durable' in df.loc['E14', 'titre']  # connexion livrée : F47
     assert '59 valeurs sur 59' in df.loc['F11', 'titre']
 
 

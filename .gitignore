@@ -5,3 +5,4 @@ output/
 sas/lib_si/
 sas/lib_qdd/
 sas/sorties/
+.streamlit/secrets.toml

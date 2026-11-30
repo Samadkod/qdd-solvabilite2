@@ -483,3 +483,35 @@ def test_consigne_dit_ce_que_l_atelier_corrige():
         assert rubrique in SYSTEME
     assert "Pour corriger une donnée, renvoie vers l'Atelier" not in SYSTEME
     assert "Toute correction passe par" not in DIAGNOSTIC
+
+
+def test_trois_questions_sans_compte_puis_limite(monkeypatch):
+    """E14 : sans connexion, 3 réponses en direct par visite ; ensuite la saisie se ferme et aucun appel n'est fait.
+    Une réponse en erreur (coût nul) ne compte pas."""
+    import anthropic
+    from streamlit.testing.v1 import AppTest
+
+    from assistant_qdd import QUESTIONS_SANS_COMPTE, _nouvelle, limite_atteinte, questions_posees
+
+    conv = _nouvelle("N")
+    conv["titre"] = "Essai"
+    for i in range(QUESTIONS_SANS_COMPTE):
+        conv["fil"] += [{"role": "user", "texte": f"q{i}", "date": conv["cree"], "pieces": []},
+                        {"role": "assistant", "texte": "r", "sources": [], "erreur": False, "date": conv["cree"],
+                         "duree": 1.0, "avis": None, "consultations": [], "reflexion": [], "jetons": 10, "cout": 0.01}]
+    conv["fil"].append({"role": "assistant", "texte": "erreur", "sources": [], "erreur": True, "date": conv["cree"],
+                        "duree": 0.1, "avis": None, "consultations": [], "reflexion": [], "jetons": 0, "cout": 0.0})
+    assert questions_posees([conv]) == QUESTIONS_SANS_COMPTE
+    assert limite_atteinte([conv], connecte=False) and not limite_atteinte([conv], connecte=True)
+
+    def interdit(*a, **k):
+        raise AssertionError("appel à l'API au-delà de la limite")
+    monkeypatch.setattr(anthropic, "Anthropic", interdit)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "factice")
+    monkeypatch.delenv("ASSISTANT_MODE", raising=False)
+    at = AppTest.from_file(str(RACINE / "streamlit_app.py"), default_timeout=300)
+    at.session_state["page"] = "assistant"
+    at.session_state["assistant_convs"] = [conv]
+    at.run()
+    assert not at.exception and at.chat_input[0].disabled
+    assert any("questions gratuites" in i.value for i in at.info)

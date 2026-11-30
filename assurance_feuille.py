@@ -151,6 +151,13 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F47', statut='Fait', titre='Assistant : connexion Google facultative, 3 questions sans compte',
+         pourquoi='Décision du 29/11/2026 : tout le site et les réponses préparées restent ouverts sans compte ; '
+                  'l’assistant en direct se limite à 3 questions par visite, puis propose la connexion Google '
+                  '(connexion intégrée de Streamlit) ; connecté, le budget de la visite s’applique. Aucune donnée de '
+                  'compte conservée par l’application.',
+         prerequis='Identifiant Google et section [auth] dans les secrets Streamlit, posés par le propriétaire ; sans '
+                   'eux, pas de bouton de connexion et la limite de 3 questions s’applique.', effort='—'),
     dict(id='F46', statut='Fait', titre='Synthèse : barre de la note à échelle agrandie signalée',
          pourquoi='Remarque du propriétaire : 95 à 100 % sur toute la largeur grossissait des écarts de quelques '
                   'dixièmes. Barre raccourcie, mention « échelle agrandie », coupure au début et explication au '
@@ -280,13 +287,11 @@ EXTENSIONS = [
                   'sas/sorties/verification_sas.csv dans resultats_sas/.',
          prerequis='Exécution SAS par le propriétaire (valeurs attendues inchangées depuis le 21/10/2026).',
          effort='Faible'),
-    dict(id='E14', statut='Plus tard', titre='Connexion Google facultative, assistant limité sans compte, historique',
-         pourquoi='Décision du propriétaire (29/11/2026) : sans connexion, tout le site, les réponses préparées et '
-                  'l’assistant en direct limité à 2 ou 3 questions par visite (un recruteur voit tout sans rien faire) ; '
-                  'avec une connexion Google facultative, plus de questions, l’historique conservé (base Neon), puis '
-                  'les rôles (lecteur, responsable de contrôle, administrateur QDD).',
-         prerequis='Identifiant de connexion créé par le propriétaire dans la console Google Cloud, collé dans les '
-                   'secrets Streamlit ; base Neon pour l’historique.', effort='Moyen'),
+    dict(id='E14', statut='Plus tard', titre='Historique durable des conversations pour les visiteurs connectés',
+         pourquoi='Suite de F47 : retrouver ses conversations d’une visite à l’autre une fois connecté (base Neon), '
+                  'durée de conservation, information RGPD ; puis les rôles (lecteur, responsable de contrôle, '
+                  'administrateur QDD).', prerequis='Base Neon créée par le propriétaire, adresse dans les secrets.',
+         effort='Moyen'),
     dict(id='E38', statut='Plus tard', titre='Rendre l’assureur fictif générique : assurance IARD',
          pourquoi='Demande du propriétaire (29/11/2026) : retirer BTP et « dommages », qui situent le type '
                   'd’entreprise. Proposé : Assurance IARD ; RC décennale → RC générale ; dommages-ouvrage → '

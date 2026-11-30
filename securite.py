@@ -23,7 +23,9 @@ def mesures() -> list[tuple[str, str]]:
                                f"une seule instruction, {SQL_LIGNES_MAX} lignes et {SQL_DELAI} s au plus."),
         ("Assistant : coût", f"Budget de {euros} par visite, revérifié entre chaque étape ; crédit prépayé sans "
                              "recharge automatique, donc plafond ferme. Réglage « démo » pour couper le direct sans "
-                             "toucher au code ; réponses préparées consultables sans aucun appel."),
+                             "toucher au code ; réponses préparées consultables sans aucun appel ; sans compte, quelques questions en direct "
+                             "par visite, davantage après une connexion Google facultative (aucune donnée de compte "
+                             "conservée)."),
         ("Fichiers joints", f"Traités comme des données, jamais comme des consignes ; {TAILLE_MAX // (1024 * 1024)} Mo "
                             f"et {LIGNES_MAX} lignes au plus. Ne jamais y joindre de données réelles."),
         ("Conservation", "Aucune base de données : corrections, validations et conversations disparaissent à la "
@@ -36,14 +38,16 @@ def mesures() -> list[tuple[str, str]]:
 
 
 LIMITES = [
-    "Pas de connexion des utilisateurs : tout visiteur voit tout le site et peut utiliser l'assistant.",
+    "Connexion facultative, pour l'assistant seulement : tout visiteur voit tout le site ; sans compte, l'assistant "
+    "en direct se limite à quelques questions par visite.",
     "Validation d'une correction par une autre personne déclarative : deux noms saisis ne sont pas deux identités.",
     "Pas de journal d'audit durable : les traces se téléchargent, elles ne sont pas conservées.",
     "Ni test de charge, ni audit de sécurité indépendant.",
 ]
 
 ENTREPRISE = pd.DataFrame([
-    ("Identité", "Aucune connexion", "Connexion par le système de l'entreprise (authentification unique)"),
+    ("Identité", "Connexion Google facultative (assistant)", "Connexion par le système de l'entreprise "
+                                                             "(authentification unique), obligatoire"),
     ("Rôles", "Aucun", "Lecteur, responsable de contrôle, administrateur QDD ; droits par rôle"),
     ("Séparation des rôles", "Déclarative (noms saisis)", "Réelle : le valideur est une autre identité connectée"),
     ("Données", "Fictives, site public", "Réelles, uniquement sur le réseau interne, jamais sur un service public"),
