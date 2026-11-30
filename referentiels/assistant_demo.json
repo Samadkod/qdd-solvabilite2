@@ -20,6 +20,26 @@
   "verifiee": "Chiffres revérifiés dans le moteur le jour de la réponse."
  },
  {
+  "question": "La qualité des données, c’est quoi, et pourquoi un assureur s’en soucie ?",
+  "reponse": "**En bref :** la qualité des données, c'est vérifier que les informations sont justes, complètes et à jour. Un peu comme le contrôle technique d'une voiture avant de prendre la route.\n\nUn assureur s'en sert pour calculer l'argent qu'il doit mettre de côté pour payer les sinistres futurs. Il remet aussi des états à l'autorité de contrôle. Avec des données fausses, ces calculs seraient faux.\n\nDans cette campagne, la note de fiabilité est de 97,49 %, au-dessus de l'objectif de 97,10 % (page Synthèse).\n\nVoulez-vous le détail ?",
+  "date": "2026-11-30",
+  "campagne": "N",
+  "duree": "moins de 30 s",
+  "cout_origine": "non relevé",
+  "mode": "normal",
+  "verifiee": "Chiffres revérifiés dans le moteur le jour de la réponse."
+ },
+ {
+  "question": "Que dois-je regarder en premier dans l’application ?",
+  "reponse": "**En bref :** commencez par la page Synthèse. C'est le tableau de bord, comme le voyant d'une voiture qui indique si tout va bien.\n\nLa note de fiabilité des données est de 97,49 %, au-dessus de l'objectif.\n\nIl reste 14 problèmes ouverts à traiter.\n\nEnsuite, ouvrez la page Anomalies et commencez par les problèmes les plus graves.\n\nVoulez-vous le détail ?",
+  "date": "2026-11-30",
+  "campagne": "N",
+  "duree": "moins de 30 s",
+  "cout_origine": "non relevé",
+  "mode": "normal",
+  "verifiee": "Chiffres revérifiés dans le moteur le jour de la réponse."
+ },
+ {
   "question": "La date de survenance est en défaut : comment la corriger, et où ?",
   "reponse": "**En bref :** la date de survenance (la date où le sinistre s'est produit) ne se corrige pas dans l'application. La Direction sinistres la corrige dans l'outil de gestion des sinistres. Le contrôle C07 doit ensuite être refait : il ne l'a pas été sur cette campagne.\n\n**Ce qui ne va pas (campagne N)**\n\nDonnée « date_survenance » : note de 96,71 % pour un minimum de 97,10 %, donc statut À corriger. Sa sensibilité est de 17,27 % : c'est l'effet sur le SCR (le capital réglementaire à détenir) d'une erreur sur cette donnée. Elle est classée critique à dire d'expert.\n\nLe contrôle C07, « survenance avant date d'effet », est Bloquant : 93,69 % pour un seuil de 97,10 %.\n\nIl n'a pas été refait sur cette campagne. Sa dernière réalisation date du 31/12/2025, et le résultat retenu est l'ancien, réduit pour 1 période de retard.\n\nL'application liste 60 sinistres dont la survenance précède la date d'effet du contrat. Exemples : SRC000181 (provision de 1 075 460,49 €) et SRC001143 (1 040 741,65 €).\n\nRisque : garder dans les provisions un sinistre que le contrat ne couvre pas. La date sert aussi à ranger les sinistres par année de survenance dans les tableaux de provisionnement et dans l'état réglementaire S.19.01.\n\nAnomalie ANO-2026-014 : gravité Haute, statut Récurrente, échéance du 30/07/2026 dépassée.\n\nOù le vérifier : Contrôles et Lignes en anomalie (C07), Note & données, Anomalies, Règles de contrôle (C07).\n\n**Dans l'application**\n\nLignes en anomalie, contrôle C07 : récupérer la liste des 60 sinistres.\n\nRelances : écrire à la Direction sinistres pour ANO-2026-014.\n\nDossier de campagne : joindre les preuves de correction.\n\nL'Atelier de résolution ne s'applique pas ici : il ne corrige que C02 et C05.\n\n**Hors application (Direction sinistres)**\n\nPour chaque sinistre, comparer les dates à la déclaration et au contrat. Trois cas possibles :\n- la date de survenance est fausse : la corriger ;\n- la date d'effet du contrat est fausse : la Direction technique corrige le contrat ;\n- le sinistre est vraiment hors garantie : le traiter selon les règles de gestion.\n- Corriger dans l'outil de gestion des sinistres, à la source.\n\nRefaire le contrôle C07 (prévu chaque semestre) et transmettre le résultat. L'anomalie ne se clôture qu'une fois le contrôle refait et repassé au-dessus du seuil.\n\n**À vérifier par le valideur**\n\nChaque correction est justifiée par une pièce : déclaration, avenant ou contrat.\n\nLes provisions des sinistres reconnus hors garantie sont traitées. La décision revient à un humain habilité.\n\nLe nouveau résultat de C07 est bien daté de la campagne.\n\nPour aller plus loin : deux étapes du circuit de la date de survenance n'ont aucun contrôle (ANO-2026-001 et ANO-2026-002) : le chargement nocturne des sinistres et la constitution des triangles (tableaux des sinistres par année de survenance). La note ne mesure donc pas les erreurs qui y naîtraient.\n\nQui doit agir : la Direction sinistres corrige à la source et refait C07. L'Équipe QDD relance et suit le dossier.",
   "date": "2026-11-28",
