@@ -81,5 +81,7 @@ def afficher() -> None:
     st.caption("D'où la règle : aucune donnée réelle sur ce site, ni dans l'assistant ni dans un fichier joint.")
     st.markdown("#### :material/business_center: Passage en entreprise")
     st.dataframe(ENTREPRISE, hide_index=True, width="stretch")
+    st.caption("Connexion Google facultative : [règles de confidentialité](https://samadkod.github.io/"
+               "confidentialite.html) (données reçues, usage, cookie, contact).")
     with st.expander("Bonnes pratiques pour le dépôt du code", icon=":material/lock:"):
         st.markdown("\n".join(f"- {x}" for x in DEPOT))

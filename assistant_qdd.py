@@ -863,6 +863,7 @@ def cle_api() -> str | None:
 
 
 DEMO = Path(__file__).parent / "referentiels" / "assistant_demo.json"
+CONFIDENTIALITE = "https://samadkod.github.io/confidentialite.html"  # page publique exigée par Google pour la connexion
 
 
 def _bandeau_compte(qui: dict | None, posees: int) -> None:
@@ -872,14 +873,15 @@ def _bandeau_compte(qui: dict | None, posees: int) -> None:
     if qui:
         g.markdown(f":green-badge[:material/verified_user: Connecté{(' : ' + qui['nom']) if qui['nom'] else ''}] "
                    ":gray[· questions selon le budget de la visite. Aucune donnée de compte n'est conservée par "
-                   "l'application.]")
+                   f"l'application.] [Confidentialité]({CONFIDENTIALITE})")
         d.button("Se déconnecter", icon=":material/logout:", key="assistant_logout", type="tertiary",
                  on_click=st.logout)
         return
     reste = max(QUESTIONS_SANS_COMPTE - posees, 0)
     g.caption(f":material/chat: Sans compte : {reste} question{'s' if reste > 1 else ''} en direct sur "
               f"{QUESTIONS_SANS_COMPTE} pour cette visite ; réponses préparées sans limite."
-              + (" Connexion Google facultative pour continuer." if connexion_configuree() else ""))
+              + (f" Connexion Google facultative pour continuer · [Confidentialité]({CONFIDENTIALITE})"
+                 if connexion_configuree() else ""))
     if connexion_configuree():
         d.button("Se connecter avec Google", icon=":material/login:", key="assistant_login", type="secondary",
                  on_click=st.login, width="stretch")
