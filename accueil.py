@@ -25,7 +25,7 @@ BLOCS = {"Socle": "Le socle", "Qualité & gouvernance": "Qualité et gouvernance
          "Optimisation & automatisation": "Optimisation", "Travaux actuariels": "Travaux actuariels"}
 TEXTES = {
     "fr": {
-        "surtitre": "Projet Solvabilité 2 · en 1 minute",
+        "surtitre": "À propos du projet · en 1 minute",
         "accroche": "Projet personnel : j'ai conçu et développé cette application de qualité des données "
                     "Solvabilité 2, sur un assureur entièrement fictif, pour montrer comment on rend fiables les "
                     "chiffres d'un assureur.",
@@ -61,7 +61,7 @@ TEXTES = {
         "fictif": "Données 100 % fictives. Aucune donnée réelle d'entreprise.",
     },
     "en": {
-        "surtitre": "Solvency II project · in 1 minute",
+        "surtitre": "About the project · in 1 minute",
         "accroche": "Personal project: I designed and built this Solvency II data quality application, on an "
                     "entirely fictitious insurer, to show how an insurer's figures are made reliable.",
         "probleme_t": "The problem",

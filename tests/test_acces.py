@@ -1,0 +1,51 @@
+"""Espace développement : pages privées cachées aux visiteurs quand CODE_DEV est configuré ; tout visible sinon."""
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip("streamlit")
+from streamlit.testing.v1 import AppTest
+
+from acces import PRIVEES
+
+APP = Path(__file__).resolve().parents[1] / "streamlit_app.py"
+
+
+def _ouvrir(monkeypatch, code, page="synthese", dev=False):
+    if code:
+        monkeypatch.setenv("CODE_DEV", code)
+    else:
+        monkeypatch.delenv("CODE_DEV", raising=False)
+    at = AppTest.from_file(str(APP), default_timeout=300)
+    at.session_state["page"] = page
+    if dev:
+        at.session_state["_espace_dev"] = True
+    return at.run()
+
+
+def test_visiteur_ne_voit_pas_les_pages_privees(monkeypatch):
+    at = _ouvrir(monkeypatch, "secret-test")
+    cles = {b.key for b in at.sidebar.button if b.key}
+    assert not any(f"menu_{p}" in cles for p in PRIVEES) and "menu_accueil" in cles
+    assert not any("Paramètres de la méthode" in e.label for e in at.sidebar.expander)
+
+
+def test_page_privee_demandee_par_un_visiteur_renvoie_a_la_synthese(monkeypatch):
+    at = _ouvrir(monkeypatch, "secret-test", page="feuille")
+    assert at.session_state["page"] == "synthese" and not at.exception
+
+
+def test_espace_dev_et_poste_sans_code_voient_tout(monkeypatch):
+    for at in (_ouvrir(monkeypatch, "secret-test", dev=True), _ouvrir(monkeypatch, None)):
+        cles = {b.key for b in at.sidebar.button if b.key}
+        assert "menu_feuille" in cles and any("Paramètres de la méthode" in e.label for e in at.sidebar.expander)
+
+
+def test_code_verifie():
+    import os
+    from acces import verifier
+    os.environ["CODE_DEV"] = "abc"
+    try:
+        assert verifier("abc") and not verifier("abd") and not verifier("")
+    finally:
+        del os.environ["CODE_DEV"]

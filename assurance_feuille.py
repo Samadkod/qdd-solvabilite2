@@ -151,6 +151,14 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F48', statut='Fait', titre='Application plus légère : ouverture sur la Synthèse, espace développement',
+         pourquoi='Retour d’un visiteur (« ça fait portfolio », « c’est chargé »). L’application s’ouvre sur la '
+                  'Synthèse ; la présentation devient « À propos du projet », en bas du menu et en pied de chaque '
+                  'page. Espace développement (code dans les secrets Streamlit) : feuille de route, Se former, '
+                  'Technique (dont Sécurité), paramètres de la méthode, coûts et jauge de l’assistant, modèle, '
+                  'budget, fournisseur et nouveautés de sa fiche cachés aux visiteurs.',
+         prerequis='CODE_DEV dans les secrets Streamlit, posé par le propriétaire ; sans lui, tout reste visible. '
+                   'Le dépôt du code reste public.', effort='—'),
     dict(id='F47', statut='Fait', titre='Assistant : connexion Google facultative, 3 questions sans compte',
          pourquoi='Décision du 29/11/2026 : tout le site et les réponses préparées restent ouverts sans compte ; '
                   'l’assistant en direct se limite à 3 questions par visite, puis propose la connexion Google '

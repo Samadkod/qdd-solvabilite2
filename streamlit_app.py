@@ -47,6 +47,7 @@ from assurance_feuille import afficher_feuille_de_route
 from evaluation_projet import afficher as afficher_avis_projet
 from securite import afficher as afficher_securite
 from accueil import afficher as afficher_accueil
+from acces import PRIVEES, est_dev, visible, zone_dev
 from operations_qdd.ui import afficher_diagnostic, afficher_impact, afficher_resolution, afficher_dossier
 from lignes_anomalie import afficher_lignes, afficher_regles, lignes as lignes_en_anomalie, referentiel
 from synthese import tuiles
@@ -111,8 +112,6 @@ COULEUR = {"vert": "background-color:#DCF1E4;color:#22744A", "orange": "backgrou
 
 # page -> (rubrique, titre, icône, description)
 PAGES = {
-    "accueil": ("Présentation", "En 1 minute", ":material/waving_hand:",
-                "L'application et son auteur, en une minute."),
     "synthese": ("Pilotage QDD", "Synthèse", ":material/dashboard:", "Tout l'état de la campagne en un écran. Cliquez sur ↗ pour le détail."),
     "donnees": ("Pilotage QDD", "Note & données", ":material/monitoring:", "La note de chaque donnée, pourquoi elle a bougé et où sont les écarts."),
     "controles": ("Pilotage QDD", "Contrôles", ":material/fact_check:", "Liste de suivi : exécution, résultat, échéance et durée de chaque point de contrôle."),
@@ -139,6 +138,8 @@ PAGES = {
                         "Ce qu'il fait et ne fait pas, ce qu'il lit, son budget et ses nouveautés."),
     "feuille": ("Évolutions", "Feuille de route", ":material/route:",
                 "Ce qui reste à faire, ce qui attend une décision, et ce qui a été fait."),
+    "accueil": ("À propos", "À propos du projet", ":material/info:",
+                "Le projet et son auteur, en une minute."),
     "comprendre": ("Comprendre", "D'où sortent les chiffres", ":material/calculate:", "Le calcul pas à pas, sur les vrais chiffres."),
     "guide": ("Comprendre", "Guide terre à terre", ":material/explore:", "Le métier, les chiffres et le poste, sans jargon."),
     "glossaire": ("Comprendre", "Glossaire", ":material/dictionary:", "Tous les mots du métier et de l'application, en clair."),
@@ -167,12 +168,14 @@ if "page" not in st.session_state:
         _cookies = {}
     demandee = page_initiale(st.query_params.get("page"), _cookies)
     st.session_state["page"] = demandee if demandee in PAGES else "synthese"
+if not visible(st.session_state["page"]):  # page de développement demandée par un visiteur
+    st.session_state["page"] = "synthese"
 
 
 def aller(page: str, **etat) -> None:
     """Change de page (depuis un bouton d'action) en préparant éventuellement des filtres."""
     st.session_state.update(etat)
-    st.session_state["page"] = page
+    st.session_state["page"] = page if visible(page) else "synthese"
     st.rerun()
 
 
@@ -199,7 +202,7 @@ with st.sidebar:
                   width="stretch", type="secondary", icon=":material/arrow_back:")
     rubrique = None
     for cle, (rub, titre, icone, _) in PAGES.items():
-        if (rub in DOC) != en_doc:
+        if (rub in DOC) != en_doc or not visible(cle):
             continue
         if rub != rubrique:
             st.markdown(f'<div class="qdd-rubrique">{t(rub)}</div>', unsafe_allow_html=True)
@@ -212,19 +215,24 @@ with st.sidebar:
                   type="secondary", icon=":material/menu_book:", help="Comprendre (guide, explication des chiffres), se former (SAS, atelier) et "
                                          "code technique.")
     st.divider()
-    with st.expander(t("Paramètres de la méthode"), icon=":material/tune:"):
-        st.caption("Les valeurs par défaut redonnent les chiffres de référence.")
-        seuil = st.number_input("Seuil de significativité (%)", 0.1, 20.0, 1.0, 0.1) / 100
-        dscr = st.number_input("ΔSCR max par donnée (%)", 0.0, 20.0, 0.5, 0.05) / 100
-        coef = st.number_input("Coefficient de dégradation (%)", 0.0, 100.0, 5.0, 1.0) / 100
-        degradation = st.radio("Dégradation", ["simple", "composee"],
-                               format_func={"simple": "Simple", "composee": "Composée"}.get, horizontal=True)
-        ecart = st.radio("Écart de rapprochement", ["memoire", "symetrique"],
-                         format_func={"memoire": "Mémoire (max/min − 1)", "symetrique": "Symétrique borné"}.get)
-        montant = st.toggle("Ratio d'anomalies pondéré en montant", value=True)
-        st.caption("Contrôle de cohérence (éq. 12) : ΔSCR max doit rester sous le seuil.")
+    # valeurs de référence ; seul l'espace développement permet de les changer
+    seuil, dscr, coef, degradation, ecart, montant = 0.01, 0.005, 0.05, "simple", "memoire", True
+    if est_dev():
+        with st.expander(t("Paramètres de la méthode"), icon=":material/tune:"):
+            st.caption("Les valeurs par défaut redonnent les chiffres de référence.")
+            seuil = st.number_input("Seuil de significativité (%)", 0.1, 20.0, 1.0, 0.1) / 100
+            dscr = st.number_input("ΔSCR max par donnée (%)", 0.0, 20.0, 0.5, 0.05) / 100
+            coef = st.number_input("Coefficient de dégradation (%)", 0.0, 100.0, 5.0, 1.0) / 100
+            degradation = st.radio("Dégradation", ["simple", "composee"],
+                                   format_func={"simple": "Simple", "composee": "Composée"}.get, horizontal=True)
+            ecart = st.radio("Écart de rapprochement", ["memoire", "symetrique"],
+                             format_func={"memoire": "Mémoire (max/min − 1)", "symetrique": "Symétrique borné"}.get)
+            montant = st.toggle("Ratio d'anomalies pondéré en montant", value=True)
+            st.caption("Contrôle de cohérence (éq. 12) : ΔSCR max doit rester sous le seuil.")
+    zone_dev()
     comportement_interface(st.session_state.pop("_fermer_menu", False))
 
+PAGES_VISIBLES = {k: v for k, v in PAGES.items() if visible(k)}
 page = st.session_state["page"]
 st.query_params["page"] = page
 if st.session_state.get("langue") == "en":
@@ -495,7 +503,7 @@ def page_code() -> None:
     "resolution": lambda: afficher_resolution(c, base_fictive(), {"methode_ecart": ecart, "ponderation_montant": montant}),
     "dossier": lambda: afficher_comite(c, prev, var if k == len(camps) - 1 else None) or afficher_dossier(c, prev, *_contexte(c, prev), xlsx, base_fictive(), {"methode_ecart": ecart, "ponderation_montant": montant}, ouvert=True),
     "synthese": page_synthese,
-    "accueil": lambda: afficher_accueil(c, aller, PAGES),
+    "accueil": lambda: afficher_accueil(c, aller, PAGES_VISIBLES),
     "chargement": page_chargement,
     "projet": lambda: afficher_avis_projet(c),
     "verif_sas": afficher_verification_sas,
@@ -514,9 +522,17 @@ def page_code() -> None:
     "sas": afficher_exercices,
     "atelier": page_atelier,
     "code": page_code,
-    "visite": lambda: afficher_visite(PAGES, aller),
-    "acpr": lambda: afficher_constats_acpr(c, aller, PAGES),
+    "visite": lambda: afficher_visite(PAGES_VISIBLES, aller),
+    "acpr": lambda: afficher_constats_acpr(c, aller, PAGES_VISIBLES),
     "glossaire": lambda: afficher_glossaire(aller, PAGES),
     "entreprise": afficher_passage_entreprise,
     "securite": afficher_securite,
 }[page]()
+
+# Pied de page : l'application reste un outil ; l'auteur est à un clic (retour d'un visiteur : « ça fait portfolio »).
+if page != "accueil":
+    st.divider()
+    g, d = st.columns([4, 1.2], vertical_alignment="center")
+    g.caption(t("Projet personnel de Samadou KODON · données 100 % fictives."))
+    d.button(t("À propos du projet"), key="pied_apropos", type="tertiary", icon=":material/info:",
+             on_click=_choisir, args=("accueil",))

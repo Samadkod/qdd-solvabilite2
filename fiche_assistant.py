@@ -70,6 +70,8 @@ def afficher(aller, active: bool) -> None:
     import streamlit as st
     from assurance_feuille import tableau
 
+    from acces import est_dev
+    dev = est_dev()  # les détails de développement (modèle, budget, fournisseur, nouveautés) sont réservés
     c = contenu()
     etat = "En service" if active else "Non activé sur cet environnement"
     st.markdown(
@@ -111,39 +113,44 @@ def afficher(aller, active: bool) -> None:
                  "des consignes."),
                 (":material/chat:", "Vos conversations", "Gardées le temps de votre visite, puis effacées ; vous pouvez "
                  "les exporter."),
+            ] + ([
                 (":material/memory:", "Modèle", f"{c['modele']}, par l'API Anthropic : votre question et les "
                  "résultats de ses consultations lui sont envoyés pour rédiger la réponse ; repli automatique sur un "
                  "autre modèle si une demande est refusée."),
+            ] if dev else []) + [
                 (":material/lock:", "Droits", "Aucune de ses consultations ne peut écrire : il ne modifie rien, nulle part."),
             ]
             for icone, titre, texte in lignes:
                 g, d = st.columns([1, 3], vertical_alignment="top")
                 g.markdown(f"{icone} **{titre}**")
                 d.markdown(texte)
-        with st.container(border=True, key="fiche_nouveautes"):
-            t, l = st.columns([4, 1], vertical_alignment="center")
-            t.markdown("**Nouveautés**")
-            if l.button("Toutes", type="tertiary", key="fiche_feuille"):
-                aller("feuille")
-            brut = tableau()
-            feuille = brut.set_index("id")
-            for rang, ident in enumerate(nouveautes(brut)):
-                e = feuille.loc[ident]
-                badge = ' <span class="qdd-badge-nouveau">Nouveau</span>' if rang == 0 else ""
-                st.markdown(f"**{escape(e['titre'])}**{badge}  \n{escape(e['pourquoi'])}", unsafe_allow_html=True)
+        if dev:
+            with st.container(border=True, key="fiche_nouveautes"):
+                t, l = st.columns([4, 1], vertical_alignment="center")
+                t.markdown("**Nouveautés**")
+                if l.button("Toutes", type="tertiary", key="fiche_feuille"):
+                    aller("feuille")
+                brut = tableau()
+                feuille = brut.set_index("id")
+                for rang, ident in enumerate(nouveautes(brut)):
+                    e = feuille.loc[ident]
+                    badge = ' <span class="qdd-badge-nouveau">Nouveau</span>' if rang == 0 else ""
+                    st.markdown(f"**{escape(e['titre'])}**{badge}  \n{escape(e['pourquoi'])}", unsafe_allow_html=True)
     with droite:
         with st.container(border=True, key="fiche_acces"):
             st.markdown("**Votre accès**")
-            st.markdown(":material/verified_user: Ouvert à tout visiteur de l'application, sans compte."
+            st.markdown(":material/verified_user: Ouvert à tout visiteur : quelques questions en direct sans compte, "
+                        "davantage avec une connexion Google facultative ; réponses préparées sans limite."
                         if active else ":material/info: La clé d'API n'est pas encore enregistrée : l'assistant est "
                         "visible mais pas encore activé.")
-        with st.container(border=True, key="fiche_budget"):
-            st.markdown("**Budget**")
-            st.markdown(f"{c['budget']} par visite. La jauge sous la zone de question montre ce qui est consommé ; "
-                        "une fois le budget atteint, l'assistant s'arrête jusqu'à la prochaine visite.")
-        with st.container(border=True, key="fiche_qui"):
-            st.markdown("**Qui s'en occupe**")
-            st.markdown(":material/person: **Propriétaire de l'Atelier QDD** · contenu, consignes, évolutions  \n"
-                        ":material/cloud: **Streamlit Community Cloud** · hébergement  \n"
-                        ":material/key: **Anthropic** · modèle, par l'API")
+        if dev:
+            with st.container(border=True, key="fiche_budget"):
+                st.markdown("**Budget**")
+                st.markdown(f"{c['budget']} par visite. La jauge sous la zone de question montre ce qui est consommé ; "
+                            "une fois le budget atteint, l'assistant s'arrête jusqu'à la prochaine visite.")
+            with st.container(border=True, key="fiche_qui"):
+                st.markdown("**Qui s'en occupe**")
+                st.markdown(":material/person: **Propriétaire de l'Atelier QDD** · contenu, consignes, évolutions  \n"
+                            ":material/cloud: **Streamlit Community Cloud** · hébergement  \n"
+                            ":material/key: **Anthropic** · modèle, par l'API")
     st.caption(f"Fiche générée depuis le code de l'assistant · version {VERSION} · données 100 % fictives.")

@@ -930,12 +930,13 @@ COOKIE_RETOUR = "qdd_retour"  # posé au clic sur « Se connecter avec Google »
 
 def page_initiale(page_demandee: str | None, cookies: dict | None) -> str:
     """Page d'ouverture d'une session : celle de l'adresse, sinon l'Assistant au retour de la connexion Google
-    (Google renvoie à l'adresse de base, sans la page), sinon l'accueil."""
+    (Google renvoie à l'adresse de base, sans la page), sinon la Synthèse (l'application s'ouvre sur le produit ;
+    la présentation de l'auteur est la page « À propos du projet »)."""
     if page_demandee:
         return page_demandee
     if (cookies or {}).get(COOKIE_RETOUR) == "assistant":
         return "assistant"
-    return "accueil"
+    return "synthese"
 
 
 def questions_posees(convs: list) -> int:
@@ -949,10 +950,12 @@ def limite_atteinte(convs: list, connecte: bool) -> bool:
 
 def afficher_preparee(r: dict) -> None:
     import streamlit as st
+    from acces import est_dev
+    cout = f", coût d'origine {r['cout_origine'].replace('$', chr(92) + '$')}" if est_dev() else ""
     with st.container(border=True, key="assistant_preparee"):
         st.markdown(f"**{r['question']}**")
         st.caption(f"Réponse réelle de l'assistant, enregistrée le {r['date'][8:]}/{r['date'][5:7]}/{r['date'][:4]} "
-                   f"(campagne {r['campagne']}, {r['duree']}, coût d'origine {r['cout_origine'].replace('$', chr(92) + '$')}) · "
+                   f"(campagne {r['campagne']}, {r['duree']}{cout}) · "
                    f"{r['verifiee']} Affichée ici sans aucun appel, donc sans coût.")
         st.markdown(r["reponse"].replace("$", "\\$"))
 
@@ -1004,6 +1007,8 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
     def panneau(x: dict) -> None:
         _detail_consultation(x)
 
+    from acces import est_dev
+    dev = est_dev()  # coûts, jetons et jauge du budget : réservés à l'espace développement
     demo = mode_demo(cle_api())
     cle = None if demo else cle_api()  # en démo, aucun appel à l'API n'est possible
     preparees = reponses_preparees()
@@ -1139,7 +1144,7 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
                                          help="Télécharger cette réponse (PDF ou Markdown)"):
                         _telechargements(export_reponse(m, question_m), question_m,
                                          f"reponse_assistant_qdd_{m['date']:%Y%m%d_%H%M}", f"assistant_dl_{actif}_{n}")
-                    if m.get("jetons"):
+                    if m.get("jetons") and dev:
                         cout = f"{m['cout']:.3f}".replace(".", ",")
                         pied[5].markdown(f'<div class="qdd-cons-chiffres qdd-droite">{_duree(m["duree"])} · '
                                          f'{_nombre(m["jetons"])} jetons · {cout} $</div>', unsafe_allow_html=True)
@@ -1157,7 +1162,8 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
                       help="Enquête jusqu'à la ligne fautive : cause prouvée dans les données, objets fautifs, une "
                            "action par objet. Plus de consultations, donc plus long et plus coûteux.")
         pied_g.caption(":material/lock: " + AVERTISSEMENT)
-        pied_d.markdown(anneau_html(cout_session, BUDGET_VISITE, conv["compteur"]["contexte"]), unsafe_allow_html=True)
+        if dev:
+            pied_d.markdown(anneau_html(cout_session, BUDGET_VISITE, conv["compteur"]["contexte"]), unsafe_allow_html=True)
         if cle and limite:
             st.info(f"Vous avez posé vos {QUESTIONS_SANS_COMPTE} questions gratuites de la visite. "
                     + ("Connectez-vous avec Google pour continuer, ou lisez les réponses préparées (sans coût)."
