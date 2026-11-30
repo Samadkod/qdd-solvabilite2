@@ -53,5 +53,7 @@ def test_code_verifie():
 
 def test_guide_sans_programmes_sas_pour_un_visiteur(monkeypatch):
     texte = lambda at: " ".join(m.value for m in at.markdown)
-    assert "00_config.sas" not in texte(_ouvrir(monkeypatch, "secret-test", page="guide"))
-    assert "00_config.sas" in texte(_ouvrir(monkeypatch, "secret-test", page="guide", dev=True))
+    visiteur = texte(_ouvrir(monkeypatch, "secret-test", page="guide"))
+    assert "| Ce qu'on fait | En clair |" in visiteur and "| Programme |" not in visiteur
+    assert "le programme SAS qui le fait" not in visiteur
+    assert "| Programme |" in texte(_ouvrir(monkeypatch, "secret-test", page="guide", dev=True))
