@@ -534,3 +534,10 @@ def test_retour_sur_l_assistant_apres_la_connexion_google():
     js = assurance_style._SCRIPT_INTERFACE
     assert "qdd_retour=assistant" in js and "st-key-assistant_login" in js and "st-key-assistant_logout" in js
     assert "searchParams.set(\"page\", \"assistant\")" in js and "qdd_retour=; max-age=0" in js  # lu côté navigateur
+
+
+def test_questions_restantes_estimees_sans_montant():
+    from assistant_qdd import BUDGET_VISITE, COUT_TYPE, questions_restantes
+    assert questions_restantes(0.0, 0) == int(BUDGET_VISITE // COUT_TYPE)  # avant la première réponse
+    assert questions_restantes(0.20, 2) == 3  # 0,30 $ restants, 0,10 $ en moyenne
+    assert questions_restantes(BUDGET_VISITE, 5) == 0 and questions_restantes(0.6, 4) == 0

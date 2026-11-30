@@ -866,14 +866,26 @@ DEMO = Path(__file__).parent / "referentiels" / "assistant_demo.json"
 CONFIDENTIALITE = "https://samadkod.github.io/confidentialite.html"  # page publique exigée par Google pour la connexion
 
 
-def _bandeau_compte(qui: dict | None, posees: int) -> None:
+COUT_TYPE = 0.06  # $ par réponse, ordre de grandeur mesuré en ligne (0,04 à 0,15 $) avant la première réponse
+
+
+def questions_restantes(cout_session: float, posees: int, budget: float = BUDGET_VISITE) -> int:
+    """Estimation, sans montant affiché, des questions qu'un visiteur connecté peut encore poser : budget restant
+    divisé par le coût moyen de ses réponses (ou un coût type avant la première)."""
+    moyen = cout_session / posees if posees and cout_session > 0 else COUT_TYPE
+    return max(int((budget - cout_session) / max(moyen, 1e-6) + 1e-9), 0)  # marge : 0,30 / 0,10 = 2,999…
+
+
+def _bandeau_compte(qui: dict | None, posees: int, cout_session: float = 0.0) -> None:
     """Sans compte : questions restantes et connexion facultative ; connecté : prénom et déconnexion."""
     import streamlit as st
     g, d = st.columns([4, 1.4], vertical_alignment="center")
     if qui:
+        reste = questions_restantes(cout_session, posees)
         g.markdown(f":green-badge[:material/verified_user: Connecté{(' : ' + qui['nom']) if qui['nom'] else ''}] "
-                   ":gray[· questions selon le budget de la visite. Aucune donnée de compte n'est conservée par "
-                   f"l'application.] [Confidentialité]({CONFIDENTIALITE})")
+                   f":gray[· environ {reste} question{'s' if reste > 1 else ''} restante{'s' if reste > 1 else ''} pour "
+                   "cette visite (estimation selon la longueur des réponses). Aucune donnée de compte n'est conservée "
+                   f"par l'application.] [Confidentialité]({CONFIDENTIALITE})")
         d.button("Se déconnecter", icon=":material/logout:", key="assistant_logout", type="tertiary",
                  on_click=st.logout)
         return
@@ -1044,7 +1056,7 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
     with zone, st.container(key="assistant_zone"):
         question = None
         if not demo:
-            _bandeau_compte(qui, questions_posees(convs))
+            _bandeau_compte(qui, questions_posees(convs), cout_session)
         if demo:
             st.warning("**Mode démo** : réponses réelles de l'assistant, préparées à l'avance et revérifiées. Aucun "
                        "appel, aucun coût. Les questions libres sont désactivées.", icon=":material/info:")
