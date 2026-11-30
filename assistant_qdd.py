@@ -925,6 +925,19 @@ def utilisateur() -> dict | None:
     return None
 
 
+COOKIE_RETOUR = "qdd_retour"  # posé au clic sur « Se connecter avec Google » (assurance_style), 10 minutes
+
+
+def page_initiale(page_demandee: str | None, cookies: dict | None) -> str:
+    """Page d'ouverture d'une session : celle de l'adresse, sinon l'Assistant au retour de la connexion Google
+    (Google renvoie à l'adresse de base, sans la page), sinon l'accueil."""
+    if page_demandee:
+        return page_demandee
+    if (cookies or {}).get(COOKIE_RETOUR) == "assistant":
+        return "assistant"
+    return "accueil"
+
+
 def questions_posees(convs: list) -> int:
     """Réponses en direct obtenues pendant la visite (une erreur ne compte pas)."""
     return sum(1 for k in convs for m in k["fil"] if m["role"] == "assistant" and m.get("cout", 0) > 0)

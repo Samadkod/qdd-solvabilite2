@@ -522,3 +522,13 @@ def test_dependances_de_la_connexion_google():
     req = (RACINE / "requirements.txt").read_text()
     assert "Authlib==" in req and "httpx==" in req
     from authlib.integrations import starlette_client  # noqa: F401
+
+
+def test_retour_sur_l_assistant_apres_la_connexion_google():
+    """Bogue du 30/11/2026 : après la connexion, Google renvoie à l'adresse de base et l'accueil s'ouvrait."""
+    from assistant_qdd import COOKIE_RETOUR, page_initiale
+    assert page_initiale(None, {COOKIE_RETOUR: "assistant"}) == "assistant"
+    assert page_initiale(None, {}) == "accueil" and page_initiale(None, None) == "accueil"
+    assert page_initiale("controles", {COOKIE_RETOUR: "assistant"}) == "controles"  # l'adresse prime
+    import assurance_style
+    assert "qdd_retour=assistant" in assurance_style._SCRIPT_INTERFACE and "st-key-assistant_login" in assurance_style._SCRIPT_INTERFACE

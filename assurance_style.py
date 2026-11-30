@@ -81,6 +81,12 @@ _SCRIPT_INTERFACE = """<script>
     }
     requestAnimationFrame(pas);
   }
+  // 4. Connexion Google : Google renvoie à l'adresse de base ; un cookie de 10 minutes dit de rouvrir l'Assistant.
+  doc.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest(".st-key-assistant_login, .st-key-assistant_login_fin")) {
+      doc.cookie = "qdd_retour=assistant; max-age=600; path=/; SameSite=Lax";
+    }
+  }, true);
   const vue = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (e.isIntersecting) { compter(e.target); vue.unobserve(e.target); } });
   }, {threshold: 0.5}) : null;

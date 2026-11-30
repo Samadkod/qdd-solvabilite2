@@ -160,7 +160,12 @@ MARQUE_SVG = ('<svg width="22" height="22" viewBox="0 0 24 24" fill="#0E5A69" st
 DOC = {"Comprendre", "Se former", "Technique"}  # rubriques rangées sous le bouton « Documentation »
 
 if "page" not in st.session_state:
-    demandee = st.query_params.get("page", "accueil")
+    from assistant_qdd import page_initiale
+    try:
+        _cookies = dict(st.context.cookies)
+    except Exception:  # noqa: BLE001 — hors navigateur (tests)
+        _cookies = {}
+    demandee = page_initiale(st.query_params.get("page"), _cookies)
     st.session_state["page"] = demandee if demandee in PAGES else "synthese"
 
 
