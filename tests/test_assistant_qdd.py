@@ -515,3 +515,10 @@ def test_trois_questions_sans_compte_puis_limite(monkeypatch):
     at.run()
     assert not at.exception and at.chat_input[0].disabled
     assert any("questions gratuites" in i.value for i in at.info)
+
+
+def test_dependances_de_la_connexion_google():
+    """Erreur 500 en ligne le 30/11/2026 : Authlib (st.login) importe httpx, que le SDK Anthropic n'apporte plus."""
+    req = (RACINE / "requirements.txt").read_text()
+    assert "Authlib==" in req and "httpx==" in req
+    from authlib.integrations import starlette_client  # noqa: F401

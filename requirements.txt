@@ -7,3 +7,4 @@ altair
 anthropic==2.14.0
 fpdf2==2.9.0
 Authlib==1.6.5  # connexion Google facultative (st.login), E14
+httpx==0.28.1   # requis par Authlib (intégration Starlette) ; le SDK Anthropic utilise httpx2, pas httpx
