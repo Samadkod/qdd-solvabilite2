@@ -57,3 +57,12 @@ def test_guide_sans_programmes_sas_pour_un_visiteur(monkeypatch):
     assert "| Ce qu'on fait | En clair |" in visiteur and "| Programme |" not in visiteur
     assert "le programme SAS qui le fait" not in visiteur
     assert "| Programme |" in texte(_ouvrir(monkeypatch, "secret-test", page="guide", dev=True))
+
+
+def test_guide_onglets_personnels_reserves(monkeypatch):
+    from guide_terrain import ONGLETS_PRIVES
+    visiteur = [t.label for t in _ouvrir(monkeypatch, "secret-test", page="guide").tabs]
+    assert visiteur[:5] == ["L'essentiel", "D'où sortent les chiffres", "Les chiffres", "L'assurance en clair", "Glossaire"]
+    assert not ONGLETS_PRIVES & set(visiteur)
+    dev = [t.label for t in _ouvrir(monkeypatch, "secret-test", page="guide", dev=True).tabs]
+    assert ONGLETS_PRIVES <= set(dev)

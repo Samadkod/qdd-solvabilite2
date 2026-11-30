@@ -65,7 +65,7 @@ EN = {
     "Ce qui reste à faire, ce qui attend une décision, et ce qui a été fait.":
         "What is left to do, what awaits a decision, and what has been done.",
     "Le calcul pas à pas, sur les vrais chiffres.": "The calculation step by step, on the actual figures.",
-    "Le métier, les chiffres et le poste, sans jargon.": "The job, the figures and the role, without jargon.",
+    "Le métier et les chiffres, sans jargon.": "The business and the figures, without jargon.",
     "Chaque page en une ligne : à quoi elle sert, quand l'ouvrir.": "Each page in one line: what it is for, when to use it.",
     "13 exercices progressifs, corrigés, avec le résultat attendu.": "13 progressive exercises with solutions and expected results.",
     "Résolution fictive et atelier de révision conservé.": "Fictitious resolution and the revision workshop.",

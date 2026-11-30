@@ -176,32 +176,29 @@ def _j(d: dt.date) -> str:
     return f"{d:%d/%m/%Y}"
 
 
+ONGLETS_PRIVES = {"Le poste", "Se former", "Calendrier"}
+
+
 def afficher_guide(c: dict, var: pd.DataFrame | None) -> None:
     """c : campagne affichée (choisie dans le menu) ; var : variation N-1 -> N (ou None)."""
+    from acces import est_dev
+    dev = est_dev()  # « Le poste », « Se former » et « Calendrier » : préparation personnelle, espace développement
     st.markdown(
-        "Ce guide explique **sans jargon** ce que fait l'application, ce que disent les chiffres "
-        f"de la campagne **{c['campagne']}** (arrêté du {pd.Timestamp(c['date']):%d/%m/%Y}), ce qu'attend le "
-        "poste et comment s'y préparer. Il est écrit pour quelqu'un qui vient de la **data** plutôt que de "
-        "l'actuariat. Les chiffres sont recalculés en direct : ils changent si vous modifiez les paramètres "
-        "dans le menu (*Paramètres de la méthode*).")
-    s = st.tabs(["L'essentiel", "D'où sortent les chiffres", "Les chiffres", "Le poste", "L'assurance en clair",
-                 "Se former", "Calendrier", "Glossaire"])
-    with s[0]:
-        _essentiel(c)
-    with s[1]:
-        afficher_d_ou_sortent(c)
-    with s[2]:
-        _chiffres(c, var)
-    with s[3]:
-        _poste()
-    with s[4]:
-        _assurance(c)
-    with s[5]:
-        _se_former()
-    with s[6]:
-        _calendrier()
-    with s[7]:
-        _glossaire()
+        "Ce guide explique **sans jargon** ce que fait l'application et ce que disent les chiffres "
+        f"de la campagne **{c['campagne']}** (arrêté du {pd.Timestamp(c['date']):%d/%m/%Y})"
+        + (", ce qu'attend le poste et comment s'y préparer" if dev else "")
+        + ". Il est écrit pour quelqu'un qui vient de la **data** plutôt que de l'actuariat."
+        + (" Les chiffres sont recalculés en direct : ils changent si vous modifiez les paramètres dans le menu "
+           "(*Paramètres de la méthode*)." if dev else " Les chiffres sont recalculés en direct par le moteur."))
+    onglets = [("L'essentiel", lambda: _essentiel(c)), ("D'où sortent les chiffres", lambda: afficher_d_ou_sortent(c)),
+               ("Les chiffres", lambda: _chiffres(c, var)), ("Le poste", _poste),
+               ("L'assurance en clair", lambda: _assurance(c)), ("Se former", _se_former),
+               ("Calendrier", _calendrier), ("Glossaire", _glossaire)]
+    if not dev:
+        onglets = [o for o in onglets if o[0] not in ONGLETS_PRIVES]
+    for onglet, (_, contenu) in zip(st.tabs([n for n, _ in onglets]), onglets):
+        with onglet:
+            contenu()
 
 
 # ====================================================================== L'essentiel

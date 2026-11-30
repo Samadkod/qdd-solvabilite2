@@ -141,7 +141,7 @@ PAGES = {
     "accueil": ("À propos", "À propos du projet", ":material/info:",
                 "Le projet et son auteur, en une minute."),
     "comprendre": ("Comprendre", "D'où sortent les chiffres", ":material/calculate:", "Le calcul pas à pas, sur les vrais chiffres."),
-    "guide": ("Comprendre", "Guide terre à terre", ":material/explore:", "Le métier, les chiffres et le poste, sans jargon."),
+    "guide": ("Comprendre", "Guide terre à terre", ":material/explore:", "Le métier et les chiffres, sans jargon."),
     "glossaire": ("Comprendre", "Glossaire", ":material/dictionary:", "Tous les mots du métier et de l'application, en clair."),
     "acpr": ("Comprendre", "Constats de l'ACPR", ":material/gavel:",
              "Ce que l'ACPR relève le plus souvent, sources à l'appui, et ce que l'application couvre."),
