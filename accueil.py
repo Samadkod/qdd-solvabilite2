@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import date
 from html import escape
 
-AUTEUR = "Samadou Kodon"
+AUTEUR = "Samadou KODON"
 LINKEDIN = "https://www.linkedin.com/in/skodon"
 POSTE = {"fr": "Data analyst · Qualité des données et migration · Modélisation statistique et machine learning",
          "en": "Data analyst · Data quality and migration · Statistical modelling and machine learning"}

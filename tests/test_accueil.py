@@ -33,4 +33,4 @@ def test_anglais_complet():
 
 def test_pdf(n):
     from export_pdf import pdf_depuis_markdown
-    assert pdf_depuis_markdown(markdown(n, "en"), "Samadou Kodon")[:4] == b"%PDF"
+    assert pdf_depuis_markdown(markdown(n, "en"), "Samadou KODON")[:4] == b"%PDF"
