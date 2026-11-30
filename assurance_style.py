@@ -81,7 +81,7 @@ _SCRIPT_INTERFACE = """<script>
     }
     requestAnimationFrame(pas);
   }
-  // 4. Connexion Google : Google renvoie à l'adresse de base ; un cookie de 10 minutes dit de rouvrir l'Assistant.
+  // 4. Connexion et déconnexion Google : Streamlit renvoie à l'adresse de base ; un cookie de 10 minutes dit de rouvrir l'Assistant.
   //    L'hébergeur ne transmet pas ce cookie au serveur : c'est la page qui le lit, l'efface et rouvre l'Assistant.
   if (/(?:^|;\\s*)qdd_retour=assistant/.test(doc.cookie)) {
     doc.cookie = "qdd_retour=; max-age=0; path=/; SameSite=Lax";
@@ -92,7 +92,7 @@ _SCRIPT_INTERFACE = """<script>
     }
   }
   doc.addEventListener("click", function (e) {
-    if (e.target.closest && e.target.closest(".st-key-assistant_login, .st-key-assistant_login_fin")) {
+    if (e.target.closest && e.target.closest(".st-key-assistant_login, .st-key-assistant_login_fin, .st-key-assistant_logout")) {
       doc.cookie = "qdd_retour=assistant; max-age=600; path=/; SameSite=Lax";
     }
   }, true);

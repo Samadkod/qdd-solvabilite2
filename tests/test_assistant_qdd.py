@@ -532,5 +532,5 @@ def test_retour_sur_l_assistant_apres_la_connexion_google():
     assert page_initiale("controles", {COOKIE_RETOUR: "assistant"}) == "controles"  # l'adresse prime
     import assurance_style
     js = assurance_style._SCRIPT_INTERFACE
-    assert "qdd_retour=assistant" in js and "st-key-assistant_login" in js
+    assert "qdd_retour=assistant" in js and "st-key-assistant_login" in js and "st-key-assistant_logout" in js
     assert "searchParams.set(\"page\", \"assistant\")" in js and "qdd_retour=; max-age=0" in js  # lu côté navigateur
