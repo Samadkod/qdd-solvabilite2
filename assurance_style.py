@@ -66,6 +66,24 @@ _SCRIPT_INTERFACE = """<script>
   window.__qddVeille = true;
   const doc = window.document;
   let derniereFermeture = null, derniereRelance = 0;
+  // 3. Chiffres clés marqués .qdd-compte : ils comptent jusqu'à leur valeur à l'arrivée à l'écran, une seule fois
+  //    (repris du site de l'auteur) ; rien ne bouge si l'appareil demande moins d'animations.
+  const reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function compter(el) {
+    const cible = parseFloat(el.dataset.cible), dec = parseInt(el.dataset.dec || "0", 10);
+    const fin = el.textContent, sep = el.dataset.sep || ",";
+    if (reduit || isNaN(cible)) { return; }
+    const t0 = performance.now(), duree = 1000;
+    function pas(t) {
+      const p = Math.min((t - t0) / duree, 1), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = p < 1 ? (cible * e).toFixed(dec).replace(".", sep) : fin;
+      if (p < 1) { requestAnimationFrame(pas); }
+    }
+    requestAnimationFrame(pas);
+  }
+  const vue = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { compter(e.target); vue.unobserve(e.target); } });
+  }, {threshold: 0.5}) : null;
   function themeAffiche() {
     const app = doc.querySelector(".stApp");
     if (!app) { return null; }
@@ -75,6 +93,8 @@ _SCRIPT_INTERFACE = """<script>
     return (0.299 * r + 0.587 * g + 0.114 * b) < 128 ? "dark" : "light";
   }
   setInterval(function () {
+    if (vue) { doc.querySelectorAll(".qdd-compte:not([data-suivi])").forEach(function (el) {
+      el.dataset.suivi = "1"; vue.observe(el); }); }
     const repere = doc.querySelector(".qdd-repere");
     if (!repere) { return; }
     // 1. Sur téléphone, le menu latéral se referme après un choix de page (comme une navigation native).

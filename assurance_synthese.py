@@ -98,7 +98,8 @@ def afficher_synthese(c: dict, prev: dict | None, xlsx: bytes, aller, df_lignes:
         f'''<div class="qdd-verdict {classe}">
   <div class="qdd-verdict-gauche">
     <div class="qdd-verdict-etat">{tr(etat)}</div>
-    <div class="qdd-verdict-note">{pct(note)}<span> %</span></div>
+    <div class="qdd-verdict-note"><span class="qdd-compte" data-cible="{note * 100:.2f}" data-dec="2"
+      data-sep="{"." if langue() == "en" else ","}">{pct(note)}</span><span> %</span></div>
     <div class="qdd-verdict-libelle">{tr("Note QDD agrégée")} ·
       <span style="color:{COULEURS[par_cle["note"].delta_ton]}">{escape(tr(delta_note))}</span></div>
   </div>

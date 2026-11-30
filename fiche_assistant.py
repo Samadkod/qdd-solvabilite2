@@ -79,7 +79,7 @@ def afficher(aller, active: bool) -> None:
   <div class="qdd-acc-texte">Répond aux questions sur la qualité des données de la campagne, en consultant le moteur de
   l'application en lecture seule. Réponses chiffrées, sources visibles.</div>
   <div class="qdd-fiche-tags"><span>Qualité des données</span><span>Assistant</span><span>Lecture seule</span>
-  <span class="{'ok' if active else 'ko'}">● {etat}</span></div>
+  <span class="{'ok' if active else 'ko'}"><i class="{'qdd-pouls' if active else 'qdd-point'}"></i> {etat}</span></div>
 </div>''', unsafe_allow_html=True)
     if st.button("Ouvrir l'assistant", icon=":material/arrow_forward:", type="primary", key="fiche_ouvrir"):
         aller("assistant")

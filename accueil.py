@@ -11,6 +11,7 @@ from html import escape
 
 AUTEUR = "Samadou KODON"
 LINKEDIN = "https://www.linkedin.com/in/skodon"
+SITE = "https://samadkod.github.io/"
 POSTE = {"fr": "Data analyst · Qualité des données et migration · Modélisation statistique et machine learning",
          "en": "Data analyst · Data quality and migration · Statistical modelling and machine learning"}
 PARCOURS = {"fr": "4 ans d'expérience (France et international) · Master Big Data & Data Science (major de promotion) "
@@ -55,6 +56,8 @@ TEXTES = {
         "entrer": "Entrer dans l'atelier",
         "pdf": "Fiche du projet (PDF, 1 page)",
         "linkedin": "Mon profil LinkedIn",
+        "site": "Mon site",
+        "faits": ["contrôles automatiques", "note de fiabilité ce trimestre", "missions du métier montrées"],
         "fictif": "Données 100 % fictives. Aucune donnée réelle d'entreprise.",
     },
     "en": {
@@ -87,6 +90,8 @@ TEXTES = {
         "entrer": "Enter the workshop",
         "pdf": "Project sheet (PDF, 1 page)",
         "linkedin": "My LinkedIn profile",
+        "site": "My website",
+        "faits": ["automated controls", "reliability score this quarter", "of the job's missions shown"],
         "fictif": "100% fictitious data. No real company data.",
     },
 }
@@ -124,7 +129,7 @@ def markdown(c: dict, lang: str = "fr") -> str:
     tx, ch = TEXTES[lang], chiffres(c)
     fait = [f.format(regles=ch["regles"], note=_pct(ch["note"], lang), objectif=_pct(ch["objectif"], lang))
             for f in tx["fait"]]
-    l = [f"# {AUTEUR}", "", f"**{POSTE[lang]}** · {LINKEDIN.replace('https://www.', '')}", "", PARCOURS[lang], "",
+    l = [f"# {AUTEUR}", "", f"**{POSTE[lang]}** · {LINKEDIN.replace('https://www.', '')} · {SITE.replace('https://', '')}", "", PARCOURS[lang], "",
          tx["accroche"], "",
          f"## {tx['probleme_t']}", "", tx["probleme"], "", f"## {tx['fait_t']}", ""]
     l += [f"- {x}" for x in fait] + ["", f"## {tx['montre_t']}", ""]
@@ -150,10 +155,20 @@ def afficher(c: dict, aller, pages: dict) -> None:
   <br><br>{escape(tx["accroche"])}</div>
   <div class="qdd-fiche-tags">{"".join(f"<span>{o}</span>" for o in OUTILS)}<span>{escape(tx["fictif"])}</span></div>
 </div>''', unsafe_allow_html=True)
-    g, d, _ = st.columns([1.2, 1.2, 2])
+    g, d, e, _ = st.columns([1.2, 1.2, 1, 1.6])
     if g.button(tx["entrer"], icon=":material/arrow_forward:", type="primary", key="accueil_entrer", width="stretch"):
         aller("synthese")
     d.link_button(tx["linkedin"], LINKEDIN, icon=":material/person:", width="stretch")
+    e.link_button(tx["site"], SITE, icon=":material/language:", width="stretch")
+    ms = missions()
+    couvertes = sum(m["couverture"] == "Couvert" for m in ms)
+    sep = "." if lang == "en" else ","
+    faits = [(f'<span class="qdd-compte" data-cible="{ch["regles"]}">{ch["regles"]}</span>', tx["faits"][0]),
+             (f'<span class="qdd-compte" data-cible="{ch["note"] * 100:.2f}" data-dec="2" data-sep="{sep}">'
+              f'{_pct(ch["note"], lang).replace(" %", "").replace("%", "")}</span> %', tx["faits"][1]),
+             (f'<span class="qdd-compte" data-cible="{couvertes}">{couvertes}</span> / {len(ms)}', tx["faits"][2])]
+    st.markdown('<div class="qdd-faits">' + "".join(f'<div class="qdd-fait"><b>{v}</b><span>{escape(l)}</span></div>'
+                                                    for v, l in faits) + "</div>", unsafe_allow_html=True)
 
     gauche, droite = st.columns([2.1, 1], gap="large")
     with gauche:
@@ -176,12 +191,10 @@ def afficher(c: dict, aller, pages: dict) -> None:
             for x in tx["montre"] + [ligne_sas(lang)]:
                 st.markdown(f'<div class="qdd-fiche-point ok">{escape(x)}</div>', unsafe_allow_html=True)
 
-    ms = missions()
-    couvertes = sum(m["couverture"] == "Couvert" for m in ms)
     st.markdown(f"#### {tx['missions_t']}")
     st.caption(tx["missions_c"].format(couvertes=couvertes, total=len(ms)))
     blocs = list(dict.fromkeys(m["bloc"] for m in ms))
-    for col, bloc in zip(st.columns(len(blocs)), blocs):
+    for col, bloc in zip(st.container(key="accueil_missions").columns(len(blocs)), blocs):
         with col:
             st.markdown(f"**{BLOCS.get(bloc, bloc)}**")
             for j, m in enumerate(x for x in ms if x["bloc"] == bloc):

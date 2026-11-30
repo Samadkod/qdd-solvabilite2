@@ -55,3 +55,5 @@ section[data-testid="stSidebar"] button[kind="primary"] p {color: #ffffff;}
   border: 1px solid #3a5063; box-shadow: 0 6px 18px -8px #000c;}
 .qdd-anneau b {color: var(--qdd-encre);}
 .qdd-badge-nouveau {color: #9cc4f5; background: #17304a;}
+
+.st-key-accueil_probleme:hover, .st-key-accueil_fait:hover, .st-key-accueil_parcours:hover, .st-key-accueil_montre:hover, [class*="st-key-qdd_vig_"]:hover, .st-key-accueil_missions [data-testid="stExpander"]:hover {box-shadow: 0 6px 18px rgba(0, 0, 0, .35);}

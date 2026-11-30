@@ -346,3 +346,34 @@ section[data-testid="stSidebar"] label p, section[data-testid="stSidebar"] [data
 /* Fiche de l'assistant : pastille « Nouveau » sur la dernière livraison */
 .qdd-badge-nouveau {display: inline-block; margin-left: .45rem; padding: .05rem .5rem; border-radius: 999px;
   font-size: .68rem; font-weight: 600; color: #1f5fad; background: #e7effa; vertical-align: 1px;}
+
+/* ---------- Animations sobres (reprises du site de l'auteur) : une fois, courtes, coupées si moins d'animations ---------- */
+@keyframes qdd-monte {from {opacity: 0; transform: translateY(18px);} to {opacity: 1; transform: none;}}
+@keyframes qdd-pouls-k {0%, 100% {opacity: 1;} 50% {opacity: .3;}}
+.qdd-fiche-hero, .qdd-faits, .st-key-accueil_probleme, .st-key-accueil_fait, .st-key-accueil_parcours,
+.st-key-accueil_montre, .st-key-accueil_missions {animation: qdd-monte .6s cubic-bezier(.2,.7,.2,1) both;}
+.qdd-faits {animation-delay: .06s;} .st-key-accueil_probleme, .st-key-accueil_parcours {animation-delay: .12s;}
+.st-key-accueil_fait, .st-key-accueil_montre {animation-delay: .18s;} .st-key-accueil_missions {animation-delay: .24s;}
+.st-key-accueil_probleme, .st-key-accueil_fait, .st-key-accueil_parcours, .st-key-accueil_montre,
+[class*="st-key-qdd_vig_"], .st-key-accueil_missions [data-testid="stExpander"] {
+  transition: transform .25s ease, box-shadow .25s ease;}
+.st-key-accueil_probleme:hover, .st-key-accueil_fait:hover, .st-key-accueil_parcours:hover,
+.st-key-accueil_montre:hover, [class*="st-key-qdd_vig_"]:hover, .st-key-accueil_missions [data-testid="stExpander"]:hover {
+  transform: translateY(-3px); box-shadow: 0 6px 18px rgba(14, 40, 65, .10);}
+.qdd-faits {display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: .6rem 0 1rem;}
+.qdd-fait {background: var(--qdd-surface); border: 1px solid var(--qdd-ligne); border-left: 3px solid var(--qdd-accent);
+  border-radius: 6px; padding: .8rem 1rem; transition: transform .25s ease;}
+.qdd-fait:hover {transform: translateX(5px);}
+.qdd-fait b {display: block; font-size: 1.7rem; font-weight: 600; color: var(--qdd-encre); font-variant-numeric: tabular-nums;}
+.qdd-fait > span {font-size: .85rem; color: var(--qdd-gris);}
+@media (max-width: 640px) {.qdd-faits {grid-template-columns: 1fr;}}
+.qdd-pouls, .qdd-point {display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor;
+  vertical-align: 1px; font-style: normal;}
+.qdd-pouls {animation: qdd-pouls-k 2s infinite;}
+@media (prefers-reduced-motion: reduce) {
+  .qdd-fiche-hero, .qdd-faits, [class*="st-key-accueil_"], .qdd-pouls {animation: none !important;}
+  [class*="st-key-accueil_"], [class*="st-key-qdd_vig_"], .qdd-fait, .st-key-accueil_missions [data-testid="stExpander"] {
+    transition: none !important; transform: none !important;}
+}
+
+.qdd-compte {font: inherit !important; color: inherit !important; letter-spacing: inherit !important;}
