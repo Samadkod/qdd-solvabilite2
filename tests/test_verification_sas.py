@@ -53,3 +53,12 @@ def test_format_refuse(tmp_path):
     p.write_text("a;b\n1;2\n", encoding="utf-8")
     with pytest.raises(ValueError, match="98_verifier"):
         charger(p)
+
+
+def test_resultat_sas_versionne_a_jour():
+    """Exécution SAS OnDemand du 01/12/2026 : 59 sur 59, recalculé côté Python, valeurs attendues actuelles.
+    Si un calcul ou une donnée change, ce test rappelle de relancer lancer_qdd.sas et de remplacer le fichier."""
+    from verification_sas import FICHIER
+    r = resume(charger(FICHIER))
+    assert (r["n"], r["ok"], r["desaccords"], r["a_jour"]) == (59, 59, 0, True)
+    assert r["ecart_max"] < 1e-6

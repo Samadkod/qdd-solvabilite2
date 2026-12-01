@@ -151,6 +151,13 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F50', statut='Fait', titre='Exécution SAS versionnée : 59 valeurs sur 59',
+         pourquoi='Chaîne SAS relancée sur SAS OnDemand le 01/12/2026 (SAS 9.4M9) : 59 valeurs sur 59, 0 écart. Le '
+                  'fichier est dans resultats_sas/ ; la page Vérification SAS recalcule les écarts côté Python et la '
+                  'page « À propos » l’annonce. Origine de l’écart résiduel de 3,6e-7 sur la variation trouvée : '
+                  'l’INTO de PROC SQL écrivait la note au format BEST8. (6 décimales) ; corrigé (format=best32.).',
+         prerequis='La correction du format sera visible à la prochaine exécution SAS (écart attendu de l’ordre de '
+                   '1e-9) ; le résultat actuel reste valable.', effort='—'),
     dict(id='F49', statut='Fait', titre='Sinistralité grave : les gros dossiers vérifiés un par un',
          pourquoi='Mission « sinistralité grave » : au-delà d’un seuil de provision (500 000 € par défaut, '
                   'réglable), chaque dossier est vérifié avec les contrôles de l’application (C04 à C07, repris de '
@@ -292,12 +299,6 @@ EXTENSIONS = [
                   'dire seule ce qui bloque, où est la preuve et qui doit agir. Trois cas fictifs (C07, C05 · Flottes '
                   'auto, R04 RC décennale), corrigé calculé par le moteur ; utile pour former l’équipe à la prise de '
                   'poste.', prerequis='Aucun calcul nouveau ; pages existantes.', effort='Faible'),
-    dict(id='E35', statut='En attente de décision', titre='Versionner le résultat de l’exécution SAS',
-         pourquoi='La revue externe a trouvé la page Vérification SAS vide : l’exécution du 23/10/2026 (59 sur 59) '
-                  'n’a pas laissé son fichier dans le dépôt. Relancer lancer_qdd.sas sur SAS OnDemand et déposer '
-                  'sas/sorties/verification_sas.csv dans resultats_sas/.',
-         prerequis='Exécution SAS par le propriétaire (valeurs attendues inchangées depuis le 21/10/2026).',
-         effort='Faible'),
     dict(id='E14', statut='Plus tard', titre='Historique durable des conversations pour les visiteurs connectés',
          pourquoi='Suite de F47 : retrouver ses conversations d’une visite à l’autre une fois connecté (base Neon), '
                   'durée de conservation, information RGPD ; puis les rôles (lecteur, responsable de contrôle, '

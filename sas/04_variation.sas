@@ -26,7 +26,9 @@
     crit = (crit_p = 1 and (crit_c = 1 or not &f_supcrit)) or (crit_c = 1 and &f_addcrit);
   run;
   proc sql noprint;
-    select sum(d.sens * n.note_d) / sum(d.sens) into :_note trimmed
+    /* format=best32. : sans lui, INTO écrit la note au format BEST8. (0.987858) et perd 3 décimales par étape,
+       d'où l'écart de 3,6e-7 avec Python relevé à l'exécution du 01/12/2026 */
+    select sum(d.sens * n.note_d) / sum(d.sens) format=best32. into :_note trimmed
     from (select donnee_id, sum(po * r) / sum(po) as note_d from work._hc group by donnee_id) as n
          inner join work._hd as d on d.donnee_id = n.donnee_id
     where d.crit = 1;

@@ -12,8 +12,8 @@ Ce fichier est lu automatiquement par Claude Code. Il donne le contexte, les rè
 ## Architecture
 | Couche | Chemin | Statut |
 |---|---|---|
-| Version **production** | `sas/` (00 config → 07 export Qlik, 98 vérification, 99 exécution ; point d'entrée `lancer_qdd.sas` : `&RACINE` + contrôle des fichiers) | **Exécutée sur SAS OnDemand le 23/10/2026 (SAS 9.4M9) : 59 valeurs sur 59 égales à Python** (`WORK.VERIFICATION`, 0 écart) |
-| Référence testée | `qdd_s2/` (moteur, campagne, gouvernance, sensibilité, rapport Excel, export Qlik) | 189 tests verts |
+| Version **production** | `sas/` (00 config → 07 export Qlik, 98 vérification, 99 exécution ; point d'entrée `lancer_qdd.sas` : `&RACINE` + contrôle des fichiers) | **Exécutée sur SAS OnDemand le 23/10/2026 puis le 01/12/2026 (SAS 9.4M9) : 59 valeurs sur 59 égales à Python** (`WORK.VERIFICATION`, 0 écart ; résultat versionné dans `resultats_sas/verification_sas.csv`) |
+| Référence testée | `qdd_s2/` (moteur, campagne, gouvernance, sensibilité, rapport Excel, export Qlik) | 225 tests verts |
 | Contrôles | `sql/controles/*.sql` (20, ANSI, sans CTE) + macros SAS équivalentes dans `sas/02_controles.sas` | Testés sur DuckDB |
 | Référentiels | `referentiels/` : dictionnaire (avec `origine` Interne / Externe, fournisseur, traitement), référentiel des contrôles (avec `risque_couvert`, `mode_realisation`, `mode_operatoire`, rédigés d'après le SQL de chaque contrôle), lignage (flux avec `origine`, fournisseur ; chemins), plan de campagne, historique. Colonnes ajoutées en fin de fichier : l'import SAS (`01_import_demo.sas`) les ignore | Source de vérité ; copie `sas/donnees_demo/` identique (`tests/test_conformite_notice.py`) |
 | Atelier HTML | `app/template.html` + `app/moteur.js` + `app/contenu.js` → `scripts/construire_appli.py` | Parité JS = Python testée |
@@ -40,7 +40,7 @@ Ce fichier est lu automatiquement par Claude Code. Il donne le contexte, les rè
 pip install -r requirements.txt
 python scripts/generer_donnees_btp.py      # base fictive
 python -m qdd_s2                           # campagnes N-2, N-1 et N -> output/ (Excel, JSON, registre, journal, Qlik)
-python -m pytest -q                        # 189 tests, tous doivent passer
+python -m pytest -q                        # 225 tests, tous doivent passer
 python scripts/lint_sas.py                 # vérification statique du SAS (doit afficher « Lint SAS OK »)
 python scripts/construire_appli.py         # régénère l'atelier HTML (après python -m qdd_s2)
 streamlit run streamlit_app.py
@@ -83,7 +83,7 @@ Ordre des points de contrôle : fixé dans `executer_controle` (tri par maille) 
 ## Ce qui n'est PAS vérifié
 - Profondeur d'historique (notice QDD, point 34) : non testée. La base fictive n'a qu'une diagonale de paiements par arrêté (11 années de survenance, pas d'années de développement) : une étude de sensibilité de la profondeur n'aurait pas de sens sans fabriquer des triangles.
 - Compte-rendu de comité de pilotage : non produit (relevé de décisions humain). Le dossier préparatoire, lui, est généré (`comite.py`).
-- Exécution SAS : **vérifiée** sur SAS OnDemand le 23/10/2026 (`lancer_qdd.sas`) : 59/59. Une première exécution avait donné 44/59 (relances SCR absentes pour N-2, corrigé). Écarts résiduels : < 1e-8 sur les notes, jusqu'à 3,6e-7 sur les étapes de la variation (sous la tolérance de 1e-6, origine non analysée). Exercices : 6 sur 13 vérifiés (les autres n'imprimaient rien ; bloc E99 ajouté pour les afficher).
+- Exécution SAS : **vérifiée** sur SAS OnDemand le 23/10/2026 (`lancer_qdd.sas`) : 59/59. Une première exécution avait donné 44/59 (relances SCR absentes pour N-2, corrigé). Écarts résiduels : < 1e-8 sur les notes, jusqu'à 3,6e-7 sur les étapes de la variation (sous la tolérance de 1e-6). Origine trouvée le 01/12/2026 : l'INTO de PROC SQL (04_variation.sas) écrivait la note au format BEST8. ; corrigé (format=best32.), à confirmer à la prochaine exécution. Exercices : 6 sur 13 vérifiés (les autres n'imprimaient rien ; bloc E99 ajouté pour les afficher).
 - Script Qlik `app/chargement_qdd.qvs` et gabarit ODBC : jamais exécutés.
 - SCR : formule standard simplifiée, non réglementaire. Corrélations entre segments illustratives.
 
