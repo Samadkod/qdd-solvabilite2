@@ -205,6 +205,11 @@ EXTENSIONS = [
                   'direct reste ouvert tant que la connexion des utilisateurs (E14) n’existe pas. Feuille de route : '
                   'colonnes par statut, détail replié, livraisons dans un tableau.',
          prerequis='Test : faux client qui échoue s’il est appelé en mode démo.', effort='—'),
+    dict(id='E40', statut='Plus tard', titre='Bouton « Espace développement » visible seulement par une adresse',
+         pourquoi='Idée du 01/12/2026 : n’afficher le bouton qu’avec l’adresse ?dev=1, pour qu’aucun visiteur ne voie '
+                  'l’espace développement. Écartée pour l’instant par le propriétaire : le bouton visible montre le '
+                  'sérieux du projet et qu’un travail se poursuit en coulisses ; le code reste exigé dans tous les cas.',
+         prerequis='Décision du propriétaire.', effort='Faible'),
     dict(id='E36', statut='Plus tard', titre='Visite guidée en 2 minutes sur la Synthèse',
          pourquoi='Étape 1c de la refonte : cinq étapes (verdict, vigilance, contrôle bloquant, anomalie et '
                   'responsable, réponse préparée de l’assistant) avec « Passer » et « Suivant ».',
