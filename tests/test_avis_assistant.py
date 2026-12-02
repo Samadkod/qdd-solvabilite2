@@ -85,3 +85,17 @@ def test_diagnostic_sans_adresse_et_sans_mot_de_passe(monkeypatch):
     d = av.diagnostic()
     assert d["lue"] and d["serveur"] == "127.0.0.1" and d["role"] == "role_t" and d["ok"] is False
     assert "motdepasse-secret" not in d["erreur"]
+
+
+def test_pilote_postgresql_compatible_avec_scramp():
+    """Erreur en ligne du 02/12/2026 : pg8000 1.31.2 appelait scramp.make_channel_binding, absente de scramp 1.5.
+    Le pilote épinglé ne doit appeler que des fonctions présentes dans la version de scramp installée."""
+    import inspect
+    import re
+
+    import pg8000.core
+    import scramp
+    req = (APP.parent / "requirements.txt").read_text()
+    assert re.search(r"^pg8000==1\.31\.7\b", req, re.M)
+    for fonction in set(re.findall(r"scramp\.(\w+)", inspect.getsource(pg8000.core))):
+        assert hasattr(scramp, fonction), fonction
