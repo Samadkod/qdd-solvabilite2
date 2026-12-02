@@ -1,8 +1,10 @@
 name: verification-site
-# Chaque matin, vérifie que le site public démarre et affiche la Synthèse. En cas d'échec, GitHub envoie un e-mail.
+# Toutes les 4 heures : vérifie que le site public démarre et affiche la Synthèse, et le garde éveillé (Streamlit met
+# en veille une application sans visite pendant 12 heures, selon sa documentation). GitHub n'envoie un e-mail
+# qu'en cas d'échec.
 on:
   schedule:
-    - cron: "17 5 * * *"   # 5 h 17 UTC, chaque jour
+    - cron: "17 */4 * * *"   # à 0 h 17, 4 h 17, 8 h 17… UTC
   workflow_dispatch:        # lancement à la main depuis l'onglet Actions
 jobs:
   site:
