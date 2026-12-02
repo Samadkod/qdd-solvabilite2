@@ -66,3 +66,10 @@ def test_guide_onglets_personnels_reserves(monkeypatch):
     assert not ONGLETS_PRIVES & set(visiteur)
     dev = [t.label for t in _ouvrir(monkeypatch, "secret-test", page="guide", dev=True).tabs]
     assert ONGLETS_PRIVES <= set(dev)
+
+
+def test_requetes_sql_des_regles_reservees_au_developpement(monkeypatch):
+    titres = lambda at: {e.label for e in at.expander}
+    visiteur = titres(_ouvrir(monkeypatch, "secret-test", page="regles"))
+    assert not {"Requête SQL du contrôle", "Requête SQL des lignes en anomalie"} & visiteur
+    assert "Requête SQL du contrôle" in titres(_ouvrir(monkeypatch, "secret-test", page="regles", dev=True))

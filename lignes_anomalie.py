@@ -255,8 +255,10 @@ def afficher_regles(c: dict, base: Path) -> None:
                                   "Seuil": pts["seuil"].map(pct), "Retard (périodes)": pts["anteriorite"].astype(int),
                                   "Statut": pts["statut"], "Ce qui a été compté": pts["detail"]}),
                     hide_index=True, width="stretch")
-            with st.expander("Requête SQL du contrôle"):
-                st.code(_sql(SQL_CONTROLES, ref["fichier_sql"]), language="sql")
-            if (SQL_LIGNES / ref["fichier_sql"]).exists():
-                with st.expander("Requête SQL des lignes en anomalie"):
-                    st.code(_sql(SQL_LIGNES, ref["fichier_sql"]), language="sql")
+            from acces import est_dev
+            if est_dev():  # le SQL sert au développement et à l'audit ; le visiteur a le mode opératoire en clair
+                with st.expander("Requête SQL du contrôle"):
+                    st.code(_sql(SQL_CONTROLES, ref["fichier_sql"]), language="sql")
+                if (SQL_LIGNES / ref["fichier_sql"]).exists():
+                    with st.expander("Requête SQL des lignes en anomalie"):
+                        st.code(_sql(SQL_LIGNES, ref["fichier_sql"]), language="sql")

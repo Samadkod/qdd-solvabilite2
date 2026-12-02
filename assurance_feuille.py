@@ -145,6 +145,11 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F56', statut='Fait', titre='Requêtes SQL des règles réservées à l’espace développement',
+         pourquoi='Demande du propriétaire (02/12/2026) : sur la page Règles de contrôle, le visiteur lit le mode '
+                  'opératoire en clair ; les requêtes SQL du contrôle et des lignes en anomalie ne s’affichent que dans '
+                  'l’espace développement. Le code reste public sur GitHub.',
+         prerequis='tests/test_acces.py.', effort='—'),
     dict(id='F55', statut='Fait', titre='Fiche « pourquoi certains contrôles ne comptent pas dans la note »',
          pourquoi='Demande du propriétaire (02/12/2026) : documenter la règle comme la fiche de l’assistant. En haut '
                   'de la page Règles de contrôle, en trois étapes : comment se calcule la note d’une donnée, le piège '
