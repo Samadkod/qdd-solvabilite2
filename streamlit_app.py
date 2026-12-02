@@ -49,6 +49,7 @@ from securite import afficher as afficher_securite
 from accueil import afficher as afficher_accueil
 from sinistres_graves import afficher as afficher_graves
 from avis_assistant import afficher_statistiques as afficher_stats_assistant
+from ressources import afficher as afficher_ressources
 from acces import PRIVEES, est_dev, visible, zone_dev
 from operations_qdd.ui import afficher_diagnostic, afficher_impact, afficher_resolution, afficher_dossier
 from lignes_anomalie import afficher_lignes, afficher_regles, lignes as lignes_en_anomalie, referentiel
@@ -144,6 +145,8 @@ PAGES = {
                         "Ce qu'il fait et ne fait pas, ce qu'il lit, son budget et ses nouveautés."),
     "feuille": ("Évolutions", "Feuille de route", ":material/route:",
                 "Ce qui reste à faire, ce qui attend une décision, et ce qui a été fait."),
+    "ressources": ("Évolutions", "Ressources du projet", ":material/hub:",
+                   "Toutes les consoles et outils qui font tourner l'application, au même endroit."),
     "accueil": ("À propos", "À propos du projet", ":material/info:",
                 "Le projet et son auteur, en une minute."),
     "comprendre": ("Comprendre", "D'où sortent les chiffres", ":material/calculate:", "Le calcul pas à pas, sur les vrais chiffres."),
@@ -514,6 +517,7 @@ def page_code() -> None:
     "projet": lambda: afficher_avis_projet(c),
     "verif_sas": afficher_verification_sas,
     "feuille": afficher_feuille_de_route,
+    "ressources": afficher_ressources,
     "relances": lambda: afficher_relances(c),
     "assistant": lambda: afficher_assistant(c, camps[:k + 1], var, base_fictive()),
     "fiche_assistant": lambda: afficher_fiche_assistant(aller, bool(cle_api())),

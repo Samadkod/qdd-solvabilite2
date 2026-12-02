@@ -1140,8 +1140,13 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
                     afficher_reponse(m["texte"])
                 if not m.get("erreur"):
                     pied = st.columns([1.6, .35, .35, 1.1, 1.3, 2.2], vertical_alignment="center")
-                    pied[0].markdown('<div class="qdd-cons-chiffres">Cette réponse vous aide ?</div>',
-                                     unsafe_allow_html=True)
+                    if m.get("avis") == 1:  # le merci s'affiche à l'endroit du clic, en couleur (retour d'usage)
+                        pied[0].markdown(":green[**Merci !** :material/favorite:]")
+                    elif m.get("avis") == -1:
+                        pied[0].markdown(":orange[**Merci pour votre retour**]")
+                    else:
+                        pied[0].markdown('<div class="qdd-cons-chiffres">Cette réponse vous aide ?</div>',
+                                         unsafe_allow_html=True)
                     for col, (valeur, icone) in zip(pied[1:3], ((1, ":material/thumb_up:"), (-1, ":material/thumb_down:"))):
                         if col.button("", icon=icone, key=f"assistant_avis_{actif}_{n}_{valeur}",
                                       type="primary" if m.get("avis") == valeur else "tertiary",
@@ -1154,9 +1159,6 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
                                     m["avis"], "diagnostic" if m.get("diagnostic") else "normal", c["campagne"],
                                     qui is not None, m.get("duree"), m.get("cout"), VERSION,
                                     theme_reponse(m.get("consultations", []))) or -1
-                            if m["avis"]:
-                                st.toast("Merci !" if m["avis"] == 1 else "Merci pour votre retour !",
-                                         icon=":material/favorite:" if m["avis"] == 1 else ":material/feedback:")
                             st.rerun()
                     from avis_assistant import afficher_formulaire
                     if n == dernier and cle and not epuise and pied[3].button(

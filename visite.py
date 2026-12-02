@@ -26,6 +26,8 @@ USAGES = {
     "stats_assistant": ("Les avis laissés sous les réponses de l'assistant : taux de satisfaction, raisons les plus "
                         "citées, évolution par semaine, derniers commentaires, export.",
                         "Pour mesurer la qualité de l'assistant et décider quoi améliorer (espace développement)."),
+    "ressources": ("Toutes les consoles et outils du projet (Streamlit, GitHub, Google, Neon, Anthropic, SAS) et la "
+                   "liste des actions à faire.", "Pour gérer l'application au quotidien (espace développement)."),
     "graves": ("Les gros sinistres (au-delà d'un seuil de provision) vérifiés un par un : contrôles de l'application, "
                "comparaison à l'entrepôt, part des provisions, responsable de chaque constat.",
                "Pour une revue des dossiers les plus lourds, avant un arrêté ou un comité."),

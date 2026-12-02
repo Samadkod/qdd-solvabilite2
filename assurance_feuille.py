@@ -151,6 +151,12 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F53', statut='Fait', titre='Ressources du projet et merci visible sous la réponse',
+         pourquoi='Page « Ressources du projet » (espace développement) : toutes les consoles et outils qui font tourner '
+                  'l’application (Streamlit, GitHub, Google, Neon, Anthropic, SAS, pages publiques) et la liste des '
+                  'actions à faire ; aucun secret. Assistant : le « Merci ! » s’affiche en vert à l’endroit du pouce, '
+                  'au lieu d’une notification en haut de l’écran, peu visible.',
+         prerequis='—', effort='—'),
     dict(id='F52', statut='Fait', titre='Fiabilité du site : bibliothèques figées, vérification toutes les 4 heures',
          pourquoi='Incident du 02/12/2026 : le site ne démarrait plus après une publication (psycopg[binary] sans '
                   'version compilée pour Python 3.14, celui du serveur), puis la connexion à la base échouait '
@@ -222,6 +228,12 @@ EXTENSIONS = [
                   'direct reste ouvert tant que la connexion des utilisateurs (E14) n’existe pas. Feuille de route : '
                   'colonnes par statut, détail replié, livraisons dans un tableau.',
          prerequis='Test : faux client qui échoue s’il est appelé en mode démo.', effort='—'),
+    dict(id='E41', statut='Plus tard', titre='Boîte à idées et bêta-testeurs volontaires',
+         pourquoi='Idée du 02/12/2026 : remercier les visiteurs actifs (par exemple après 2 réponses de l’assistant) et '
+                  'leur proposer de partager une idée d’amélioration, anonymement ; recrutement de bêta-testeurs '
+                  'seulement sur la base du volontariat (contact laissé par la personne, consentement explicite, page '
+                  'de confidentialité à compléter). Pas l’objectif de l’application pour l’instant.',
+         prerequis='Décision du propriétaire ; base Neon déjà en place.', effort='Faible'),
     dict(id='E40', statut='Plus tard', titre='Bouton « Espace développement » visible seulement par une adresse',
          pourquoi='Idée du 01/12/2026 : n’afficher le bouton qu’avec l’adresse ?dev=1, pour qu’aucun visiteur ne voie '
                   'l’espace développement. Écartée pour l’instant par le propriétaire : le bouton visible montre le '
