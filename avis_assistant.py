@@ -35,12 +35,41 @@ def theme_reponse(consultations: list[dict]) -> str:
 
 
 def url_base() -> str | None:
+    """DATABASE_URL des secrets Streamlit, à la racine ou rangée par erreur dans une section (par exemple sous
+    [auth]), sinon de l'environnement."""
     import streamlit as st
+    url = None
     try:
         url = st.secrets.get("DATABASE_URL")
+        if not url:
+            for cle in list(st.secrets.keys()):
+                section = st.secrets.get(cle)
+                if hasattr(section, "get") and section.get("DATABASE_URL"):
+                    url = section.get("DATABASE_URL")
+                    break
     except Exception:  # noqa: BLE001 — pas de fichier de secrets
         url = None
     return url or os.environ.get("DATABASE_URL") or None
+
+
+def diagnostic() -> dict:
+    """Pour l'espace développement : l'adresse est-elle lue, quel serveur, la connexion aboutit-elle ? Sans jamais
+    renvoyer le mot de passe."""
+    from urllib.parse import urlparse
+    url = url_base()
+    if not url:
+        return {"lue": False}
+    u = urlparse(url)
+    res = {"lue": True, "serveur": u.hostname, "base": (u.path or "").lstrip("/"), "role": u.username}
+    try:
+        lignes, _ = _executer("SELECT count(*) FROM avis_assistant", lire_lignes=True)
+        res.update(ok=True, avis=int(lignes[0][0]))
+    except Exception as e:  # noqa: BLE001
+        msg = str(e)
+        if u.password:
+            msg = msg.replace(u.password, "***")
+        res.update(ok=False, erreur=f"{type(e).__name__} : {msg[:300]}")
+    return res
 
 
 def _connexion():
@@ -163,6 +192,17 @@ def afficher_statistiques() -> None:
     import streamlit as st
     st.markdown("Les avis laissés par les visiteurs sous les réponses de l'assistant : pouce, raisons et "
                 "commentaires facultatifs. Anonymes, conservés dans une base en Europe.")
+    with st.expander("Diagnostic de la base des avis", icon=":material/stethoscope:"):
+        if st.button("Tester la connexion", key="avis_diag", icon=":material/network_check:"):
+            d = diagnostic()
+            if not d["lue"]:
+                st.error("Adresse DATABASE_URL introuvable dans les secrets.")
+            else:
+                st.markdown(f"Adresse lue : **oui** · serveur `{d['serveur']}` · base `{d['base']}` · rôle `{d['role']}`")
+                if d.get("ok"):
+                    st.success(f"Connexion réussie : {d['avis']} avis dans la base.")
+                else:
+                    st.error(d["erreur"])
     if not url_base():
         st.info("Base des avis non configurée sur cet environnement (DATABASE_URL absent des secrets).",
                 icon=":material/info:")
@@ -170,7 +210,7 @@ def afficher_statistiques() -> None:
     try:
         df = lire()
     except Exception as e:  # noqa: BLE001
-        st.error(f"Lecture impossible : {type(e).__name__}.", icon=":material/error:")
+        st.error(f"Lecture impossible : {type(e).__name__}. Ouvrez le diagnostic ci-dessus.", icon=":material/error:")
         return
     s = statistiques(df)
     a, b, c, d = st.columns(4)
