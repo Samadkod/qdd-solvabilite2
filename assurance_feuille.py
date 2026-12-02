@@ -145,6 +145,14 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F57', statut='Fait', titre='Réponses préparées reprises dans la conversation',
+         pourquoi='Retour d’usage du propriétaire (02/12/2026) : après une réponse préparée qui propose plus de détails, '
+                  'un « oui » arrivait au modèle sans cette réponse, et il demandait « oui à quoi ? ». La réponse '
+                  'préparée entre maintenant dans la conversation, comme un échange : elle est affichée dans le fil et '
+                  'envoyée au modèle avec la question suivante. Elle reste sans coût, ne compte pas parmi les questions '
+                  'gratuites, n’a ni pouce ni bouton « Régénérer ». En mode démo, rien ne change.',
+         prerequis='tests/test_assistant_qdd.py : faux client, « Oui » envoyé avec la question et la réponse préparées.',
+         effort='—'),
     dict(id='F56', statut='Fait', titre='Requêtes SQL des règles réservées à l’espace développement',
          pourquoi='Demande du propriétaire (02/12/2026) : sur la page Règles de contrôle, le visiteur lit le mode '
                   'opératoire en clair ; les requêtes SQL du contrôle et des lignes en anomalie ne s’affichent que dans '

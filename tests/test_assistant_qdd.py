@@ -541,3 +541,34 @@ def test_questions_restantes_estimees_sans_montant():
     assert questions_restantes(0.0, 0) == int(BUDGET_VISITE // COUT_TYPE)  # avant la première réponse
     assert questions_restantes(0.20, 2) == 3  # 0,30 $ restants, 0,10 $ en moyenne
     assert questions_restantes(BUDGET_VISITE, 5) == 0 and questions_restantes(0.6, 4) == 0
+
+
+def test_reponse_preparee_reprise_dans_la_conversation(monkeypatch):
+    """Retour d'usage du 02/12/2026 : après une réponse préparée qui propose « plus de détails », un « oui » arrivait
+    au modèle sans la réponse préparée, qui demandait alors « oui à quoi ? ». La réponse préparée entre maintenant
+    dans la conversation : affichée comme un échange, et envoyée au modèle avec la question suivante."""
+    import anthropic
+    from streamlit.testing.v1 import AppTest
+
+    from assistant_qdd import questions_posees, reponses_preparees
+
+    client = FauxClient([SimpleNamespace(stop_reason="end_turn", content=[_bloc(type="text", text="Voici le détail.")])])
+    monkeypatch.setattr(anthropic, "Anthropic", lambda *a, **k: client)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "factice")
+    monkeypatch.delenv("ASSISTANT_MODE", raising=False)
+    at = AppTest.from_file(str(RACINE / "streamlit_app.py"), default_timeout=300)
+    at.session_state["page"] = "assistant"
+    at.run()
+    r = reponses_preparees()[0]
+    at.button(key="assistant_demo_0").click().run()
+    assert not at.exception
+    conv = at.session_state["assistant_convs"][at.session_state["assistant_actif"]]
+    assert [m["role"] for m in conv["fil"]] == ["user", "assistant"] and conv["fil"][1].get("preparee")
+    assert questions_posees(at.session_state["assistant_convs"]) == 0  # sans coût, ne compte pas comme question
+    at.chat_input[0].set_value("Oui").run()
+    assert not at.exception
+    envoyes = client.requetes[0]["messages"][:3]  # la liste est ensuite complétée par la réponse (même objet)
+    assert [m["role"] for m in envoyes] == ["user", "assistant", "user"]
+    assert r["question"] in envoyes[0]["content"] and envoyes[1]["content"] == r["reponse"]
+    assert envoyes[2]["content"].startswith("Oui")
+    assert at.session_state["assistant_convs"][at.session_state["assistant_actif"]]["fil"][-1]["texte"] == "Voici le détail."

@@ -974,6 +974,22 @@ def afficher_preparee(r: dict) -> None:
         st.markdown(r["reponse"].replace("$", "\\$"))
 
 
+def ajouter_preparee(conv: dict, r: dict) -> None:
+    """Met une réponse préparée dans la conversation, comme un échange : affichée dans le fil et gardée dans
+    l'historique envoyé au modèle, pour qu'une suite (« oui, plus de détails ») soit comprise. Sans coût."""
+    if not conv["fil"]:
+        conv["titre"] = r["question"] if len(r["question"]) <= 60 else r["question"][:57].rstrip() + "…"
+        conv["cree"] = maintenant()
+    conv["api"].append({"role": "user", "content": f"{r['question']}\n\n[Campagne affichée dans l'application : "
+                                                   f"{r['campagne']}]"})
+    conv["fil"].append({"role": "user", "texte": r["question"], "date": maintenant(), "pieces": [],
+                        "api_index": len(conv["api"])})
+    conv["api"].append({"role": "assistant", "content": r["reponse"]})
+    conv["fil"].append({"role": "assistant", "texte": r["reponse"], "sources": [], "erreur": False,
+                        "date": maintenant(), "duree": None, "avis": None, "consultations": [], "reflexion": [],
+                        "jetons": 0, "cout": 0.0, "diagnostic": False, "preparee": r["date"]})
+
+
 ERREURS = ("Clé d'API refusée", "Trop de demandes", "Le service a renvoyé", "Service injoignable", "Service trop lent")
 AVERTISSEMENT = "L'assistant lit les données, il ne modifie rien. Vérifiez sa réponse avant d'agir."
 
@@ -1090,9 +1106,10 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
                     for j, r in enumerate(preparees):
                         if st.button(r["question"], key=f"assistant_demo_{j}", type="tertiary",
                                      icon=":material/play_arrow:"):
-                            st.session_state["assistant_demo_choix"] = j
+                            ajouter_preparee(conv, r)  # entre dans la conversation : la suite est comprise
+                            st.rerun()
             choix = st.session_state.get("assistant_demo_choix")
-            if choix is not None and choix < len(preparees):
+            if demo and choix is not None and choix < len(preparees):
                 afficher_preparee(preparees[choix])
         else:
             t, b = st.columns([4, 1], vertical_alignment="center")
@@ -1114,6 +1131,10 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
                 quand = date_courte(m["date"])
                 cons = m.get("consultations", [])
                 meta = f"Assistant QDD · a répondu {'' if quand.startswith('aujourd') else 'le '}{quand}"
+                if m.get("preparee"):
+                    p_ = m["preparee"]
+                    meta = (f"Assistant QDD · réponse préparée, enregistrée le {p_[8:]}/{p_[5:7]}/{p_[:4]} et "
+                            "revérifiée · sans coût · vous pouvez poser une question de suite")
                 if m.get("duree"):
                     meta += f" en {_duree(m['duree'])}"
                 if cons:
@@ -1142,14 +1163,18 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
                     afficher_reponse(m["texte"])
                 if not m.get("erreur"):
                     pied = st.columns([1.6, .35, .35, 1.1, 1.3, 2.2], vertical_alignment="center")
-                    if m.get("avis") == 1:  # le merci s'affiche à l'endroit du clic, en couleur (retour d'usage)
+                    if m.get("preparee"):
+                        pied[0].markdown('<div class="qdd-cons-chiffres">Réponse préparée</div>',
+                                         unsafe_allow_html=True)
+                    elif m.get("avis") == 1:  # le merci s'affiche à l'endroit du clic, en couleur (retour d'usage)
                         pied[0].markdown(":green[**Merci !** :material/favorite:]")
                     elif m.get("avis") == -1:
                         pied[0].markdown(":orange[**Merci pour votre retour**]")
                     else:
                         pied[0].markdown('<div class="qdd-cons-chiffres">Cette réponse vous aide ?</div>',
                                          unsafe_allow_html=True)
-                    for col, (valeur, icone) in zip(pied[1:3], ((1, ":material/thumb_up:"), (-1, ":material/thumb_down:"))):
+                    for col, (valeur, icone) in zip(pied[1:3], () if m.get("preparee") else
+                                                    ((1, ":material/thumb_up:"), (-1, ":material/thumb_down:"))):
                         if col.button("", icon=icone, key=f"assistant_avis_{actif}_{n}_{valeur}",
                                       type="primary" if m.get("avis") == valeur else "tertiary",
                                       help="Utile" if valeur == 1 else "Pas utile"):
@@ -1163,7 +1188,7 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
                                     theme_reponse(m.get("consultations", []))) or -1
                             st.rerun()
                     from avis_assistant import afficher_formulaire
-                    if n == dernier and cle and not epuise and pied[3].button(
+                    if n == dernier and cle and not epuise and not m.get("preparee") and pied[3].button(
                             "Régénérer", icon=":material/refresh:", key=f"assistant_regen_{actif}_{n}", type="tertiary"):
                         regenerer = True
                     question_m = conv["fil"][n - 1]["texte"] if n > 0 else conv["titre"]
@@ -1175,7 +1200,8 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
                         cout = f"{m['cout']:.3f}".replace(".", ",")
                         pied[5].markdown(f'<div class="qdd-cons-chiffres qdd-droite">{_duree(m["duree"])} · '
                                          f'{_nombre(m["jetons"])} jetons · {cout} $</div>', unsafe_allow_html=True)
-                    afficher_formulaire(m, f"{actif}_{n}")
+                    if not m.get("preparee"):
+                        afficher_formulaire(m, f"{actif}_{n}")
         saisie = st.chat_input("Posez votre question… (vous pouvez joindre un fichier)", disabled=not cle or epuise,
                                key="assistant_saisie", accept_file="multiple", file_type=TYPES_FICHIERS)
         fichiers = []
