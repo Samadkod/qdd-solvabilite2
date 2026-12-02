@@ -208,6 +208,9 @@ def afficher_lignes(c: dict, base: Path) -> None:
 def afficher_regles(c: dict, base: Path) -> None:
     import streamlit as st
 
+    if "params" in c:
+        from fiche_hors_note import afficher as fiche_hors_note
+        fiche_hors_note(c)
     df_l = st.cache_data(show_spinner=False)(lignes)(str(base), c["date"])
     cat = catalogue(c["controles"], df_l)
     filtres, contenu = st.columns([1, 3.2], gap="medium")

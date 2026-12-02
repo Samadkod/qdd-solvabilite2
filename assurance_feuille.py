@@ -145,6 +145,14 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F55', statut='Fait', titre='Fiche « pourquoi certains contrôles ne comptent pas dans la note »',
+         pourquoi='Demande du propriétaire (02/12/2026) : documenter la règle comme la fiche de l’assistant. En haut '
+                  'de la page Règles de contrôle, en trois étapes : comment se calcule la note d’une donnée, le piège '
+                  'de la moyenne (l’élève à 4/20 en maths), la règle retenue (états QRT et flux aval suivis à part), '
+                  'et pourquoi ces contrôles restent importants pour Solvabilité 2. La note « si on les comptait » est '
+                  'recalculée par le moteur, pas écrite à la main. Terme ajouté au glossaire.',
+         prerequis='tests/test_fiche_hors_note.py : 97,49 % contre 97,95 %, 2 contre 1 donnée hors tolérance.',
+         effort='—'),
     dict(id='F54', statut='Fait', titre='Contrôles des flux aval : toutes les zones de risque couvertes (E18)',
          pourquoi='Cinq contrôles sur les étapes qui n’en avaient aucun : R07 primes entrepôt → outil SCR (F04), R08 '
                   'best estimate provisionnement → outil SCR (F09, saisie manuelle), R09 relevé dépositaire → outil SCR '

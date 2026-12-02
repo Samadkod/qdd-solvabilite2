@@ -39,6 +39,7 @@ TERMES = [
     ('ODBC', 'Technique', "Le « tuyau » standard qui permet à SAS ou à Qlik de lire directement les bases de données de l'entreprise.", ''),
     ('Qlik Sense', 'Technique', "L'outil de tableaux de bord : il affiche les résultats de façon visuelle pour les responsables.", ''),
     ('ISIN / CIC', 'Données et lignage', "ISIN : le numéro d'identité d'un titre financier. CIC : le code qui dit de quel type d'actif il s'agit (action, obligation…).", ''),
+    ('Contrôle hors note', 'Méthode QDD', "Contrôle suivi comme les autres (statut, anomalie, relance, couverture des étapes à risque) mais exclu de la moyenne de la note : vérifications des états QRT et contrôles des flux aval (R07, R08, R09, C11, C12). Sinon un bon résultat ailleurs masquerait un défaut.", 'regles'),
     ('Note QDD', 'Méthode QDD', 'Le pourcentage de fiabilité des données qui comptent dans le calcul du capital : moyenne des notes des données critiques, pondérée par leur sensibilité. 100 % = aucune erreur détectée.', 'synthese'),
     ('Objectif de note', 'Méthode QDD', "La note QDD minimum à atteindre, déduite du seuil de significativité : en dessous, l'erreur possible sur le SCR dépasse ce que l'entreprise accepte.", 'synthese'),
     ("Note d'une donnée", 'Méthode QDD', 'La moyenne pondérée des résultats des contrôles qui portent sur cette donnée, après pénalité de retard.', 'donnees'),
