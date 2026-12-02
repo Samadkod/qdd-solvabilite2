@@ -59,3 +59,20 @@ def test_pouce_enregistre_une_seule_fois_puis_formulaire(monkeypatch):
     at.button(key="assistant_avis_0_1_1").click().run()   # retire le pouce
     at.button(key="assistant_avis_0_1_-1").click().run()  # change d'avis : pas de second enregistrement
     assert len(appels) == 1
+
+
+def test_theme_deduit_des_consultations():
+    assert av.theme_reponse([{"outil": "notice_acpr"}, {"outil": "glossaire"}, {"outil": "constats_acpr"}]) == "Réglementation"
+    assert av.theme_reponse([{"outil": "anomalies"}, {"outil": "points_de_controle"}]) == "Contrôles"  # égalité : ordre
+    assert av.theme_reponse([]) == av.THEME_GENERAL
+    import assistant_qdd as a
+    tous = {o for liste in av.THEMES.values() for o in liste}
+    assert tous == set(a.NOMS_OUTILS)  # chaque consultation de l'assistant a un thème
+
+
+def test_statistiques_par_theme():
+    df = pd.DataFrame({"cree_le": pd.to_datetime(["2026-12-01"] * 3, utc=True), "pouce": [1, -1, 1],
+                       "theme": ["Contrôles", "Contrôles", "Réglementation"], "raisons": [None] * 3,
+                       "commentaire": [None] * 3})
+    t = av.statistiques(df)["themes"].set_index("Thème")
+    assert t.loc["Contrôles", "Avis"] == 2 and t.loc["Contrôles", "Satisfaction"] == 0.5

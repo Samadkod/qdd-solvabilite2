@@ -14,6 +14,24 @@ import pandas as pd
 RAISONS_POSITIVES = ["Clair", "Utile", "J'ai gagné du temps", "Chiffres justes", "Autre"]
 RAISONS_NEGATIVES = ["Faux", "Incomplet", "Trop long", "Pas compris", "Autre"]
 COMMENTAIRE_MAX = 300
+# Thème d'une question, déduit des consultations faites par l'assistant (le texte de la question n'est jamais gardé).
+THEMES = {
+    "Réglementation": ["notice_acpr", "constats_acpr"],
+    "Comprendre le métier": ["glossaire", "dictionnaire"],
+    "État de la campagne": ["indicateurs_campagne", "variation_note", "notes_par_axe", "donnees_critiques"],
+    "Contrôles": ["points_de_controle", "regle_controle", "controle_niveau2"],
+    "Anomalies et corrections": ["anomalies", "lignes_en_anomalie", "requete_sql"],
+    "Lignage": ["lignage"],
+}
+THEME_GENERAL = "Général (sans consultation)"
+
+
+def theme_reponse(consultations: list[dict]) -> str:
+    """Le thème le plus consulté pour produire la réponse ; à égalité, l'ordre de THEMES ; aucun : général."""
+    outils = [c.get("outil") for c in consultations or []]
+    comptes = {t: sum(o in liste for o in outils) for t, liste in THEMES.items()}
+    meilleur = max(comptes, key=lambda t: (comptes[t], -list(THEMES).index(t)))
+    return meilleur if comptes[meilleur] else THEME_GENERAL
 
 
 def url_base() -> str | None:
@@ -31,16 +49,16 @@ def _connexion():
 
 
 def enregistrer_pouce(pouce: int, mode: str, campagne: str, connecte: bool, duree: float | None,
-                      cout: float | None, version: str) -> int | None:
+                      cout: float | None, version: str, theme: str | None = None) -> int | None:
     """Ajoute le pouce, renvoie l'identifiant de l'avis (None sans base ou en cas d'échec, sans gêner le visiteur)."""
     if not url_base():
         return None
     try:
         with _connexion() as con:
             ligne = con.execute(
-                "INSERT INTO avis_assistant (pouce, mode, campagne, connecte, duree_s, cout_usd, version) "
-                "VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id",
-                (int(pouce), mode, campagne, bool(connecte), duree, cout, version)).fetchone()
+                "INSERT INTO avis_assistant (pouce, mode, campagne, connecte, duree_s, cout_usd, version, theme) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
+                (int(pouce), mode, campagne, bool(connecte), duree, cout, version, theme)).fetchone()
             return int(ligne[0])
     except Exception:  # noqa: BLE001 — un avis perdu ne doit jamais casser la page
         return None
@@ -63,7 +81,7 @@ def lire() -> pd.DataFrame:
     """Un avis par ligne, avec ses détails éventuels (lecture seule)."""
     with _connexion() as con:
         cur = con.execute(
-            "SELECT a.id, a.cree_le, a.pouce, a.mode, a.campagne, a.connecte, a.duree_s, a.cout_usd, a.version, "
+            "SELECT a.id, a.cree_le, a.pouce, a.theme, a.mode, a.campagne, a.connecte, a.duree_s, a.cout_usd, a.version, "
             "d.raisons, d.commentaire FROM avis_assistant a LEFT JOIN avis_details d ON d.avis_id = a.id "
             "ORDER BY a.cree_le DESC")
         colonnes = [c.name for c in cur.description]
@@ -73,7 +91,8 @@ def lire() -> pd.DataFrame:
 def statistiques(df: pd.DataFrame) -> dict:
     """Taux de satisfaction, raisons les plus citées, évolution par semaine."""
     if df.empty:
-        return {"avis": 0, "satisfaction": None, "avec_details": 0, "raisons": pd.DataFrame(), "semaines": pd.DataFrame()}
+        return {"avis": 0, "satisfaction": None, "avec_details": 0, "raisons": pd.DataFrame(),
+                "semaines": pd.DataFrame(), "themes": pd.DataFrame()}
     d = df.copy()
     d["cree_le"] = pd.to_datetime(d["cree_le"], utc=True)
     raisons = [(r, int(p)) for rs, p in zip(d["raisons"], d["pouce"]) if isinstance(rs, (list, tuple)) for r in rs]
@@ -84,7 +103,13 @@ def statistiques(df: pd.DataFrame) -> dict:
     semaines = (d.assign(Semaine=d["cree_le"].dt.tz_convert(None).dt.to_period("W").dt.start_time.dt.date)
                 .groupby("Semaine").agg(Avis=("pouce", "size"), Leves=("pouce", lambda s: int((s == 1).sum())))
                 .assign(Satisfaction=lambda x: x["Leves"] / x["Avis"]).reset_index())
-    return {"avis": len(d), "satisfaction": float((d["pouce"] == 1).mean()),
+    themes = pd.DataFrame()
+    if "theme" in d:
+        themes = (d.assign(Thème=d["theme"].fillna("Non renseigné"))
+                  .groupby("Thème").agg(Avis=("pouce", "size"), Leves=("pouce", lambda s: int((s == 1).sum())))
+                  .assign(Satisfaction=lambda x: x["Leves"] / x["Avis"]).sort_values("Avis", ascending=False)
+                  .reset_index())
+    return {"avis": len(d), "satisfaction": float((d["pouce"] == 1).mean()), "themes": themes,
             "avec_details": int(d["raisons"].apply(lambda r: isinstance(r, (list, tuple)) and len(r) > 0).sum()),
             "raisons": tab, "semaines": semaines}
 
@@ -142,6 +167,10 @@ def afficher_statistiques() -> None:
     if df.empty:
         st.caption("Aucun avis pour l'instant.")
         return
+    st.markdown("**Par thème** · déduit des données consultées par l'assistant, sans garder la question")
+    st.dataframe(s["themes"], hide_index=True, width="stretch",
+                 column_config={"Satisfaction": st.column_config.NumberColumn(format="percent"),
+                                "Leves": "Pouces levés"})
     g, dr = st.columns(2)
     with g:
         st.markdown("**Raisons les plus citées**")
@@ -155,11 +184,11 @@ def afficher_statistiques() -> None:
                      column_config={"Satisfaction": st.column_config.NumberColumn(format="percent"),
                                     "Leves": "Pouces levés"})
     st.markdown("**Derniers commentaires**")
-    com = df[df["commentaire"].notna()][["cree_le", "pouce", "raisons", "commentaire", "mode"]].head(30)
+    com = df[df["commentaire"].notna()][["cree_le", "pouce", "theme", "raisons", "commentaire", "mode"]].head(30)
     if len(com):
         st.dataframe(com.assign(pouce=com["pouce"].map({1: "👍", -1: "👎"})), hide_index=True, width="stretch",
                      column_config={"cree_le": st.column_config.DatetimeColumn("Date", format="DD/MM/YYYY HH:mm"),
-                                    "pouce": "Avis", "raisons": "Raisons",
+                                    "pouce": "Avis", "theme": "Thème", "raisons": "Raisons",
                                     "commentaire": st.column_config.TextColumn("Commentaire", width="large"),
                                     "mode": "Mode"})
     else:

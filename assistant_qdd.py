@@ -1148,11 +1148,12 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
                                       help="Utile" if valeur == 1 else "Pas utile"):
                             m["avis"] = None if m.get("avis") == valeur else valeur
                             if m["avis"] and m.get("avis_id") is None:  # un avis par réponse : le premier compte
-                                from avis_assistant import enregistrer_pouce
+                                from avis_assistant import enregistrer_pouce, theme_reponse
                                 from fiche_assistant import VERSION
                                 m["avis_id"] = enregistrer_pouce(
                                     m["avis"], "diagnostic" if m.get("diagnostic") else "normal", c["campagne"],
-                                    qui is not None, m.get("duree"), m.get("cout"), VERSION) or -1
+                                    qui is not None, m.get("duree"), m.get("cout"), VERSION,
+                                    theme_reponse(m.get("consultations", []))) or -1
                             if m["avis"]:
                                 st.toast("Merci !" if m["avis"] == 1 else "Merci pour votre retour !",
                                          icon=":material/favorite:" if m["avis"] == 1 else ":material/feedback:")
