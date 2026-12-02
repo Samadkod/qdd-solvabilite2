@@ -1,11 +1,13 @@
+# Toutes les versions sont figées : le site redémarre toujours avec la combinaison testée (vérifiée sous
+# Python 3.12, 3.13 et 3.14 le 02/12/2026). Pour changer une version : la modifier ici, lancer les tests, publier.
 streamlit==1.66.0
-pandas>=2.2
-numpy
-openpyxl
-duckdb
-altair
+pandas==3.0.5
+numpy==2.5.3
+openpyxl==3.1.5
+duckdb==2.0.0
+altair==6.3.0
 anthropic==2.14.0
 fpdf2==2.9.0
 Authlib==1.6.5  # connexion Google facultative (st.login), E14
 httpx==0.28.1   # requis par Authlib (intégration Starlette) ; le SDK Anthropic utilise httpx2, pas httpx
-pg8000==1.31.7  # avis sur les réponses de l'assistant (base Neon) ; pur Python, s'installe sur tout Python
+pg8000==1.31.7  # avis sur les réponses de l'assistant (base Neon) ; pur Python, exige scramp 1.5.0

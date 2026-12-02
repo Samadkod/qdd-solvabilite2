@@ -151,6 +151,14 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F52', statut='Fait', titre='Fiabilité du site : bibliothèques figées, vérification quotidienne',
+         pourquoi='Incident du 02/12/2026 : le site ne démarrait plus après une publication (psycopg[binary] sans '
+                  'version compilée pour Python 3.14, celui du serveur), puis la connexion à la base échouait '
+                  '(pg8000 1.31.2 incompatible avec scramp 1.5). Corrigés (pg8000 1.31.7) ; toutes les bibliothèques '
+                  'sont désormais figées (vérifié sous Python 3.12, 3.13 et 3.14) ; tests GitHub sous Python 3.14 ; '
+                  'vérification quotidienne du site par GitHub Actions (réveil si en veille, e-mail en cas d’erreur) ; '
+                  'diagnostic de la base dans la page des statistiques.',
+         prerequis='Changer une version volontairement : la modifier, lancer les tests, publier.', effort='—'),
     dict(id='F51', statut='Fait', titre='Assistant : avis des visiteurs et statistiques de satisfaction',
          pourquoi='Mesurer la qualité réelle de l’assistant. Sous chaque réponse : pouce levé ou baissé, message '
                   '« Merci ! », raisons et commentaire facultatifs (inspiré des assistants grand public). Avis '

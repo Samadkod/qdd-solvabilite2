@@ -99,3 +99,10 @@ def test_pilote_postgresql_compatible_avec_scramp():
     assert re.search(r"^pg8000==1\.31\.7\b", req, re.M)
     for fonction in set(re.findall(r"scramp\.(\w+)", inspect.getsource(pg8000.core))):
         assert hasattr(scramp, fonction), fonction
+
+
+def test_toutes_les_dependances_sont_figees():
+    """Une bibliothèque non figée peut casser le site au redémarrage (incident du 02/12/2026)."""
+    lignes = [l.split("#")[0].strip() for l in (APP.parent / "requirements.txt").read_text().splitlines()]
+    deps = [l for l in lignes if l]
+    assert deps and all("==" in d and not any(c in d for c in "<>~") for d in deps), deps
