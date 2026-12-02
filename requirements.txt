@@ -8,4 +8,4 @@ anthropic==2.14.0
 fpdf2==2.9.0
 Authlib==1.6.5  # connexion Google facultative (st.login), E14
 httpx==0.28.1   # requis par Authlib (intégration Starlette) ; le SDK Anthropic utilise httpx2, pas httpx
-psycopg[binary]==3.2.9  # avis sur les réponses de l'assistant (base Neon)
+pg8000==1.31.2  # avis sur les réponses de l'assistant (base Neon) ; pur Python, s'installe sur tout Python

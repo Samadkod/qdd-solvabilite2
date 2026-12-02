@@ -44,8 +44,29 @@ def url_base() -> str | None:
 
 
 def _connexion():
-    import psycopg
-    return psycopg.connect(url_base(), connect_timeout=5)
+    """pg8000 : pilote PostgreSQL écrit en Python, sans partie compilée (psycopg[binary] empêchait le démarrage de
+    l'application en ligne, faute de version compilée pour le Python du serveur)."""
+    import ssl
+    from urllib.parse import unquote, urlparse
+
+    import pg8000.dbapi
+    u = urlparse(url_base())
+    return pg8000.dbapi.connect(user=unquote(u.username or ""), password=unquote(u.password or ""),
+                                host=u.hostname, port=u.port or 5432, database=(u.path or "/neondb").lstrip("/"),
+                                ssl_context=ssl.create_default_context(), timeout=5)
+
+
+def _executer(sql: str, params: tuple = (), lire_lignes: bool = False):
+    con = _connexion()
+    try:
+        cur = con.cursor()
+        cur.execute(sql, params)
+        resultat = (cur.fetchall(), [c[0] for c in cur.description]) if lire_lignes else (
+            cur.fetchone() if cur.description else None)
+        con.commit()
+        return resultat
+    finally:
+        con.close()
 
 
 def enregistrer_pouce(pouce: int, mode: str, campagne: str, connecte: bool, duree: float | None,
@@ -54,12 +75,11 @@ def enregistrer_pouce(pouce: int, mode: str, campagne: str, connecte: bool, dure
     if not url_base():
         return None
     try:
-        with _connexion() as con:
-            ligne = con.execute(
-                "INSERT INTO avis_assistant (pouce, mode, campagne, connecte, duree_s, cout_usd, version, theme) "
-                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
-                (int(pouce), mode, campagne, bool(connecte), duree, cout, version, theme)).fetchone()
-            return int(ligne[0])
+        ligne = _executer(
+            "INSERT INTO avis_assistant (pouce, mode, campagne, connecte, duree_s, cout_usd, version, theme) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING id",
+            (int(pouce), mode, campagne, bool(connecte), duree, cout, version, theme))
+        return int(ligne[0])
     except Exception:  # noqa: BLE001 — un avis perdu ne doit jamais casser la page
         return None
 
@@ -69,9 +89,8 @@ def enregistrer_details(avis_id: int | None, raisons: list[str], commentaire: st
         return False
     texte = (commentaire or "").strip()[:COMMENTAIRE_MAX] or None
     try:
-        with _connexion() as con:
-            con.execute("INSERT INTO avis_details (avis_id, raisons, commentaire) VALUES (%s, %s, %s)",
-                        (int(avis_id), list(raisons or []), texte))
+        _executer("INSERT INTO avis_details (avis_id, raisons, commentaire) VALUES (%s, %s, %s)",
+                  (int(avis_id), list(raisons or []), texte))
         return True
     except Exception:  # noqa: BLE001
         return False
@@ -79,13 +98,11 @@ def enregistrer_details(avis_id: int | None, raisons: list[str], commentaire: st
 
 def lire() -> pd.DataFrame:
     """Un avis par ligne, avec ses détails éventuels (lecture seule)."""
-    with _connexion() as con:
-        cur = con.execute(
-            "SELECT a.id, a.cree_le, a.pouce, a.theme, a.mode, a.campagne, a.connecte, a.duree_s, a.cout_usd, a.version, "
-            "d.raisons, d.commentaire FROM avis_assistant a LEFT JOIN avis_details d ON d.avis_id = a.id "
-            "ORDER BY a.cree_le DESC")
-        colonnes = [c.name for c in cur.description]
-        return pd.DataFrame(cur.fetchall(), columns=colonnes)
+    lignes, colonnes = _executer(
+        "SELECT a.id, a.cree_le, a.pouce, a.theme, a.mode, a.campagne, a.connecte, a.duree_s, a.cout_usd, a.version, "
+        "d.raisons, d.commentaire FROM avis_assistant a LEFT JOIN avis_details d ON d.avis_id = a.id "
+        "ORDER BY a.cree_le DESC", lire_lignes=True)
+    return pd.DataFrame([list(x) for x in lignes], columns=colonnes)
 
 
 def statistiques(df: pd.DataFrame) -> dict:
