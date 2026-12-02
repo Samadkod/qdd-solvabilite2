@@ -253,6 +253,17 @@ EXTENSIONS = [
                   'direct reste ouvert tant que la connexion des utilisateurs (E14) n’existe pas. Feuille de route : '
                   'colonnes par statut, détail replié, livraisons dans un tableau.',
          prerequis='Test : faux client qui échoue s’il est appelé en mode démo.', effort='—'),
+    dict(id='E43', statut='Plus tard', titre='Limiter le direct d’une visite à l’autre (délai minimum, plafond du jour)',
+         pourquoi='Idée du 02/12/2026 : aujourd’hui les 3 questions gratuites se comptent par session du navigateur ; '
+                  'recharger la page, ouvrir un onglet privé ou effacer les cookies redonne 3 questions. Un délai '
+                  'minimum entre deux visites suppose de reconnaître le visiteur : un cookie s’efface, et l’adresse IP '
+                  'est une donnée personnelle (à conserver hachée, à déclarer dans la page de confidentialité). '
+                  'Recommandé : un plafond de dépense du direct par jour, commun à tous les visiteurs et tenu dans la '
+                  'base Neon (somme des coûts du jour) ; une fois atteint, l’assistant passe en réponses préparées '
+                  'jusqu’au lendemain. Aucune donnée personnelle, et impossible à contourner en rechargeant la page. '
+                  'Le crédit prépayé sans recharge automatique reste le plafond ultime.',
+         prerequis='Table des coûts dans Neon (ajout et lecture seulement, comme les avis) ; montant du plafond '
+                   'choisi par le propriétaire ; test avec une base factice.', effort='Faible'),
     dict(id='E42', statut='Plus tard', titre='Revue complète de l’application avec le propriétaire',
          pourquoi='Demande du 02/12/2026 : reprendre toute l’application page par page pendant l’attente de '
                   'l’autorisation de travail, pour la comprendre à fond et être autonome avant la prise de poste. '
