@@ -78,7 +78,7 @@
     set QDD.controles_&camp(where=(statut in ('rouge', 'orange')));
     objet = point_id;
     if anteriorite > 0 then type = 'Contrôle non réalisé';
-    else if inclus_note = 0 then type = 'Restitution QRT';
+    else if not missing(seuil_fixe) then type = 'Restitution QRT';
     else type = 'Qualité de donnée';
     gravite = ifc(statut = 'rouge', 'Haute', 'Moyenne');
     proprietaire = responsable;

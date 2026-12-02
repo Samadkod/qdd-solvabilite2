@@ -35,6 +35,7 @@ options mprint nosymbolgen nomlogic;
   donnees_demo/compta_reglements.csv
   donnees_demo/dwh_contrats.csv
   donnees_demo/dwh_sinistres.csv
+  donnees_demo/dwh_sinistres_survenance.csv
   donnees_demo/gestion_contrats.csv
   donnees_demo/gestion_sinistres.csv
   donnees_demo/historique_resultats.csv
@@ -43,6 +44,7 @@ options mprint nosymbolgen nomlogic;
   donnees_demo/modele_parametres.csv
   donnees_demo/placements_compta.csv
   donnees_demo/placements_depositaire.csv
+  donnees_demo/provisionnement_triangles.csv
   donnees_demo/qrt_s0201.csv
   donnees_demo/qrt_s0501.csv
   donnees_demo/qrt_s0602.csv
@@ -53,6 +55,8 @@ options mprint nosymbolgen nomlogic;
   donnees_demo/referentiel_controles.csv
   donnees_demo/relances_scr.csv
   donnees_demo/repertoire_donnees.csv
+  donnees_demo/scr_placements.csv
+  donnees_demo/scr_volumes.csv
   donnees_demo/valeurs_attendues.csv
   ;
   %let n_abs = 0;

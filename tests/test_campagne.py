@@ -102,7 +102,7 @@ def test_cycle_de_vie_du_registre(campagnes):
     assert r04.loc["Qualité de donnée", "statut"] == "Clôturée"
     assert r04.loc["Contrôle non réalisé", "statut"] == "Ouverte"
     cycle = cycle_de_vie(reg, [(c.campagne, c.date_arrete) for c in camps])
-    assert cycle["Détectées"].tolist() == [13, 1, 3] and cycle["Clôturées"].tolist() == [0, 3, 0]
+    assert cycle["Détectées"].tolist() == [5, 1, 4] and cycle["Clôturées"].tolist() == [0, 3, 0]
     assert cycle["Ouvertes en fin de campagne"].tolist() == [c.gouvernance["nb_anomalies_ouvertes"] for c in camps]
 
 

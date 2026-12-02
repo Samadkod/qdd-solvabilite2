@@ -10,7 +10,7 @@ from operations_qdd.correction import ESSAIS_VALIDABLES, candidats
 ETAPES = [
     ("Proposer", "Choisir la règle (C05 ou C02) et le segment ; dans le tableau, une nouvelle valeur et une pièce "
                  "justificative par ligne (ou un fichier CSV importé), votre nom, puis « Déclarer la correction »."),
-    ("Recontrôler", "« Relancer les 20 contrôles sur la copie » : les 20 règles SQL tournent réellement sur une copie de "
+    ("Recontrôler", "« Relancer les 25 contrôles sur la copie » : les 25 règles SQL tournent réellement sur une copie de "
                     "la base corrigée ; l'atelier compare chaque point avant et après."),
     ("Valider", "Une autre personne saisit son nom et valide. Le même nom que le correcteur est refusé (séparation des "
                 "rôles, déclarative dans cette version)."),
@@ -19,7 +19,7 @@ ETAPES = [
 ]
 FAIT = [
     "Corrige sur une copie : la base de référence et le registre ne sont jamais modifiés.",
-    "Rejoue réellement les 20 contrôles et montre l'effet sur chaque point et sur la note.",
+    "Rejoue réellement les 25 contrôles et montre l'effet sur chaque point et sur la note.",
     "Exige une validation par une autre personne et garde le journal de chaque action.",
     "Produit la fiche d'ajustement (données en défaut conservées, méthode, responsables) et la preuve.",
 ]
@@ -52,7 +52,7 @@ def afficher(c: dict, base) -> None:
 
     with st.container(border=True, key="fiche_atelier"):
         st.markdown("**Fiche de l'atelier** · tester une correction de donnée **sans toucher la base** : correction "
-                    "sur une copie, recontrôle réel des 20 contrôles, validation par une autre personne, preuve "
+                    "sur une copie, recontrôle réel des 25 contrôles, validation par une autre personne, preuve "
                     "exportée. Les quatre étapes ci-dessous suivent la barre de progression.")
         for col, (i, (titre, texte)) in zip(st.columns(4, gap="small"), enumerate(ETAPES, 1)):
             col.markdown(f'<div class="qdd-fiche-etape"><b>{i} · {titre}</b><span>{texte}</span></div>',
@@ -78,11 +78,11 @@ def afficher(c: dict, base) -> None:
                 "du 12/10/2026 », fictif ici) ; votre nom, une justification d'ensemble, cocher la confirmation, puis "
                 "**Déclarer la correction**. Toutes les lignes sont corrigées dans la même déclaration. Beaucoup de "
                 "lignes : téléchargez le modèle CSV, remplissez-le, importez-le.\n"
-                "3. **Étape 3** : **Relancer les 20 contrôles sur la copie**. Attendu : C05 · Flottes auto passe à "
+                "3. **Étape 3** : **Relancer les 25 contrôles sur la copie**. Attendu : C05 · Flottes auto passe à "
                 "100 % (0 anomalie) et aucun blocage ; l'état devient « Recontrôle réussi · à valider ».\n"
                 "4. **Étape 4** : saisir **un autre nom** que le correcteur, un commentaire, puis **Valider dans le bac "
                 "à sable**. Enfin, exporter la fiche d'ajustement et le scénario.")
-            st.caption("La « note avant » affichée est celle d'un recontrôle neuf des 20 règles, pas la note de la "
+            st.caption("La « note avant » affichée est celle d'un recontrôle neuf des 25 règles, pas la note de la "
                        "campagne. Elle peut bouger très peu, dans un sens ou dans l'autre : remettre une provision "
                        "négative à zéro change aussi les totaux comparés par les rapprochements (R03).")
         g, d = st.columns(2)

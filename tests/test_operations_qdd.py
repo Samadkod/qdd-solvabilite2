@@ -73,7 +73,7 @@ def test_impact_jointures_et_lacunes(contexte):
     _, camps, _ = contexte
     im = impact(camps[-1], 'provisions_sinistres_AUTO_FLOTTE')
     assert set(im['parcours'].flux_id) == {'F14', 'F05', 'F06', 'F07', 'F08', 'F09'}
-    assert 'F09' in set(im['lacunes'].flux_id)
+    assert im['lacunes'].empty  # F09 contrôlé par R08 depuis décembre 2026
     assert 'S.17.01' in im['restitutions']
     assert im['controles'].donnee_id.eq('provisions_sinistres_AUTO_FLOTTE').all()
     assert 'pas une preuve' in im['limite']
@@ -113,7 +113,7 @@ def test_recontrole_reel_validation_et_reference_intacte(contexte):
     rejouer(s, base, camps[-1]['params'])
     assert empreinte(base) == sha
     assert s['statut'] == 'Recontrôle réussi · à valider'
-    assert len(s['preuve']['executions']) == 20
+    assert len(s['preuve']['executions']) == 25
     assert not s['preuve']['blocages']
     compare = pd.DataFrame(s['preuve']['comparaison']).set_index('Point')
     assert compare.loc['C05|AUTO_FLOTTE', 'Après'] == 1
@@ -195,7 +195,7 @@ def test_dossier_zip_empreintes_et_pieces_manquantes(contexte):
         assert m['source_sha256'] == empreinte(base)
         assert m['methode'] == METHODE
         assert 'rapport_reference_3_campagnes.xlsx' in z.namelist()
-        assert len([n for n in z.namelist() if n.startswith('sql/controles/')]) == 20
+        assert len([n for n in z.namelist() if n.startswith('sql/controles/')]) == 25
         assert 'aucune conformité' in m['perimetre']
         sc = json.loads(z.read('scenarios_et_evenements.json'))
         assert sc[0]['preuve'] is None

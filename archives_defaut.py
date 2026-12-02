@@ -18,9 +18,13 @@ from pathlib import Path
 
 import pandas as pd
 
-from lignes_anomalie import lignes
+from lignes_anomalie import SQL_LIGNES, lignes, referentiel
 
 RACINE = Path(__file__).resolve().parent
+# Contrôles qui avaient des lignes en anomalie lors des premières archives (novembre 2026). C11 et C12 ont été
+# ajoutés en décembre 2026 : une archive garde le périmètre de son jour d'archivage (champ « controles » du
+# manifeste, ce périmètre par défaut s'il est absent) ; elle n'est jamais complétée après coup.
+PERIMETRE_INITIAL = [f"C{i:02d}" for i in range(1, 11)]
 DOSSIER = RACINE / "archives" / "donnees_en_defaut"
 MANIFESTE = "manifeste.json"
 
@@ -29,9 +33,17 @@ def nom_fichier(campagne: str, arrete: str) -> str:
     return f"lignes_en_defaut_{campagne}_{arrete}.csv"
 
 
-def contenu(base: Path | str, arrete: str) -> bytes:
-    """Lignes en anomalie de l'arrêté, triées, en CSV (« ; », UTF-8, fins de ligne Unix) : octets stables."""
+def perimetre(entree: dict) -> list[str]:
+    """Contrôles couverts par une archive du manifeste."""
+    return entree.get("controles", PERIMETRE_INITIAL)
+
+
+def contenu(base: Path | str, arrete: str, controles: list[str] | None = None) -> bytes:
+    """Lignes en anomalie de l'arrêté, triées, en CSV (« ; », UTF-8, fins de ligne Unix) : octets stables.
+    controles : périmètre de l'archive (tous les contrôles à lignes si None)."""
     df = lignes(base, arrete)
+    if controles is not None:
+        df = df[df["controle"].isin(controles)]
     df = df.sort_values(["controle", "maille", "objet", "valeurs"], kind="stable").reset_index(drop=True)
     buf = StringIO()
     df.to_csv(buf, sep=";", index=False, lineterminator="\n")
@@ -55,16 +67,18 @@ def archiver(base: Path | str, plan: pd.DataFrame, dossier: Path = DOSSIER) -> l
     nouvelles = []
     for camp in plan.itertuples():
         nom = nom_fichier(camp.campagne, camp.date_arrete)
-        data = contenu(base, camp.date_arrete)
         chemin = dossier / nom
         if chemin.exists() or nom in connues:
+            data = contenu(base, camp.date_arrete, perimetre(connues.get(nom, {})))
             if not chemin.exists() or sha256(chemin.read_bytes()) != sha256(data):
                 raise RuntimeError(f"{nom} : la donnée recalculée diffère de l'archive ; archive conservée, "
                                    "rien n'est écrasé.")
             continue
+        data = contenu(base, camp.date_arrete)
         chemin.write_bytes(data)
+        controles = [r.controle_id for r in referentiel().itertuples() if (SQL_LIGNES / r.fichier_sql).exists()]
         entree = {"campagne": camp.campagne, "arrete": camp.date_arrete, "fichier": nom,
-                  "nb_lignes": data.count(b"\n") - 1, "sha256": sha256(data),
+                  "nb_lignes": data.count(b"\n") - 1, "sha256": sha256(data), "controles": controles,
                   "archive_le": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
         man["archives"].append(entree)
         nouvelles.append(entree)

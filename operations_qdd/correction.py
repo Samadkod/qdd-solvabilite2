@@ -107,7 +107,7 @@ def rejouer(dossier: dict, base: Path | str, params) -> dict:
         refs = tmp / 'referentiels'
         shutil.copytree(RACINE / 'referentiels', refs)
         plan = pd.read_csv(refs / 'plan_campagnes.csv')
-        # Recontrôle neuf des 20 règles de l'arrêté sélectionné, pas une modification du plan historique.
+        # Recontrôle neuf des 25 règles de l'arrêté sélectionné, pas une modification du plan historique.
         plan.loc[plan.campagne == dossier['campagne'], 'controles_non_realises'] = ''
         plan.to_csv(refs / 'plan_campagnes.csv', index=False)
         kw = dict(referentiels=refs, params=params, **dossier['methode'])
@@ -179,7 +179,7 @@ def rejouer(dossier: dict, base: Path | str, params) -> dict:
                                      ('qdd_s2', 'operations_qdd', 'referentiels', 'sql/controles', 'sql/lignes')
                                      for p in sorted((RACINE / folder).rglob('*')) if p.suffix in ('.py', '.sql', '.csv')},
                   'plan_recontrole': plan.to_dict('records'),
-                  'limite': '20 règles SQL rejouées ; seuils recalculés par le moteur. La note avant est celle '
+                  'limite': '25 règles SQL rejouées ; seuils recalculés par le moteur. La note avant est celle '
                             'du recontrôle neuf, pas celle de la campagne historique. Aucun flux aval propagé automatiquement.'}
     dossier['preuve'] = preuve
     dossier['statut'] = 'Recontrôle bloquant' if blocages else 'Recontrôle réussi · à valider'
@@ -236,7 +236,7 @@ def fiche_ajustement(dossier: dict) -> dict:
         ref['risque_couvert'],
         arch['fichier'] if arch else 'Non archivées',
         arch['sha256'] if arch else '',
-        'Correction de valeur objet par objet sur une copie de la base, puis recontrôle des 20 règles ; la base de '
+        'Correction de valeur objet par objet sur une copie de la base, puis recontrôle des 25 règles ; la base de '
         'référence et l’archive des données en défaut ne sont pas modifiées.',
         ' ; '.join(f"{e['objet']} : {e['ancienne']:.2f} → {e['nouvelle']:.2f}"
                    + (f" (pièce : {e['piece']})" if e.get('piece') else '') for e in dossier['edits']),

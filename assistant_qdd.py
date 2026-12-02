@@ -48,7 +48,9 @@ SCHEMA_BASE = (
     "classe, isin, cic, valeur_marche) ; placements_compta(arrete, actif_id, valeur_marche) ; qrt_s0201(arrete, "
     "poste, montant) ; qrt_s0501(arrete, segment, primes_acquises_brutes) ; qrt_s0602(arrete, actif_id, classe, isin, "
     "cic, valeur_marche) ; qrt_s1701(arrete, segment, be_sinistres_brut) ; qrt_s1901_diagonale(arrete, segment, "
-    "annee_survenance, paiements_cumules)")
+    "annee_survenance, paiements_cumules) ; dwh_sinistres_survenance(arrete, sinistre_id, segment, date_survenance) ; "
+    "provisionnement_triangles(arrete, segment, annee_survenance, reglements_cumules) ; scr_volumes(arrete, segment, "
+    "primes_acquises, be_sinistres) ; scr_placements(arrete, classe, valeur_marche)")
 CAMPAGNES = ["N-2", "N-1", "N"]
 
 SYSTEME = """Tu es l'assistant de l'Atelier QDD, une application de pilotage de la qualité des données Solvabilité II.
@@ -133,7 +135,7 @@ def _perimetre_atelier() -> str:
     from operations_qdd.correction import ESSAIS_VALIDABLES, REGLES
     regles = " et ".join(f"{k} ({v['champ']} de {v['table']})" for k, v in REGLES.items())
     camps = " ; ".join(f"{c} : " + (", ".join(f"{r} · {m}" for r, m in e) or "aucun") for c, e in ESSAIS_VALIDABLES.items())
-    return (f"L'Atelier de résolution (correction sur copie, recontrôle des 20 règles, validation par une autre "
+    return (f"L'Atelier de résolution (correction sur copie, recontrôle des 25 règles, validation par une autre "
             f"personne) ne corrige que {regles}. Scénarios qui peuvent aller jusqu'à la validation, par campagne : "
             f"{camps}. Pour toute autre règle (date de survenance C07, rapprochement R.., restitution QRT Q.., etc.), "
             "la correction se fait hors application, à la source, et le contrôle est rejoué à la campagne suivante : "

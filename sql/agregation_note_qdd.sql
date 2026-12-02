@@ -5,7 +5,7 @@
 --
 -- Entrées :
 --   points(controle_id, donnee_id, poids, resultat_brut, anteriorite, inclus_note)
---   inclus_note = 0 : contrôle de restitution (QRT vs source), suivi à part, exclu de la note
+--   inclus_note = 0 : contrôle suivi à part, exclu de la note (restitution QRT, ou couverture d'un flux aval)
 --   donnees(donnee_id, sensibilite, critique)   -- critique : 1 / 0
 -- Paramètres : $coef (coefficient de dégradation), $dscr (ΔSCR max)
 -- =====================================================================

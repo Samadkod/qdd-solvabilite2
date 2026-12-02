@@ -126,7 +126,7 @@ PAGES = {
     "graves": ("Pilotage QDD", "Sinistralité grave", ":material/priority_high:",
                "Les gros dossiers de sinistres, vérifiés un par un."),
     "regles": ("Pilotage QDD", "Règles de contrôle", ":material/rule:",
-               "Le catalogue des 20 contrôles : famille, message, responsable, état dans la campagne."),
+               "Le catalogue des 25 contrôles : famille, message, responsable, état dans la campagne."),
     "lignage": ("Pilotage QDD", "Lignage & dictionnaire", ":material/account_tree:",
                 "Le trajet des données, les étapes sans contrôle, la carte d'identité de chaque donnée."),
     "chargement": ("Exploitation", "Chargement & exécution", ":material/settings:",
@@ -161,7 +161,7 @@ PAGES = {
                    "Ce qu'il faut changer une fois, puis faire chaque trimestre, pour faire tourner la chaîne SAS sur les vraies données."),
     "securite": ("Technique", "Sécurité et passage en entreprise", ":material/shield_lock:",
                  "Ce qui protège le site public, ce qu'il ne fait pas, et ce que la version entreprise apportera."),
-    "code": ("Technique", "Code SAS / SQL", ":material/terminal:", "La version production en SAS / PROC SQL et les 20 contrôles SQL."),
+    "code": ("Technique", "Code SAS / SQL", ":material/terminal:", "La version production en SAS / PROC SQL et les 25 contrôles SQL."),
 }
 
 MARQUE_SVG = ('<svg width="22" height="22" viewBox="0 0 24 24" fill="#0E5A69" style="vertical-align:-4px;margin-right:6px">'
@@ -475,8 +475,12 @@ def page_lignage() -> None:
     seul = st.toggle("Seulement les zones de risque non couvertes (données critiques)", value=True)
     if seul:
         cv = cv[cv["zone_risque"] & cv["critique"] & ~cv["couvert"]]
-    st.dataframe(cv[["donnee_id", "ordre", "flux_id", "systeme_source", "systeme_cible", "traitement", "mode",
-                     "couvert", "controles", "proprietaire"]], hide_index=True, width="stretch")
+    if seul and cv.empty:
+        st.success("Toutes les zones de risque des données critiques sont couvertes par au moins un contrôle. "
+                   "Désactivez le filtre pour voir chaque passage et ses contrôles.", icon=":material/verified:")
+    else:
+            st.dataframe(cv[["donnee_id", "ordre", "flux_id", "systeme_source", "systeme_cible", "traitement", "mode",
+                         "couvert", "controles", "proprietaire"]], hide_index=True, width="stretch")
     st.subheader("Dictionnaire des données")
     st.dataframe(c["donnees"][["donnee_id", "libelle", "proprietaire", "regle_gestion", "format_attendu",
                                "etats_qrt", "frequence_maj", "critique"]], hide_index=True, width="stretch")

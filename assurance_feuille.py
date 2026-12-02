@@ -92,12 +92,6 @@ EXTENSIONS = [
                   'trace de l’envoi et de la réponse.',
          prerequis='En entreprise seulement : messagerie interne (courriel, Teams) avec l’accord de la DSI, annuaire '
                    'des propriétaires ; dépend de E13 (connexion, conservation).', effort='Moyen'),
-    dict(id='E18', statut='Plus tard', titre='Contrôles des zones de risque non couvertes',
-         pourquoi='8 zones de risque critiques sur 33 n’ont aucun contrôle (flux F04, F05, F06, F09, F13) : la note '
-                  'ne mesure pas ce qui s’y passe. Ce sont aussi 8 anomalies « Couverture » récurrentes.',
-         prerequis='Écrire chaque contrôle en SQL, en SAS et dans l’atelier HTML, avec son mode opératoire. Ajouter '
-                   'des contrôles fait bouger la note et les valeurs de référence : à valider par le propriétaire '
-                   'avant de régénérer les valeurs attendues SAS.', effort='Moyen'),
     dict(id='E19', statut='En attente de décision', titre='Sensibilité non linéaire des placements obligations',
          pourquoi='Le test de linéarité (chocs −15 %, +5 %, +30 %) donne 10,76 % d’écart pour les placements '
                   'obligations, au-dessus du seuil de 10 % : leur poids dépend du choc retenu. Les autres données '
@@ -151,6 +145,16 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F54', statut='Fait', titre='Contrôles des flux aval : toutes les zones de risque couvertes (E18)',
+         pourquoi='Cinq contrôles sur les étapes qui n’en avaient aucun : R07 primes entrepôt → outil SCR (F04), R08 '
+                  'best estimate provisionnement → outil SCR (F09, saisie manuelle), R09 relevé dépositaire → outil SCR '
+                  '(F13, donnée externe), C11 date de survenance gestion → entrepôt (F05), C12 triangle entrepôt → '
+                  'provisionnement (F06). Couverture 25 → 33 sur 33, les 8 anomalies « Couverture » se ferment. R08 trouve '
+                  'aussitôt un défaut : en N, l’outil SCR garde le best estimate DO du trimestre précédent (−6,6 %). '
+                  'Décision du propriétaire : ces contrôles sont hors note (comme les états QRT), sinon leurs bons '
+                  'résultats faisaient monter la note sans qu’aucun défaut soit corrigé.',
+         prerequis='Données existantes identiques au bit près ; note, objectif et 2 données hors tolérance inchangés ; '
+                   '14 valeurs attendues SAS changées. À faire : relancer lancer_qdd.sas sur SAS OnDemand.', effort='—'),
     dict(id='F53', statut='Fait', titre='Ressources du projet et merci visible sous la réponse',
          pourquoi='Page « Ressources du projet » (espace développement) : toutes les consoles et outils qui font tourner '
                   'l’application (Streamlit, GitHub, Google, Neon, Anthropic, SAS, pages publiques) et la liste des '
@@ -228,6 +232,14 @@ EXTENSIONS = [
                   'direct reste ouvert tant que la connexion des utilisateurs (E14) n’existe pas. Feuille de route : '
                   'colonnes par statut, détail replié, livraisons dans un tableau.',
          prerequis='Test : faux client qui échoue s’il est appelé en mode démo.', effort='—'),
+    dict(id='E42', statut='Plus tard', titre='Revue complète de l’application avec le propriétaire',
+         pourquoi='Demande du 02/12/2026 : reprendre toute l’application page par page pendant l’attente de '
+                  'l’autorisation de travail, pour la comprendre à fond et être autonome avant la prise de poste. '
+                  'Commencer par le calcul de la note QDD (sensibilité, tolérance, poids, antériorité, moyenne, '
+                  'contrôles hors note), puis noter pour chaque page ce qui plaît, ce qui ne plaît pas et ce qui '
+                  's’améliore ; les idées retenues deviennent des lignes de cette feuille de route.',
+         prerequis='Une séance courte par jour ; s’appuyer sur « D’où sortent les chiffres » et la Visite de '
+                   'l’application.', effort='Moyen'),
     dict(id='E41', statut='Plus tard', titre='Boîte à idées et bêta-testeurs volontaires',
          pourquoi='Idée du 02/12/2026 : remercier les visiteurs actifs (par exemple après 2 réponses de l’assistant) et '
                   'leur proposer de partager une idée d’amélioration, anonymement ; recrutement de bêta-testeurs '

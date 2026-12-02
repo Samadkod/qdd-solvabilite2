@@ -278,6 +278,79 @@
   quit;
 %mend;
 
+/* ---------------- Contrôles des flux aval (entrepôt, provisionnement, outil SCR) ---------------- */
+%macro R07(arrete);  /* Primes acquises : entrepôt vs volumes de primes de l'outil SCR (flux F04) */
+  proc sql;
+    create table work._c as
+    select d.segment as maille length=32, d.v1, s.primes_acquises as v2, . as v3
+    from (select segment, sum(prime_acquise) as v1
+          from SI.dwh_contrats where arrete = "&arrete"d group by segment) as d
+         inner join SI.scr_volumes as s
+         on s.segment = d.segment and s.arrete = "&arrete"d;
+  quit;
+%mend;
+
+%macro R08(arrete);  /* Best estimate : outil de provisionnement vs volume de réserves de l'outil SCR (flux F09) */
+  proc sql;
+    create table work._c as
+    select a.segment as maille length=32, a.be_sinistres_brut as v1, s.be_sinistres as v2, . as v3
+    from SI.actuariat_be as a
+         inner join SI.scr_volumes as s on s.segment = a.segment and s.arrete = a.arrete
+    where a.arrete = "&arrete"d;
+  quit;
+%mend;
+
+%macro R09(arrete);  /* Valeur de marché : relevé dépositaire vs outil SCR, par classe (flux F13) */
+  proc sql;
+    create table work._c as
+    select d.classe as maille length=32, d.v1, s.valeur_marche as v2, . as v3
+    from (select classe, sum(valeur_marche) as v1
+          from SI.placements_depositaire where arrete = "&arrete"d group by classe) as d
+         inner join SI.scr_placements as s
+         on s.classe = d.classe and s.arrete = "&arrete"d;
+  quit;
+%mend;
+
+%macro C11(arrete);  /* Date de survenance : gestion vs entrepôt, sinistre par sinistre (flux F05) */
+  proc sql;
+    create table work._c as
+    select g.segment as maille length=32,
+           sum(missing(d.sinistre_id) or d.date_survenance ne g.date_survenance) as n_anomalies,
+           count(*) as n_elements,
+           sum(case when missing(d.sinistre_id) or d.date_survenance ne g.date_survenance
+                    then abs(g.provision_dossier) else 0 end) as montant_anomalies,
+           sum(abs(g.provision_dossier)) as montant_total
+    from SI.gestion_sinistres as g
+         left join SI.dwh_sinistres_survenance as d
+         on d.sinistre_id = g.sinistre_id and d.arrete = g.arrete
+    where g.arrete = "&arrete"d
+    group by g.segment;
+  quit;
+%mend;
+
+%macro C12(arrete);  /* Règlements par année de survenance : entrepôt vs triangle de provisionnement (flux F06) */
+  proc sql;
+    create table work._e as
+    select d.segment, year(d.date_survenance) as annee, sum(s.reglements_cumules) as reglements
+    from SI.dwh_sinistres_survenance as d
+         inner join SI.dwh_sinistres as s
+         on s.sinistre_id = d.sinistre_id and s.arrete = d.arrete
+    where d.arrete = "&arrete"d
+    group by d.segment, calculated annee;
+    create table work._c as
+    select e.segment as maille length=32,
+           sum(missing(t.reglements_cumules) or abs(e.reglements - t.reglements_cumules) > 0.01) as n_anomalies,
+           count(*) as n_elements,
+           sum(case when missing(t.reglements_cumules) or abs(e.reglements - t.reglements_cumules) > 0.01
+                    then abs(e.reglements - coalesce(t.reglements_cumules, 0)) else 0 end) as montant_anomalies,
+           sum(abs(e.reglements)) as montant_total
+    from work._e as e
+         left join SI.provisionnement_triangles as t
+         on t.segment = e.segment and t.annee_survenance = e.annee and t.arrete = "&arrete"d
+    group by e.segment;
+  quit;
+%mend;
+
 /* ---------------- Contrôles de restitution : états QRT vs sources ----------------
    Seuil fixe (référentiel : seuil_fixe = 0.999) et exclus de la note (inclus_note = 0) :
    un écart entre un état et sa source est une erreur de production, pas une incertitude. */

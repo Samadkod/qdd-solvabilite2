@@ -47,9 +47,9 @@ proc datasets lib=QDD nolist; delete registre_anomalies journal_executions; quit
 %include "&RACINE./sas/98_verifier.sas";
 
 /* Repères (moteur Python, mêmes données) :
-   N-2 : note 98,63 % | 13 anomalies ouvertes ; C06, R04 RC décennale et Q04 RC décennale clôturées en N-1
+   N-2 : note 98,63 % | 5 anomalies ouvertes ; C06, R04 RC décennale et Q04 RC décennale clôturées en N-1
    N-1 : note 98,79 % | objectif 97,10 %
    N   : note 97,49 % | objectif 97,10 % | 2 données hors tolérance (provisions RC décennale rouge,
          date de survenance orange) | restitutions QRT conformes 10/11 (Q02 dommages-ouvrage en écart)
-         | couverture des zones de risque 25/33 | 14 anomalies ouvertes dont 4 hautes
+         | couverture des zones de risque 33/33 | 7 anomalies ouvertes dont 5 hautes
    Variation : -0,70 pt QDD mesurée, -0,59 pt antériorité, -0,01 pt sensibilités */

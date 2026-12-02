@@ -202,7 +202,7 @@ def ecrire_rapport(campagnes, variation: pd.DataFrame, chemin: str | Path, axes=
         ("Nb données critiques hors tolérance", f'=COUNTIF({rng("L")},"orange")+COUNTIF({rng("L")},"rouge")',
          "nb_donnees_hors_tolerance", "Amélioration (maillon faible) : à traiter même si la note agrégée est verte"),
         ("Conformité des restitutions QRT (hors note)",
-         f'=IFERROR(COUNTIFS(Contrôles!$Q$2:$Q${LC},"OUI",Contrôles!$U$2:$U${LC},0)/(COUNTIFS(Contrôles!$Q$2:$Q${LC},"OUI",Contrôles!$U$2:$U${LC},0)+COUNTIFS(Contrôles!$Q$2:$Q${LC},"NON",Contrôles!$U$2:$U${LC},0)),"")',
+         f'=IFERROR(COUNTIFS(Contrôles!$Q$2:$Q${LC},"OUI",Contrôles!$V$2:$V${LC},"<>")/(COUNTIFS(Contrôles!$Q$2:$Q${LC},"OUI",Contrôles!$V$2:$V${LC},"<>")+COUNTIFS(Contrôles!$Q$2:$Q${LC},"NON",Contrôles!$V$2:$V${LC},"<>")),"")',
          "taux_conformite_restitutions", "Contrôles état QRT vs source : seuil fixe, tout écart est une anomalie"),
     ]
     for i, (lib, formule, cle, lecture) in enumerate(lignes, 5):

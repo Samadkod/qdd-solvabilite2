@@ -71,7 +71,7 @@ def dossier_zip(c: dict, prev: dict | None, lignes: pd.DataFrame, volumes: pd.Da
         f'# Dossier QDD fictif — {c["campagne"]} / {c["date"]}\n\n'
         'Les CSV correspondent à la campagne sélectionnée ; le rapport Excel contient les trois campagnes de référence.\n\n'
         'La campagne historique et les scénarios sont distincts. Les scénarios ne modifient ni le registre ni le rapport '
-        'de référence. Les 20 règles sont rejouées dans le bac à sable même si le plan historique en omet certaines ; '
+        'de référence. Les 25 règles sont rejouées dans le bac à sable même si le plan historique en omet certaines ; '
         'comparer avant/après de recontrôle, pas directement la note historique.\n\n'
         'execution_technique_SQL.csv prouve un rejeu technique des requêtes, pas leur réalisation dans le plan historique. '
         'Les lignes détectées incluent aussi les règles non réalisées dans ce plan.\n\n'

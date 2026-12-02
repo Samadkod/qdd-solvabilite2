@@ -136,7 +136,7 @@ fiches: [
    "Le dictionnaire des données reprend le répertoire de la notice ACPR (points 47-48 : description, localisation, source, usage, criticité, propriétaire, modalités, fréquence de mise à jour). En pratique on y ajoute la règle de gestion, le format attendu et les états QRT qui utilisent la donnée.",
    "Le lignage décrit le chemin de chaque donnée de flux en flux : saisie, outil de gestion, entrepôt, outils de provisionnement et SCR, puis QRT. Chaque flux précise sa source, sa cible, son traitement, son mode (automatique, manuel) et s'il constitue une zone de risque.",
    "Le référentiel des contrôles indique, pour chaque contrôle, le ou les flux qu'il sécurise. Le croisement avec le lignage fait apparaître les zones de risque sans aucun contrôle.",
-   "Dans le cas fictif, 8 zones de risque sur 33 ne sont pas couvertes, dont les transferts vers l'outil SCR (F04, F09, F13). Ce sont souvent les flux manuels de fin de chaîne qui échappent aux contrôles."],
+   "Dans le cas fictif, 8 zones de risque sur 33 étaient sans contrôle, dont les transferts vers l'outil SCR (F04, F09, F13) : ce sont souvent les flux de fin de chaîne qui échappent aux contrôles. Cinq contrôles ajoutés en décembre 2026 (R07, R08, R09, C11, C12) les couvrent toutes ; R08 trouve aussitôt une saisie manuelle périmée."],
   formule:"Couverture = zones de risque (donnée critique × flux) contrôlées / zones de risque",
   retenir:"Cartographie des flux = vue globale (obligatoire). Lignage par donnée critique = vue fine (bonne pratique). Les deux font le lien avec le référentiel des contrôles.",
   piege:"Une donnée peut avoir une excellente note et un trou de couverture : la note ne mesure que ce qui est contrôlé." },

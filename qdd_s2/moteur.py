@@ -234,7 +234,7 @@ def evaluer(
     g = ev._agreger(c, global_=True)
     gb = ev._agreger(c, "resultat_brut", global_=True)
     cc = c[c["critique"] & c["inclus_note"]]
-    cres = c[~c["inclus_note"] & c["evalue"]]
+    cres = c[fixe.notna() & c["evalue"]]  # restitution QRT = seuil fixe (d'autres contrôles sont hors note)
     critd = d[d["critique"]]
     ev.indicateurs = {
         "nb_donnees_critiques": int(len(critd)),

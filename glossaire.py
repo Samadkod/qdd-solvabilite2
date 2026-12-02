@@ -70,7 +70,7 @@ TERMES = [
     ('Dommages-ouvrage', 'Assurance BTP', "Assurance obligatoire du maître d'ouvrage : elle préfinance les réparations des désordres relevant de la décennale.", 'donnees'),
     ('Taux de cession', 'Assurance BTP', 'La part des risques transférée au réassureur.', 'donnees'),
     ("Date de survenance / date d'effet", 'Assurance BTP', "Survenance : quand le sinistre s'est produit. Effet : quand le contrat commence. Un sinistre ne peut pas survenir avant l'effet du contrat (contrôle C07).", 'lignes'),
-    ('Atelier de résolution', "Outils de l'application", "La correction d'une donnée sur une copie, suivie du recontrôle réel des 20 règles et d'une validation par une autre personne. La base de référence n'est jamais modifiée.", 'resolution'),
+    ('Atelier de résolution', "Outils de l'application", "La correction d'une donnée sur une copie, suivie du recontrôle réel des 25 règles et d'une validation par une autre personne. La base de référence n'est jamais modifiée.", 'resolution'),
     ('Validation déclarative', "Outils de l'application", "La validation d'une correction par une autre personne, dont le nom est saisi : sans connexion des utilisateurs dans cette version.", 'resolution'),
     ("Données en défaut / fiche d'ajustement", "Outils de l'application", "Les lignes en anomalie sont figées et conservées avant toute correction (notice ACPR, point 37) ; la fiche d'ajustement documente chaque correction.", 'dossier'),
     ('Manifeste SHA-256', "Outils de l'application", "Une empreinte numérique de chaque fichier de preuve : si un fichier change d'un seul octet, l'empreinte change. Prouve que rien n'a été modifié.", 'dossier'),

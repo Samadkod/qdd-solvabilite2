@@ -32,11 +32,11 @@ def test_valeurs_de_reference(t):
     assert t["variation"].valeur == "-1,29 pt" and t["variation"].ton == "rouge"
     assert t["hors_tol"].valeur == "2 sur 8"
     assert t["qrt_ko"].valeur == "1 sur 11"
-    assert t["zones"].valeur == "8 sur 33"
-    assert (t["ouvertes"].valeur, t["haute"].valeur, t["retard"].valeur, t["cloturees"].valeur) == ("14", "4", "11", "3")
-    assert t["recurrentes"].valeur == "11"
+    assert t["zones"].valeur == "0 sur 33"
+    assert (t["ouvertes"].valeur, t["haute"].valeur, t["retard"].valeur, t["cloturees"].valeur) == ("7", "5", "3", "3")
+    assert t["recurrentes"].valeur == "3"
     assert (t["ctrl_notes"].valeur, t["ctrl_retard"].valeur, t["ctrl_rouges"].valeur, t["ctrl_oranges"].valeur) == \
-        ("28", "6", "4", "2")
+        ("28", "6", "5", "2")
 
 
 def test_chaque_liste_correspond_a_sa_tuile(t):
@@ -45,11 +45,11 @@ def test_chaque_liste_correspond_a_sa_tuile(t):
             assert len(x.liste) == x.nombre, x.cle
             assert x.valeur.split()[0] == str(x.nombre), x.cle
     assert set(t["hors_tol"].liste["Donnée"]) == {"Provisions sinistres RC décennale", "Date de survenance des sinistres"}
-    assert set(t["zones"].liste["Flux"]) == {"F04", "F05", "F06", "F09", "F13"}
+    assert t["zones"].liste is None or t["zones"].liste.empty  # toutes les zones couvertes
 
 
 def test_bloc_exploitation(t):
-    assert t["non_executes"].valeur == "4 sur 20" and t["non_executes"].ton == "orange"
+    assert t["non_executes"].valeur == "4 sur 25" and t["non_executes"].ton == "orange"
     assert set(t["non_executes"].liste["Contrôle"]) == {"C07", "C08", "R04", "R05"}
 
 

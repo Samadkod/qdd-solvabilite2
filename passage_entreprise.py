@@ -61,6 +61,10 @@ OU_TROUVER = {
     "qrt_s1901_diagonale": "État S.19.01 remis (triangles), dernière diagonale.",
     "qrt_s0602": "État S.06.02 remis (liste des actifs).",
     "qrt_s0201": "État S.02.01 remis (bilan), postes de placements.",
+    "dwh_sinistres_survenance": "Entrepôt de données, table des sinistres : date de survenance chargée.",
+    "provisionnement_triangles": "Outil de provisionnement : triangle de règlements par année de survenance.",
+    "scr_volumes": "Outil SCR : volumes de primes et de réserves par segment, tels que chargés pour le calcul.",
+    "scr_placements": "Outil SCR : valeurs de marché par classe d'actifs après transparisation.",
 }
 
 DEMARRAGE = [

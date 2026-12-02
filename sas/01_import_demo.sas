@@ -42,8 +42,16 @@
 %imp(qrt_s0602, SI, actif_id $8 classe $12 isin $14 cic $4, arrete :yymmdd10. actif_id classe isin cic valeur_marche);
 %imp(qrt_s0201, SI, poste $40, arrete :yymmdd10. poste montant);
 
+/* ---------- Systèmes aval : entrepôt (dates), triangles de provisionnement, entrées de l'outil SCR ---------- */
+%imp(dwh_sinistres_survenance, SI, sinistre_id $12 segment $20,
+     arrete :yymmdd10. sinistre_id segment date_survenance :yymmdd10.);
+%imp(provisionnement_triangles, SI, segment $20, arrete :yymmdd10. segment annee_survenance reglements_cumules);
+%imp(scr_volumes, SI, segment $20, arrete :yymmdd10. segment primes_acquises be_sinistres);
+%imp(scr_placements, SI, classe $12, arrete :yymmdd10. classe valeur_marche);
+
 data SI.gestion_contrats;  set SI.gestion_contrats;  format date_effet date9.; run;
 data SI.gestion_sinistres; set SI.gestion_sinistres; format date_survenance date_declaration date9.; run;
+data SI.dwh_sinistres_survenance; set SI.dwh_sinistres_survenance; format date_survenance date9.; run;
 
 /* ---------- Référentiels QDD ---------- */
 /* Dictionnaire des données (répertoire ACPR points 47-48 + règle de gestion, format, états QRT) */

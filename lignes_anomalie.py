@@ -1,6 +1,6 @@
 """Lignes en anomalie et catalogue des règles de contrôle.
 
-Pour chaque contrôle de cohérence (C01 à C10), sql/lignes/<fichier>.sql renvoie les lignes fautives
+Pour chaque contrôle de cohérence (C01 à C12), sql/lignes/<fichier>.sql renvoie les lignes fautives
 (objet, montant, valeurs en cause) à la même date d'arrêté que le contrôle agrégé sql/controles/<fichier>.sql.
 tests/test_lignes_anomalie.py vérifie que, maille par maille, le nombre de lignes (pondéré pour C03, qui
 compte les lignes en trop) est exactement le nombre d'anomalies du contrôle agrégé.
@@ -29,12 +29,17 @@ MESSAGES = {
     "C08": "Code ISIN absent ou mal formé (12 caractères attendus).",
     "C09": "Code CIC incohérent avec la classe d'actif.",
     "C10": "Code activité absent de la nomenclature BTP.",
+    "C11": "Sinistre absent de l'entrepôt ou date de survenance différente de la gestion.",
+    "C12": "Année de survenance dont les règlements diffèrent entre l'entrepôt et le triangle.",
     "R01": "Les primes acquises de la gestion et de la comptabilité doivent être égales.",
     "R02": "Les primes acquises de la gestion et de l'entrepôt doivent être égales.",
     "R03": "Les provisions de la gestion, de l'entrepôt et de l'actuariat doivent être égales.",
     "R04": "Les règlements de la gestion et de la comptabilité doivent être égaux.",
     "R05": "Le taux de cession du traité et celui du modèle doivent être égaux.",
     "R06": "Les valorisations du dépositaire et de la comptabilité doivent être égales.",
+    "R07": "Les primes de l'entrepôt et le volume de primes de l'outil SCR doivent être égaux.",
+    "R08": "Le Best Estimate de l'outil de provisionnement et le volume de réserves de l'outil SCR doivent être égaux.",
+    "R09": "Les valorisations du dépositaire et celles de l'outil SCR doivent être égales.",
     "Q01": "Le bilan S.02.01 doit être égal à la liste des actifs S.06.02.",
     "Q02": "Le Best Estimate déclaré en S.17.01 doit être celui de l'outil de provisionnement.",
     "Q03": "Le triangle S.19.01 doit reprendre les règlements de la gestion.",

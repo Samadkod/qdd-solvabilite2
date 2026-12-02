@@ -22,9 +22,9 @@ def test_exemple_chargement_des_sinistres(n):
     assert list(ev["flux"]["flux_id"]) == ["F05"]
     assert len(ev["donnees"]) == len(ev["critiques"]) == 4  # provisions des 3 segments et date de survenance
     assert ev["niveau"] == "Élevé"
-    assert [m[1] for m in ev["motifs"]] == [REGLES[0][1], REGLES[1][1]]
+    assert [m[1] for m in ev["motifs"]] == [REGLES[0][1]]  # F05 est couvert par C11 depuis décembre 2026
     assert "Provisions sinistres RC décennale" in ev["motifs"][0][2]  # Bloquante dans le moteur
-    assert set(ev["lacunes"]["donnee_id"]) == {"date_survenance"}  # F05 sans contrôle pour cette donnée
+    assert ev["lacunes"].empty  # plus aucune étape à risque sans contrôle
     assert ev["qrt"] == ["S.17.01", "S.19.01"]
     # chaque point de contrôle retenu contrôle F05 ou une donnée touchée
     k = ev["controles"]

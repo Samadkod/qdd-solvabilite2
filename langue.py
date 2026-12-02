@@ -51,8 +51,8 @@ EN = {
     "Le registre : qui doit corriger quoi, pour quand.": "The issue log: who must fix what, by when.",
     "Chaque ligne en erreur, contrôle par contrôle : quoi corriger, exactement.":
         "Every failing row, control by control: exactly what to fix.",
-    "Le catalogue des 20 contrôles : famille, message, responsable, état dans la campagne.":
-        "The catalogue of the 20 controls: family, message, owner, status in the campaign.",
+    "Le catalogue des 25 contrôles : famille, message, responsable, état dans la campagne.":
+        "The catalogue of the 25 controls: family, message, owner, status in the campaign.",
     "Le trajet des données, les étapes sans contrôle, la carte d'identité de chaque donnée.":
         "How data flows, the steps without controls, and each data item's ID card.",
     "Ce qu'un projet informatique touche dans le dispositif QDD, et ce que sa recette doit prouver.":
@@ -74,7 +74,7 @@ EN = {
     "Résolution fictive et atelier de révision conservé.": "Fictitious resolution and the revision workshop.",
     "Ce qu'il faut changer une fois, puis faire chaque trimestre, pour faire tourner la chaîne SAS sur les vraies données.":
         "What to change once, then do each quarter, to run the SAS chain on real data.",
-    "La version production en SAS / PROC SQL et les 20 contrôles SQL.": "The production version in SAS / PROC SQL and the 20 SQL controls.",
+    "La version production en SAS / PROC SQL et les 25 contrôles SQL.": "The production version in SAS / PROC SQL and the 25 SQL controls.",
     # bandeau et Synthèse
     "SOLVABILITÉ II / PILOTAGE DE LA QUALITÉ DES DONNÉES": "SOLVENCY II / DATA QUALITY STEERING",
     "Pilotage de la qualité des données": "Data quality steering",

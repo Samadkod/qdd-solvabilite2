@@ -176,6 +176,7 @@ def generer(chemin: str | Path = "data/btp_fictif.duckdb", graine: int = 2026) -
         tables["placements_compta"].append(pd.DataFrame({"arrete": arrete, "actif_id": aid, "valeur_marche": vc.round(2)}))
 
     tables.update(_generer_qrt(tables, graine))
+    tables.update(_generer_flux_aval(tables, graine))
 
     con = duckdb.connect(str(chemin))
     for nom, morceaux in tables.items():
@@ -233,6 +234,66 @@ def _generer_qrt(tables: dict, graine: int) -> dict:
         for cl, v in tot.items():
             out["qrt_s0201"].append({"arrete": arrete, "poste": f"PLACEMENTS_{cl}",
                                      "montant": round(v, 2)})
+    res = {}
+    for k, v in out.items():
+        res[k] = [pd.concat(v, ignore_index=True)] if isinstance(v[0], pd.DataFrame) else [pd.DataFrame(v)]
+    return res
+
+
+# Flux aval ajoutés en décembre 2026 pour couvrir les zones de risque restées sans contrôle (F04, F05, F06, F09,
+# F13). Taux de dates de survenance mal reprises par l'entrepôt : (N-1, N, N-2), comme INJ.
+SURVENANCE_DWH = {"RC_DECENNALE": (.001, .001, .001), "DOMMAGES_OUVRAGE": (.001, .030, .001),
+                  "AUTO_FLOTTE": (.001, .001, .001)}
+
+
+def _generer_flux_aval(tables: dict, graine: int) -> dict:
+    """Tables des systèmes aval (entrepôt, outil de provisionnement, outil SCR), générées en dernier avec un RNG
+    distinct (graine + 100 + indice) : toutes les tables existantes restent identiques au bit près.
+
+    - dwh_sinistres_survenance (F05) : date de survenance reprise par l'entrepôt. En N, l'incident de migration
+      des DO (voir INJ) charge la date de déclaration à la place de la survenance pour ~3 % des dossiers DO ;
+      ailleurs ~0,1 %.
+    - provisionnement_triangles (F06) : règlements cumulés par année de survenance, extraits de l'entrepôt. En N,
+      l'extraction passe à une fenêtre glissante de 10 ans : l'année d'origine la plus ancienne disparaît.
+    - scr_volumes (F04, F09) : volumes de primes repris de l'entrepôt (automatique ; en N-2, extraction provisoire
+      RC décennale à +0,8 %) et best estimate de sinistres saisi depuis l'outil de provisionnement (manuel ; en N,
+      la valeur DO du trimestre précédent n'a pas été mise à jour).
+    - scr_placements (F13) : valeurs de marché du relevé dépositaire après transparisation ; en N, relevé de la
+      veille pour les actions (-0,6 %).
+    """
+    cat = {k: pd.concat(v, ignore_index=True) for k, v in tables.items()}
+    out = {k: [] for k in ["dwh_sinistres_survenance", "provisionnement_triangles", "scr_volumes", "scr_placements"]}
+    be_prec = None
+    for arrete, i in sorted(ARRETES.items()):  # ordre chronologique : la saisie DO de N reprend N-1
+        rng = np.random.default_rng(graine + 100 + i)
+        gs = cat["gestion_sinistres"].query("arrete == @arrete")
+        ds = cat["dwh_sinistres"].query("arrete == @arrete")
+        be = cat["actuariat_be"].query("arrete == @arrete").set_index("segment")["be_sinistres_brut"]
+        dc = cat["dwh_contrats"].query("arrete == @arrete").groupby("segment")["prime_acquise"].sum()
+        for seg in SEGMENTS:
+            g = gs[gs.segment == seg]
+            surv = pd.to_datetime(g["date_survenance"]).to_numpy()
+            faux = rng.random(len(g)) < SURVENANCE_DWH[seg][i]
+            surv = np.where(faux, pd.to_datetime(g["date_declaration"]).to_numpy(), surv)
+            dsv = pd.DataFrame({"arrete": arrete, "sinistre_id": g["sinistre_id"].to_numpy(), "segment": seg,
+                                "date_survenance": pd.to_datetime(surv)})
+            out["dwh_sinistres_survenance"].append(dsv)
+            t = dsv.merge(ds[["sinistre_id", "reglements_cumules"]], on="sinistre_id")
+            tri = t.groupby(t["date_survenance"].dt.year)["reglements_cumules"].sum().round(2)
+            if i == 1:  # N : fenêtre glissante de 10 années d'origine
+                tri = tri[tri.index >= pd.Timestamp(arrete).year - 9]
+            for a, v in tri.items():
+                out["provisionnement_triangles"].append({"arrete": arrete, "segment": seg,
+                                                         "annee_survenance": int(a), "reglements_cumules": float(v)})
+            prime = round(dc[seg] * (1.008 if (i == 2 and seg == "RC_DECENNALE") else 1.0), 2)
+            be_scr = be_prec[seg] if (i == 1 and seg == "DOMMAGES_OUVRAGE") else be[seg]
+            out["scr_volumes"].append({"arrete": arrete, "segment": seg, "primes_acquises": prime,
+                                       "be_sinistres": round(float(be_scr), 2)})
+        be_prec = be
+        pdp = cat["placements_depositaire"].query("arrete == @arrete").groupby("classe")["valeur_marche"].sum()
+        for cl, v in pdp.items():
+            out["scr_placements"].append({"arrete": arrete, "classe": cl,
+                                          "valeur_marche": round(v * (0.994 if (i == 1 and cl == "ACTIONS") else 1.0), 2)})
     res = {}
     for k, v in out.items():
         res[k] = [pd.concat(v, ignore_index=True)] if isinstance(v[0], pd.DataFrame) else [pd.DataFrame(v)]

@@ -45,8 +45,8 @@ def test_indicateurs_egaux_aux_valeurs_de_reference(contexte):
     assert (r["note_qdd"], r["objectif_note_minimum"], r["ecart_objectif_points"]) == ("97,49 %", "97,10 %", 0.39)
     assert (r["donnees_critiques_hors_tolerance"], r["donnees_critiques"]) == (2, 8)
     assert (r["restitutions_qrt_conformes"], r["restitutions_qrt"]) == (10, 11)
-    assert (r["zones_de_risque_critiques"], r["zones_de_risque_non_couvertes"]) == (33, 8)
-    assert (r["anomalies_ouvertes"], r["anomalies_gravite_haute"], r["anomalies_cloturees"]) == (14, 4, 3)
+    assert (r["zones_de_risque_critiques"], r["zones_de_risque_non_couvertes"]) == (33, 0)
+    assert (r["anomalies_ouvertes"], r["anomalies_gravite_haute"], r["anomalies_cloturees"]) == (7, 5, 3)
     assert json.dumps(r, ensure_ascii=False)  # sérialisable tel quel pour l'API
 
 
@@ -54,12 +54,12 @@ def test_points_donnees_anomalies_concordent(contexte):
     retard = executer_outil("points_de_controle", {"campagne": "N", "controle": "", "statut": "en retard"}, contexte)
     assert retard["nombre"] == 6 and {p["point"].split("|")[0] for p in retard["points"]} == {"C07", "C08", "R04"}
     bloq = executer_outil("points_de_controle", {"campagne": "N", "controle": "", "statut": "Bloquant"}, contexte)
-    assert bloq["nombre"] == 4
+    assert bloq["nombre"] == 5  # dont R08 DO : best estimate périmé dans l'outil SCR
     don = executer_outil("donnees_critiques", {"campagne": "N"}, contexte)["donnees"]
     assert sum(d["critique"] for d in don) == 8
     assert sum(d["statut"] in ("À corriger", "Bloquant") for d in don) == 2
     ouv = executer_outil("anomalies", {"campagne": "N", "statut": "non clôturées"}, contexte)
-    assert ouv["nombre"] == 14
+    assert ouv["nombre"] == 7
 
 
 def test_regle_lignes_variation_niveau2_lignage(contexte):
@@ -73,9 +73,9 @@ def test_regle_lignes_variation_niveau2_lignage(contexte):
     v = executer_outil("variation_note", {}, contexte)
     assert v["etapes"][0]["note"] == "98,79 %" and v["etapes"][-1]["note"] == "97,49 %"
     n2 = executer_outil("controle_niveau2", {"campagne": "N"}, contexte)["constats"]
-    assert [c["valeur"] for c in n2][:2] == ["20 sur 20", "17 sur 20"]
+    assert [c["valeur"] for c in n2][:2] == ["25 sur 25", "22 sur 25"]
     nc = executer_outil("lignage", {"campagne": "N", "donnee": "", "seulement_non_couverts": True}, contexte)
-    assert nc["nombre"] == 8
+    assert nc["nombre"] == 0
 
 
 def test_erreurs_rendues_au_modele(contexte):
@@ -221,7 +221,7 @@ def test_chaque_question_de_reference_a_ses_outils(contexte):
             r = executer_outil(nom, entree, contexte)
             assert "erreur" not in r, (q, nom, r)
     rec = executer_outil("anomalies", {"campagne": "N", "statut": "Récurrente"}, contexte)
-    assert rec["nombre"] == 11  # = tuile « Anomalies récurrentes » de la Synthèse
+    assert rec["nombre"] == 3  # = tuile « Anomalies récurrentes » de la Synthèse
     q02 = executer_outil("points_de_controle", {"campagne": "N", "controle": "Q02", "statut": "Bloquant"}, contexte)
     assert [p["point"] for p in q02["points"]] == ["Q02|DOMMAGES_OUVRAGE"]  # la restitution QRT non conforme
 
@@ -330,11 +330,11 @@ def test_totaux_fournis_par_les_outils_egaux_au_moteur(contexte):
     au lieu de 11, « 7 autres conformes » au lieu de 6). Les outils donnent désormais les totaux, égaux aux tuiles."""
     ind = executer_outil("indicateurs_campagne", {"campagne": "N"}, contexte)
     ano = executer_outil("anomalies", {"campagne": "N", "statut": "non clôturées"}, contexte)["totaux"]
-    assert ano["anomalies"] == ind["anomalies_ouvertes"] == 14
-    assert ano["par_statut"] == {"Récurrente": 11, "Ouverte": 3}
-    assert ano["echeance_depassee_a_l_arrete"] == ind["anomalies_echeance_depassee"] == 11
-    assert ano["par_gravite"]["Haute"] == ind["anomalies_gravite_haute"] == 4
-    assert sum(ano["par_proprietaire"].values()) == 14 and len(ano["par_proprietaire"]) == 7
+    assert ano["anomalies"] == ind["anomalies_ouvertes"] == 7
+    assert ano["par_statut"] == {"Récurrente": 3, "Ouverte": 4}
+    assert ano["echeance_depassee_a_l_arrete"] == ind["anomalies_echeance_depassee"] == 3
+    assert ano["par_gravite"]["Haute"] == ind["anomalies_gravite_haute"] == 5
+    assert sum(ano["par_proprietaire"].values()) == 7 and len(ano["par_proprietaire"]) == 5
     dc = executer_outil("donnees_critiques", {"campagne": "N"}, contexte)["totaux"]
     assert dc["donnees_critiques"] == ind["donnees_critiques"] == 8
     assert dc["critiques_hors_tolerance"] == ind["donnees_critiques_hors_tolerance"] == 2

@@ -48,8 +48,8 @@ streamlit run streamlit_app.py            # application
 | Note QDD agrégée / objectif | 97,49 % / 97,10 % |
 | Données critiques hors tolérance | 2 sur 8 (provisions RC décennale rouge, date de survenance orange) |
 | Restitutions QRT conformes | 10 sur 11 (S.17.01 dommages-ouvrage : BE périmé, écart de 3,1 %) |
-| Zones de risque couvertes | 25 sur 33 (flux vers l'outil SCR F04, F09, F13 non contrôlés) |
-| Anomalies ouvertes | 14, dont 4 de gravité haute et 11 à échéance dépassée |
+| Zones de risque couvertes | 33 sur 33 (flux aval contrôlés par R07, R08, R09, C11, C12, hors note) |
+| Anomalies ouvertes | 7, dont 5 de gravité haute et 3 à échéance dépassée |
 
 ## Arborescence
 | Chemin | Rôle |

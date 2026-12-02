@@ -89,7 +89,7 @@ def maj_registre(registre: pd.DataFrame | None, campagne: str, date_arrete: str,
     constats = []
     for r in controles[controles["statut"].notna()].itertuples():
         if r.statut in ("rouge", "orange"):
-            restit = hasattr(r, "inclus_note") and not bool(r.inclus_note)
+            restit = pd.notna(pd.to_numeric(getattr(r, "seuil_fixe", None), errors="coerce"))  # seuil fixe = état QRT
             typ = ("Contrôle non réalisé" if r.anteriorite > 0
                    else "Restitution QRT" if restit else "Qualité de donnée")
             constats.append({

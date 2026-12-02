@@ -55,7 +55,7 @@ def test_action_ouvre_les_controles_filtres():
     at = ouvrir("synthese")
     next(b for b in at.button if b.key and b.key.startswith("action_controles_Voir les contrôles bloquants")).click().run()
     assert at.session_state["page"] == "controles" and not at.exception
-    assert any(c.value.startswith("4 point(s) de contrôle affiché(s)") for c in at.caption)
+    assert any(c.value.startswith("5 point(s) de contrôle affiché(s)") for c in at.caption)
 
 
 def test_sous_onglets_du_guide(guide):
@@ -71,11 +71,10 @@ def test_guide_cite_les_valeurs_de_reference(guide):
     assert "La note globale est de 97,49 % pour un objectif de 97,10 %" in texte
     assert "2 donnée(s) critique(s) sur 8" in " ".join(w.value for w in guide.warning)
     assert "10 vérification(s) conforme(s) sur 11" in texte
-    assert "14 anomalie(s) ouverte(s)" in texte and "4 grave(s)" in texte
+    assert "7 anomalie(s) ouverte(s)" in texte and "5 grave(s)" in texte
     assert "Provisions sinistres RC décennale" in texte and "Date de survenance des sinistres" in texte
     assert "Contrôles en cause : « Survenance avant date d'effet »" in texte
-    for flux in ("F04", "F05", "F06", "F09", "F13"):
-        assert f"**{flux}**" in texte
+    assert "**100 % des étapes à risque sont contrôlées**" in texte
 
 
 def test_calendrier_suit_la_date_de_prise_de_poste(guide):
@@ -113,7 +112,7 @@ def test_controle_de_niveau2_et_referentiel_affiches():
     at = ouvrir("controles")
     assert any("Contrôle de niveau 2" in m.value for m in at.markdown)
     n2 = next(d.value for d in at.dataframe if "Indicateur" in d.value.columns)
-    assert len(n2) == 7 and n2["Valeur"].tolist()[:2] == ["20 sur 20", "17 sur 20"]
+    assert len(n2) == 7 and n2["Valeur"].tolist()[:2] == ["25 sur 25", "22 sur 25"]
     at = ouvrir("regles")
     cat = next(d.value for d in at.dataframe if "Risque couvert" in d.value.columns)
-    assert len(cat) == 20 and set(cat["Réalisation"]) == {"Automatique"} and "Mode opératoire" not in cat.columns
+    assert len(cat) == 25 and set(cat["Réalisation"]) == {"Automatique"} and "Mode opératoire" not in cat.columns

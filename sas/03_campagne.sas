@@ -248,7 +248,7 @@
     create table work._i4 as
     select count(*) as nb_controles_restitution,
            mean(conforme) as taux_conformite_restitutions
-    from QDD.controles_&camp where inclus_note = 0 and evalue = 1;
+    from QDD.controles_&camp where not missing(seuil_fixe) and evalue = 1;  /* restitution = seuil fixe */
 
     create table QDD.indicateurs_&camp as
     select "&camp" as campagne length=8, "&arrete"d as date_arrete format=date9., *

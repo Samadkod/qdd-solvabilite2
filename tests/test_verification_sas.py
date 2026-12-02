@@ -55,10 +55,21 @@ def test_format_refuse(tmp_path):
         charger(p)
 
 
-def test_resultat_sas_versionne_a_jour():
-    """Exécution SAS OnDemand du 01/12/2026 : 59 sur 59, recalculé côté Python, valeurs attendues actuelles.
-    Si un calcul ou une donnée change, ce test rappelle de relancer lancer_qdd.sas et de remplacer le fichier."""
+def test_resultat_sas_versionne_a_jour(tmp_path):
+    """Exécution SAS OnDemand du 01/12/2026 : 59 sur 59 sur les valeurs attendues de ce jour-là. Depuis E18
+    (décembre 2026, 5 contrôles des flux aval), 14 valeurs attendues ont changé (couverture, compteurs d'anomalies) :
+    le fichier est signalé « à relancer ». Après la prochaine exécution de lancer_qdd.sas, remplacer le fichier et
+    revenir à : (59, 59, 0, True)."""
     from verification_sas import FICHIER
-    r = resume(charger(FICHIER))
-    assert (r["n"], r["ok"], r["desaccords"], r["a_jour"]) == (59, 59, 0, True)
-    assert r["ecart_max"] < 1e-6
+    df = charger(FICHIER)
+    r = resume(df)
+    assert (r["n"], r["a_jour"], r["ecarts"]) == (59, False, 14)
+    perimees = set(r["detail"].loc[r["detail"]["verdict_recalcule"] != "OK", "indicateur"])
+    assert perimees == {"taux_couverture_zones_risque", "nb_zones_non_couvertes", "nb_anomalies_ouvertes",
+                        "nb_anomalies_haute", "nb_anomalies_recurrentes", "nb_anomalies_en_retard"}
+    # sur ses propres valeurs attendues, le résultat SAS reste exact : 59 sur 59, aucun désaccord
+    propres = tmp_path / "attendues_01_12.csv"
+    df[["campagne", "indicateur", "valeur_attendue"]].to_csv(propres, sep=";", index=False)
+    r0 = resume(df, propres)
+    assert (r0["n"], r0["ok"], r0["desaccords"], r0["a_jour"]) == (59, 59, 0, True)
+    assert r0["ecart_max"] < 1e-6

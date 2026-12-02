@@ -46,9 +46,9 @@ def test_faits_de_la_campagne_lus_dans_le_moteur():
     c = {"campagne": r.campagne, "gouv": r.gouvernance, "niveau2": niveau2_par_campagne(camps, cfg.referentiels)[-1],
          "donnees": r.evaluation.donnees.reset_index().rename(columns={"index": "donnee_id"})}
     faits = dict(faits_campagne(c))
-    assert faits["Zones de risque critiques couvertes par un contrôle"] == "25 sur 33"
+    assert faits["Zones de risque critiques couvertes par un contrôle"] == "33 sur 33"
     assert faits["Données critiques par tests de sensibilité"].startswith("7 sur 8 (1 à dire d'expert")
-    assert faits["Données externes documentées et contrôlées"] == "0 sur 2"
+    assert faits["Données externes documentées et contrôlées"] == "2 sur 2"
 
 
 def test_grille_markdown():

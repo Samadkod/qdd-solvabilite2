@@ -267,7 +267,7 @@ def afficher_resolution(c, base, methode):
                  column_config={'objet': 'Identifiant', 'ancienne': 'Valeur avant', 'nouvelle': 'Valeur proposée',
                                 'piece': 'Pièce justificative'})
     if record['statut'] != 'Validée dans le bac à sable':
-        if st.button('Relancer les 20 contrôles sur la copie', key='qdd_rejouer', type='primary'):
+        if st.button('Relancer les 25 contrôles sur la copie', key='qdd_rejouer', type='primary'):
             try:
                 with st.spinner('Copie isolée et exécution réelle des contrôles SQL…'):
                     rejouer(record, base, c['params'])

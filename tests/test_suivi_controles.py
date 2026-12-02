@@ -40,10 +40,10 @@ def test_echeance_coherente_avec_l_anteriorite(vues):
 def test_campagne_n(vues):
     df = liste_suivi(vues[-1])
     d = detail_campagne(df)
-    assert (d["nb_controles"], d["nb_executes"], d["nb_non_realises"], d["nb_points"]) == (20, 16, 4, len(vues[-1]["controles"]))
+    assert (d["nb_controles"], d["nb_executes"], d["nb_non_realises"], d["nb_points"]) == (25, 21, 4, len(vues[-1]["controles"]))
     assert set(df.loc[df["Exécution"] == "Non réalisé", "Contrôle"]) == {"C07", "C08", "R04", "R05"}
-    assert d["nb_rouge"] == 4 and d["nb_orange"] + d["nb_rouge"] + d["nb_vert"] + d["nb_non_noté"] == d["nb_points"]
-    assert len(filtrer(df, resultats=["rouge"])) == 4
+    assert d["nb_rouge"] == 5 and d["nb_orange"] + d["nb_rouge"] + d["nb_vert"] + d["nb_non_noté"] == d["nb_points"]
+    assert len(filtrer(df, resultats=["rouge"])) == 5
     # « en retard » (raccourci de la Synthèse) = points dont l'antériorité est > 0
     assert len(filtrer(df, resultats=["en retard"])) == int((vues[-1]["controles"]["anteriorite"] > 0).sum())
     # un point vert mais non refait reste « à surveiller »

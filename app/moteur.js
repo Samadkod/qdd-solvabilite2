@@ -68,7 +68,7 @@
     }
     const agg = agreger(D, CN);
     const cc = CN.filter((c) => c.critique);
-    const cres = C.filter((c) => !c.inclus_note && c.conforme !== null);
+    const cres = C.filter((c) => c.seuil_fixe !== undefined && c.seuil_fixe !== null && c.conforme !== null);  /* restitution = seuil fixe */
     const critd = D.filter((d) => d.critique);
     return {
       donnees: D, controles: C, S, coherent,

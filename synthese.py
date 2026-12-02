@@ -90,10 +90,10 @@ def tuiles(c: dict, prev: dict | None, df_lignes: pd.DataFrame | None = None,
     retard = notes[notes["anteriorite"] > 0]
     evalues = ctrl[ctrl["evalue"]]
     rouges, oranges = evalues[evalues["statut"] == "rouge"], evalues[evalues["statut"] == "orange"]
-    qrt = ctrl[~ctrl["inclus_note"] & ctrl["evalue"]]
+    qrt = ctrl[pd.to_numeric(ctrl["seuil_fixe"], errors="coerce").notna() & ctrl["evalue"]]  # états QRT
     qrt_ko = qrt[qrt["conforme"] != True]  # noqa: E712 (NaN compris)
     out.append(Tuile("ctrl_notes", "Les contrôles", "Contrôles qui comptent dans la note", str(len(notes)), "bleu",
-                     "Contrôles portant sur une donnée critique (hors vérifications QRT).",
+                     "Contrôles portant sur une donnée critique (hors vérifications QRT et contrôles des flux aval R07 à C12).",
                      _liste_controles(notes), len(notes), float(len(notes))))
     out.append(_compte("ctrl_retard", "Les contrôles", "Contrôles en retard", _liste_controles(retard), len(retard),
                        None, "orange", AIDE["a_jour"]))

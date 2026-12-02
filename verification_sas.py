@@ -88,15 +88,16 @@ def afficher() -> None:
     c2.metric("Écarts", r["ecarts"])
     c3.metric("Plus grand écart", f"{r['ecart_max']:.1e}".replace(".", ","), help=f"Tolérance : {TOLERANCE:.0e}")
     c4.metric("Exécution SAS", (r["execution"] or "—").replace("T", " ")[:16])
-    if r["desaccords"]:
+    if r["desaccords"] and r["a_jour"]:  # un fichier ancien est « à relancer », pas « pas fiable »
         st.error(f"{r['desaccords']} valeur(s) où le verdict écrit par SAS ne correspond pas à l'écart recalculé ici : "
                  "le fichier n'est pas fiable, relancez lancer_qdd.sas.", icon=":material/gpp_bad:")
     if r["ecarts"] == 0 and r["a_jour"] and not r["desaccords"]:
         st.success("Parité SAS / Python : toutes les valeurs sont identiques, à la tolérance près.",
                    icon=":material/verified:")
     elif not r["a_jour"]:
-        st.warning("Ce résultat a été produit avec d'anciennes valeurs attendues : relancez lancer_qdd.sas avec la "
-                   "version actuelle du projet.", icon=":material/history:")
+        st.warning(f"Ce résultat a été produit avec d'anciennes valeurs attendues : {r['ecarts']} valeur(s) ont changé "
+                   "depuis (par exemple après l'ajout de contrôles). Relancez lancer_qdd.sas avec la version actuelle "
+                   "du projet.", icon=":material/history:")
     else:
         st.error(f"{r['ecarts']} valeur(s) en écart : voir les lignes ÉCART ou MANQUANT ci-dessous.",
                  icon=":material/error:")

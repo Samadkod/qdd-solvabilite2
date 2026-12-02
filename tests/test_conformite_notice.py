@@ -8,7 +8,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from archives_defaut import DOSSIER, archiver, contenu, lire_manifeste, sha256, verifier
+from archives_defaut import DOSSIER, archiver, contenu, lire_manifeste, perimetre, sha256, verifier
 from operations_qdd.correction import COLONNES_FICHE, fiche_ajustement
 from qdd_s2.campagne import Config, lancer_campagnes
 from qdd_s2.document_cadre import _pct, markdown, valeurs
@@ -50,21 +50,20 @@ def test_niveau2_signale_un_champ_obligatoire_vide():
     ref, _, _ = charger_referentiels(REFS)
     ref.loc[ref["controle_id"] == "C05", "mode_operatoire"] = ""
     r = referentiel_complet(ref)
-    assert (r["valeur"], r["statut"], r["detail"]) == ("19 sur 20", "orange", "C05 : mode opératoire")
+    assert (r["valeur"], r["statut"], r["detail"]) == ("24 sur 25", "orange", "C05 : mode opératoire")
 
 
 # --------------------------------------------------------------- contrôle de niveau 2
 def test_niveau2_valeurs_campagne_n(n2):
     attendu = {
-        "N2-01": ("20 sur 20", "vert"), "N2-02": ("17 sur 20", "orange"), "N2-03": ("7 sur 19", "À revoir"),
-        "N2-04": ("8 sur 8", "vert"), "N2-05": ("22 sur 24", "orange"), "N2-06": ("25 sur 33", "orange"),
-        "N2-07": ("0 sur 2", "orange"),
+        "N2-01": ("25 sur 25", "vert"), "N2-02": ("22 sur 25", "orange"), "N2-03": ("8 sur 24", "À revoir"),
+        "N2-04": ("8 sur 8", "vert"), "N2-05": ("22 sur 24", "orange"), "N2-06": ("33 sur 33", "vert"),
+        "N2-07": ("2 sur 2", "vert"),
     }
     assert {i: (r.valeur, r.statut) for i, r in n2.iterrows()} == attendu
     assert n2.loc["N2-02", "detail"] == "C07 (1 période de retard) ; C08 (2 périodes de retard) ; R04 (1 période de retard)"
     assert n2.loc["N2-05", "detail"] == "date_survenance : exhaustivité ; taux_cession : exhaustivité"
-    assert n2.loc["N2-07", "detail"] == ("placements_ACTIONS : flux externe F13 sans contrôle ; "
-                                         "placements_OBLIGATIONS : flux externe F13 sans contrôle")
+    assert n2.loc["N2-07", "detail"] == ""  # F13 contrôlé par R09 depuis décembre 2026
     assert "rouge" not in set(n2["statut"])  # aucun seuil de gravité inventé pour le niveau 2
 
 
@@ -106,7 +105,7 @@ def test_archives_intactes_et_egales_aux_donnees_avant_ajustement(tmp_path):
     assert [(a["campagne"], a["arrete"]) for a in man] == list(zip(plan["campagne"], plan["date_arrete"]))
     assert verifier()["intacte"].all()
     for a in man:
-        data = contenu(base, a["arrete"])
+        data = contenu(base, a["arrete"], perimetre(a))
         assert sha256(data) == a["sha256"] and data.count(b"\n") - 1 == a["nb_lignes"]
 
 

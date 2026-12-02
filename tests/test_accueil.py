@@ -13,7 +13,7 @@ def n():
 
 def test_chiffres_du_moteur(n):
     ch = chiffres(n)
-    assert ch["regles"] == 20 and ch["note"] == n["ind"]["note"] and ch["objectif"] == n["ind"]["note_min"]
+    assert ch["regles"] == 25 and ch["note"] == n["ind"]["note"] and ch["objectif"] == n["ind"]["note_min"]
     md = markdown(n, "fr")
     assert "97,49 %" in md and "97,10 %" in md and "linkedin.com/in/skodon" in md
 

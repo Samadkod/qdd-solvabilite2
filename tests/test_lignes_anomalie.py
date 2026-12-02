@@ -19,7 +19,7 @@ def test_lignes_egales_au_controle_agrege(arrete):
     m = (lig.groupby(["controle", "maille"])["poids"].sum().rename("lignes").reset_index()
          .merge(agg, on=["controle", "maille"], how="outer").fillna(0))
     assert (m["lignes"] == m["n_anomalies"]).all(), m[m["lignes"] != m["n_anomalies"]]
-    assert set(agg["controle"]) == {f"C{i:02d}" for i in range(1, 11)}
+    assert set(agg["controle"]) == {f"C{i:02d}" for i in range(1, 13)}
 
 
 def test_valeurs_campagne_n():
@@ -32,8 +32,8 @@ def test_valeurs_campagne_n():
     assert g["Lignes en anomalie"].sum() == lig["poids"].sum()
 
 
-def test_catalogue_couvre_les_20_regles():
+def test_catalogue_couvre_les_25_regles():
     import pandas as pd
     ctrl = pd.DataFrame({"controle_id": ["C01|RC_DECENNALE"], "statut": ["vert"], "realise_campagne": [True]})
     cat = la.catalogue(ctrl, pd.DataFrame(columns=["controle", "poids"]))
-    assert len(cat) == 20 and set(cat["ID"]) == set(la.MESSAGES)
+    assert len(cat) == 25 and set(cat["ID"]) == set(la.MESSAGES)

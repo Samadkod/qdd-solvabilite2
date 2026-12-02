@@ -89,7 +89,7 @@ MISSIONS = [
 PROFIL = [
     ("Développement SAS (macros, automatisations)", "Chaîne SAS complète, exécutée sur SAS OnDemand (59 valeurs sur 59), "
      "13 exercices corrigés", "Couvert"),
-    ("SQL", "20 contrôles en SQL ANSI, requêtes des lignes en anomalie, requête SQL de l'assistant", "Couvert"),
+    ("SQL", "25 contrôles en SQL ANSI, requêtes des lignes en anomalie, requête SQL de l'assistant", "Couvert"),
     ("Gouvernance des données : traçabilité / lignage", "Lignage par donnée, zones de risque, contrôles par flux", "Couvert"),
     ("Gouvernance des données : catalogue, MDM", "Dictionnaire et référentiel des codes activité ; pas de tables de "
      "correspondance maîtres (segments ↔ lignes d'activité Solvabilité 2)", "Partiel"),
@@ -235,7 +235,7 @@ def _essentiel(c: dict) -> None:
         ("Paramétrer et se connecter", "Date d'arrêté, seuils, accès aux bases (ODBC en production)", "`00_config.sas`"),
         ("Récupérer les données", "Ici, les fichiers fictifs ; en entreprise, les bases de gestion, comptabilité, "
          "actuariat", "`01_import_demo.sas`"),
-        ("Lancer les contrôles", "Les 20 contrôles tournent tout seuls", "`02_controles.sas`"),
+        ("Lancer les contrôles", "Les 25 contrôles tournent tout seuls", "`02_controles.sas`"),
         ("Calculer les notes", "Note par donnée, note globale, comparaison aux minimums, explication de la variation",
          "`03_campagne.sas`, `04_variation.sas`"),
         ("Ouvrir ou fermer les anomalies", "Nouveau problème : on l'ouvre. Problème corrigé et recontrôlé : on le "
@@ -314,7 +314,7 @@ def _chiffres(c: dict, var: pd.DataFrame | None) -> None:
         f"100 % − (erreur tolérée sur le SCR pour une donnée, soit {_p(tol)}, ÷ sensibilité).")
 
     st.subheader("Les tableaux envoyés au régulateur (QRT)")
-    qrt = ctrl[~ctrl["inclus_note"]]
+    qrt = ctrl[pd.to_numeric(ctrl["seuil_fixe"], errors="coerce").notna()]  # vérifications des états QRT
     ko = qrt[qrt["statut"] != "vert"]
     st.markdown(
         f"**{len(qrt) - len(ko)} vérification(s) conforme(s) sur {len(qrt)}.** Ces vérifications comparent "
@@ -340,9 +340,13 @@ def _chiffres(c: dict, var: pd.DataFrame | None) -> None:
     st.subheader("Les trous dans la raquette (étapes à risque sans contrôle)")
     cv = c["couverture"]
     trous = cv[cv["zone_risque"] & cv["critique"] & ~cv["couvert"]].drop_duplicates("flux_id")
-    st.markdown(
-        f"**{_p(g['taux_couverture_zones_risque'], 0)} des étapes à risque sont contrôlées.** "
-        "Les étapes suivantes ne sont vérifiées par aucun contrôle : une erreur pourrait y passer inaperçue.")
+    if trous.empty:
+        st.markdown(f"**{_p(g['taux_couverture_zones_risque'], 0)} des étapes à risque sont contrôlées** : chaque "
+                    "passage d'une donnée critique par une étape à risque est vérifié par au moins un contrôle.")
+    else:
+        st.markdown(
+            f"**{_p(g['taux_couverture_zones_risque'], 0)} des étapes à risque sont contrôlées.** "
+            "Les étapes suivantes ne sont vérifiées par aucun contrôle : une erreur pourrait y passer inaperçue.")
     for r in trous.itertuples():
         st.markdown(f"- **{r.flux_id}** : {r.traitement} ({r.systeme_source} → {r.systeme_cible})")
 
@@ -507,7 +511,7 @@ def _se_former() -> None:
 
     st.header("SQL : ce que vous savez déjà sert directement")
     st.markdown(
-        "Les 20 contrôles du projet sont écrits en SQL standard, sans fonctions exotiques "
+        "Les 25 contrôles du projet sont écrits en SQL standard, sans fonctions exotiques "
         "(dossier `sql/controles/`, *Documentation → Code SAS / SQL*). Ils tournent tels quels dans PROC SQL. "
         "Un bon exercice : les lire dans l'ordre C01 → R06 → Q04 et, pour chacun, dire en une phrase "
         "quelle erreur il attrape.")

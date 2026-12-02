@@ -29,9 +29,9 @@ def test_dossier_comite_chiffres_du_moteur(camps):
     md = markdown_comite(out[-1], out[-2], var, genere_le="2026-11-27 09:00")
     for attendu in ("# Comité qualité des données — campagne N", "Arrêté du 30/09/2026",
                     "**Note QDD : 97,49 %** pour un objectif de 97,10 %", "Campagne précédente (N-1) : 98,79 %",
-                    "hors tolérance : 2 sur 8", "Restitutions QRT conformes : 10 sur 11", "couvertes : 25 sur 33",
-                    "Anomalies ouvertes : 14**, dont 4 de gravité haute", "11 à échéance dépassée",
-                    "| Antériorité des contrôles | -0,59 pt |", "Q02 · DOMMAGES_OUVRAGE", "ANO-2026-017",
+                    "hors tolérance : 2 sur 8", "Restitutions QRT conformes : 10 sur 11", "couvertes : 33 sur 33",
+                    "Anomalies ouvertes : 7**, dont 5 de gravité haute", "3 à échéance dépassée",
+                    "| Antériorité des contrôles | -0,59 pt |", "Q02 · DOMMAGES_OUVRAGE", "ANO-2026-010",
                     "## 9. Décisions du comité", "données fictives"):
         assert attendu in md, attendu
     assert "conforme ACPR" not in md
@@ -45,8 +45,9 @@ def test_points_a_arbitrer_par_regles(camps):
     assert pts[0].startswith("Plan de correction pour **Provisions sinistres RC décennale** (Bloquant")
     assert "1 période de retard" in texte and "période(s)" not in texte
     for attendu in ("Provisions sinistres RC décennale", "Date de survenance", "Q02 · DOMMAGES_OUVRAGE",
-                    "C07 · TOUS", "R04 · RC_DECENNALE", "8 zones de risque", "Placements obligations"):
+                    "C07 · TOUS", "R04 · RC_DECENNALE", "Placements obligations"):
         assert attendu in texte, attendu
+    assert "zones de risque" not in texte  # toutes couvertes depuis R07 à C12 : rien à arbitrer
 
 
 def test_pdf_du_dossier_sans_glyphe_manquant(camps, caplog):

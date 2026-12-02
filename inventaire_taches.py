@@ -13,7 +13,7 @@ FREQUENCES = {"Quotidienne": 250, "Hebdomadaire": 52, "Mensuelle": 12, "Trimestr
 AUTOMATISABLE = {"Oui": 1.0, "En partie": 0.5, "Non": 0.0}
 # Fonctions de l'application qui automatisent tout ou partie d'une tâche, et la page où les voir.
 FONCTIONS = {
-    "Contrôles automatisés (20 règles SQL / SAS)": "regles",
+    "Contrôles automatisés (25 règles SQL / SAS)": "regles",
     "Note QDD et statuts calculés": "synthese",
     "Lignes en anomalie, message en clair": "lignes",
     "Registre des anomalies (cycle de vie)": "anomalies",

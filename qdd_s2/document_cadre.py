@@ -27,6 +27,7 @@ def valeurs(campagne, referentiel: pd.DataFrame, dictionnaire: pd.DataFrame, flu
     crit = don[don["critique"].astype(bool)]
     expert = don["critique_expert"].astype(str).str.lower().eq("true") if "critique_expert" in don else None
     inclus = referentiel["inclus_note"].astype(str).eq("1")
+    restit = pd.to_numeric(referentiel["seuil_fixe"], errors="coerce").notna()
     lettres = referentiel.loc[inclus, "criteres"].str.split(",").explode().str.strip()
     return {
         "campagne": campagne.campagne, "arrete": campagne.date_arrete,
@@ -40,10 +41,10 @@ def valeurs(campagne, referentiel: pd.DataFrame, dictionnaire: pd.DataFrame, flu
         "sensibilite_moyenne": ind["sensibilite_moyenne"], "tolerance_globale_effective": ind["tolerance_globale_effective"],
         "note_min_globale": ind["note_min"],
         "nb_controles": len(referentiel), "nb_controles_note": int(inclus.sum()),
-        "nb_restitution": int((~inclus).sum()),
+        "nb_restitution": int(restit.sum()), "nb_couverture": int((~inclus & ~restit).sum()),
         "par_famille": referentiel.loc[inclus, "famille"].value_counts().to_dict(),
         "par_critere": lettres.value_counts().to_dict(),
-        "seuil_restitution": float(referentiel.loc[~inclus, "seuil_fixe"].astype(float).iloc[0]),
+        "seuil_restitution": float(referentiel.loc[restit, "seuil_fixe"].astype(float).iloc[0]),
         "nb_flux": len(flux), "nb_flux_zone_risque": int(flux["zone_risque"].astype(str).eq("True").sum()),
         "nb_flux_externes": int(flux["origine"].eq("Externe").sum()),
         "nb_zones_critiques": campagne.gouvernance["nb_zones_risque_critiques"],
@@ -116,7 +117,7 @@ Exhaustivité (E), exactitude (X), pertinence (P). Contrôles comptés dans la n
 
 ## 6. Instruments de suivi
 - Référentiel des contrôles : {v['nb_controles']} contrôles ({v['nb_controles_note']} comptés dans la note : {fam} ;
-  {v['nb_restitution']} de restitution QRT), avec risque couvert, périodicité, critères, seuil, réalisation, mode
+  {v['nb_restitution']} de restitution QRT, {v['nb_couverture']} de couverture des flux aval hors note), avec risque couvert, périodicité, critères, seuil, réalisation, mode
   opératoire et responsable (`referentiels/referentiel_controles.csv`).
 - Méthode d'agrégation : note de chaque donnée = moyenne pondérée de ses contrôles comptés dans la note ; note
   globale = moyenne des notes des données critiques pondérée par leur sensibilité.

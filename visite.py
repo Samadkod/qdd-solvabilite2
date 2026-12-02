@@ -31,7 +31,7 @@ USAGES = {
     "graves": ("Les gros sinistres (au-delà d'un seuil de provision) vérifiés un par un : contrôles de l'application, "
                "comparaison à l'entrepôt, part des provisions, responsable de chaque constat.",
                "Pour une revue des dossiers les plus lourds, avant un arrêté ou un comité."),
-    "regles": ("Le catalogue des 20 contrôles : ce que chacun vérifie, sa famille, son responsable.",
+    "regles": ("Le catalogue des 25 contrôles : ce que chacun vérifie, sa famille, son responsable.",
                "Pour présenter le dispositif ou ajouter un contrôle."),
     "lignage": ("Le trajet de chaque donnée (gestion, entrepôt, actuariat, SCR), les passages sans contrôle, le "
                 "dictionnaire des données, le journal d'exécution.", "Pour un audit (ACPR, commissaires aux "
@@ -46,7 +46,7 @@ USAGES = {
     "securite": ("Ce qui protège le site public (données fictives, secrets, assistant en lecture seule, budget, "
                  "preuves), ce qu'il ne fait pas, et le tableau du passage en entreprise.",
                  "Pour répondre à « et la sécurité ? » en entretien, ou préparer la version entreprise."),
-    "resolution": ("Proposer une correction sur une copie des données, relancer les 20 contrôles, faire valider "
+    "resolution": ("Proposer une correction sur une copie des données, relancer les 25 contrôles, faire valider "
                    "par une autre personne, exporter la preuve. La campagne de référence n'est jamais modifiée.",
                    "Pour montrer comment une anomalie se corrige et se prouve."),
     "dossier": ("Le dossier de comité en un clic (PDF : où en est-on, qui doit agir, points à arbitrer), puis le dossier de preuves de la campagne : résultats, règles, journal, pièces manquantes, à télécharger "
@@ -70,7 +70,7 @@ USAGES = {
                 "90 jours.", "Pour s'entraîner et réviser la méthode."),
     "entreprise": ("Ce qu'il faut changer une fois, puis faire chaque trimestre, pour faire tourner la chaîne "
                    "SAS sur les vraies données.", "Au moment d'installer le dispositif en entreprise."),
-    "code": ("Les programmes SAS de la version production et les 20 contrôles SQL.", "Pour lire ou réutiliser "
+    "code": ("Les programmes SAS de la version production et les 25 contrôles SQL.", "Pour lire ou réutiliser "
              "le code."),
 }
 

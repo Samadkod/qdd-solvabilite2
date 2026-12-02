@@ -60,8 +60,9 @@ RUBRIQUES = [
 A_FAIRE = [
     "Branding Google : faire valider le site par le même compte Google que le projet atelier-qdd-516311 (Search "
     "Console), puis Branding › Afficher les problèmes › « J'ai corrigé les problèmes » › Continuer.",
-    "Relancer une fois lancer_qdd.sas sur SAS OnDemand pour confirmer la correction du format de la variation "
-    "(écart attendu de l'ordre de 1e-9), puis remplacer resultats_sas/verification_sas.csv.",
+    "Relancer lancer_qdd.sas sur SAS OnDemand (recopier tout le dossier sas/, dont les 4 nouveaux CSV) : premier "
+    "passage des contrôles R07 à C12 (E18), 14 valeurs attendues nouvelles, et confirmation du format de la variation "
+    "(écart attendu de l'ordre de 1e-9). Puis remplacer resultats_sas/verification_sas.csv.",
 ]
 
 

@@ -5,7 +5,7 @@ from visite import USAGES
 
 def test_tables_attendues_suivent_l_import_sas():
     t = tables_attendues()
-    assert len(t) == 18 and set(t["Table attendue (SI.)"]) == set(OU_TROUVER)
+    assert len(t) == 22 and set(t["Table attendue (SI.)"]) == set(OU_TROUVER)
     sin = t.set_index("Table attendue (SI.)").loc["gestion_sinistres", "Colonnes"]
     assert sin == ("arrete, sinistre_id, contrat_id, segment, date_survenance, date_declaration, "
                    "reglements_cumules, provision_dossier")
