@@ -23,6 +23,9 @@ USAGES = {
              "comité, un audit ou à la prise de poste, pour situer le dispositif."),
     "lignes": ("Les lignes fautives elles-mêmes (contrat, sinistre, titre), avec un message en clair, et leurs "
                "regroupements.", "Pour transmettre à un propriétaire exactement quoi corriger."),
+    "stats_assistant": ("Les avis laissés sous les réponses de l'assistant : taux de satisfaction, raisons les plus "
+                        "citées, évolution par semaine, derniers commentaires, export.",
+                        "Pour mesurer la qualité de l'assistant et décider quoi améliorer (espace développement)."),
     "graves": ("Les gros sinistres (au-delà d'un seuil de provision) vérifiés un par un : contrôles de l'application, "
                "comparaison à l'entrepôt, part des provisions, responsable de chaque constat.",
                "Pour une revue des dossiers les plus lourds, avant un arrêté ou un comité."),

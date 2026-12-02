@@ -10,7 +10,7 @@ import hmac
 import os
 
 # Feuille de route, Se former (SAS pratique, Atelier QDD), Technique (mise en place, sécurité, code).
-PRIVEES = {"feuille", "sas", "atelier", "entreprise", "securite", "code"}
+PRIVEES = {"feuille", "sas", "atelier", "entreprise", "securite", "code", "stats_assistant"}
 
 
 def code_dev() -> str | None:

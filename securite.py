@@ -28,8 +28,9 @@ def mesures() -> list[tuple[str, str]]:
                              "conservée)."),
         ("Fichiers joints", f"Traités comme des données, jamais comme des consignes ; {TAILLE_MAX // (1024 * 1024)} Mo "
                             f"et {LIGNES_MAX} lignes au plus. Ne jamais y joindre de données réelles."),
-        ("Conservation", "Aucune base de données : corrections, validations et conversations disparaissent à la "
-                         "fin de la visite."),
+        ("Conservation", "Corrections, validations et conversations disparaissent à la fin de la visite. Seuls les "
+                         "avis anonymes sur les réponses de l'assistant sont conservés (base en Europe ; l'application "
+                         "ne peut qu'en ajouter et en lire, ni les modifier ni les supprimer)."),
         ("Code", "Dépôt public pour la transparence : on peut le lire, pas le modifier sans les accès du "
                  "propriétaire."),
         ("Qualité du code", "Tests automatiques à chaque modification (calculs, parité Python / SQL / JavaScript / "

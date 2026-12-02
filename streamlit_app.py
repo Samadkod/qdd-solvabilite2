@@ -48,6 +48,7 @@ from evaluation_projet import afficher as afficher_avis_projet
 from securite import afficher as afficher_securite
 from accueil import afficher as afficher_accueil
 from sinistres_graves import afficher as afficher_graves
+from avis_assistant import afficher_statistiques as afficher_stats_assistant
 from acces import PRIVEES, est_dev, visible, zone_dev
 from operations_qdd.ui import afficher_diagnostic, afficher_impact, afficher_resolution, afficher_dossier
 from lignes_anomalie import afficher_lignes, afficher_regles, lignes as lignes_en_anomalie, referentiel
@@ -137,6 +138,8 @@ PAGES = {
                   "La même campagne calculée par la chaîne SAS, comparée valeur par valeur au moteur Python."),
     "assistant": ("Assistant IA", "Assistant QDD", ":material/smart_toy:",
                   "Posez vos questions sur la campagne, avec vos mots."),
+    "stats_assistant": ("Assistant IA", "Statistiques de l'assistant", ":material/insights:",
+                        "Les avis des visiteurs sur les réponses : satisfaction, raisons, commentaires."),
     "fiche_assistant": ("Assistant IA", "Fiche de l'assistant", ":material/description:",
                         "Ce qu'il fait et ne fait pas, ce qu'il lit, son budget et ses nouveautés."),
     "feuille": ("Évolutions", "Feuille de route", ":material/route:",
@@ -514,6 +517,7 @@ def page_code() -> None:
     "relances": lambda: afficher_relances(c),
     "assistant": lambda: afficher_assistant(c, camps[:k + 1], var, base_fictive()),
     "fiche_assistant": lambda: afficher_fiche_assistant(aller, bool(cle_api())),
+    "stats_assistant": afficher_stats_assistant,
     "lignes": lambda: afficher_lignes(c, base_fictive()),
     "graves": lambda: afficher_graves(c, base_fictive(), aller),
     "regles": lambda: afficher_regles(c, base_fictive()),

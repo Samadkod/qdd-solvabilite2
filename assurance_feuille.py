@@ -151,6 +151,13 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F51', statut='Fait', titre='Assistant : avis des visiteurs et statistiques de satisfaction',
+         pourquoi='Mesurer la qualité réelle de l’assistant. Sous chaque réponse : pouce levé ou baissé, message '
+                  '« Merci ! », raisons et commentaire facultatifs (inspiré des assistants grand public). Avis '
+                  'anonymes conservés dans une base Neon en Europe ; le rôle de l’application ne peut qu’ajouter et '
+                  'lire. Page « Statistiques de l’assistant » réservée à l’espace développement : satisfaction, '
+                  'raisons, évolution par semaine, commentaires, export. Confidentialité et page Sécurité à jour.',
+         prerequis='DATABASE_URL dans les secrets Streamlit (rôle app_atelier).', effort='—'),
     dict(id='F50', statut='Fait', titre='Exécution SAS versionnée : 59 valeurs sur 59',
          pourquoi='Chaîne SAS relancée sur SAS OnDemand le 01/12/2026 (SAS 9.4M9) : 59 valeurs sur 59, 0 écart. Le '
                   'fichier est dans resultats_sas/ ; la page Vérification SAS recalcule les écarts côté Python et la '

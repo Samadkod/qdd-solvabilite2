@@ -1147,7 +1147,17 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
                                       type="primary" if m.get("avis") == valeur else "tertiary",
                                       help="Utile" if valeur == 1 else "Pas utile"):
                             m["avis"] = None if m.get("avis") == valeur else valeur
+                            if m["avis"] and m.get("avis_id") is None:  # un avis par réponse : le premier compte
+                                from avis_assistant import enregistrer_pouce
+                                from fiche_assistant import VERSION
+                                m["avis_id"] = enregistrer_pouce(
+                                    m["avis"], "diagnostic" if m.get("diagnostic") else "normal", c["campagne"],
+                                    qui is not None, m.get("duree"), m.get("cout"), VERSION) or -1
+                            if m["avis"]:
+                                st.toast("Merci !" if m["avis"] == 1 else "Merci pour votre retour !",
+                                         icon=":material/favorite:" if m["avis"] == 1 else ":material/feedback:")
                             st.rerun()
+                    from avis_assistant import afficher_formulaire
                     if n == dernier and cle and not epuise and pied[3].button(
                             "Régénérer", icon=":material/refresh:", key=f"assistant_regen_{actif}_{n}", type="tertiary"):
                         regenerer = True
@@ -1160,6 +1170,7 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
                         cout = f"{m['cout']:.3f}".replace(".", ",")
                         pied[5].markdown(f'<div class="qdd-cons-chiffres qdd-droite">{_duree(m["duree"])} · '
                                          f'{_nombre(m["jetons"])} jetons · {cout} $</div>', unsafe_allow_html=True)
+                    afficher_formulaire(m, f"{actif}_{n}")
         saisie = st.chat_input("Posez votre question… (vous pouvez joindre un fichier)", disabled=not cle or epuise,
                                key="assistant_saisie", accept_file="multiple", file_type=TYPES_FICHIERS)
         fichiers = []
@@ -1256,5 +1267,6 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
     conv["fil"].append({"role": "assistant", "texte": texte, "sources": sources, "erreur": erreur,
                         "date": maintenant(), "duree": time.perf_counter() - debut, "avis": None,
                         "consultations": trace.get("consultations", []), "reflexion": trace.get("reflexion", []),
-                        "jetons": trace.get("jetons", 0), "cout": trace.get("cout", 0.0)})
+                        "jetons": trace.get("jetons", 0), "cout": trace.get("cout", 0.0),
+                        "diagnostic": bool(st.session_state.get("assistant_diagnostic"))})
     st.rerun()

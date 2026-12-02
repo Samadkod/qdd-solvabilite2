@@ -1,0 +1,61 @@
+"""Avis sur les réponses de l'assistant : statistiques, enregistrement sans base, pouce et formulaire dans la page."""
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+import avis_assistant as av
+
+APP = Path(__file__).resolve().parents[1] / "streamlit_app.py"
+
+
+def test_statistiques_sur_des_avis_fictifs():
+    df = pd.DataFrame({
+        "cree_le": pd.to_datetime(["2026-12-01", "2026-12-02", "2026-12-02", "2026-12-09"], utc=True),
+        "pouce": [1, 1, -1, 1], "raisons": [["Clair", "Utile"], None, ["Trop long"], ["Utile"]],
+        "commentaire": [None, None, "trop de détails", None]})
+    s = av.statistiques(df)
+    assert s["avis"] == 4 and s["satisfaction"] == 0.75 and s["avec_details"] == 3
+    r = s["raisons"].set_index(["Avis", "Raison"])["Nombre"]
+    assert r[("Pouce levé", "Utile")] == 2 and r[("Pouce baissé", "Trop long")] == 1
+    assert s["semaines"]["Avis"].sum() == 4
+    assert av.statistiques(df.head(0))["satisfaction"] is None
+
+
+def test_sans_base_rien_n_est_enregistre(monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    assert av.enregistrer_pouce(1, "normal", "N", False, 3.0, 0.05, "test") is None
+    assert av.enregistrer_details(12, ["Clair"], "ok") is False
+    assert av.enregistrer_details(-1, ["Clair"], "ok") is False
+    assert len(av.RAISONS_POSITIVES) == 5 and "Faux" in av.RAISONS_NEGATIVES and av.COMMENTAIRE_MAX == 300
+
+
+def _conversation():
+    from assistant_qdd import _nouvelle
+    conv = _nouvelle("N")
+    conv["titre"] = "Essai"
+    conv["fil"] = [{"role": "user", "texte": "q", "date": conv["cree"], "pieces": []},
+                   {"role": "assistant", "texte": "Réponse.", "sources": [], "erreur": False, "date": conv["cree"],
+                    "duree": 2.0, "avis": None, "consultations": [], "reflexion": [], "jetons": 10, "cout": 0.01}]
+    return conv
+
+
+def test_pouce_enregistre_une_seule_fois_puis_formulaire(monkeypatch):
+    pytest.importorskip("streamlit")
+    from streamlit.testing.v1 import AppTest
+    appels = []
+    monkeypatch.setattr(av, "enregistrer_pouce", lambda *a, **k: appels.append(a) or 42)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "factice")
+    monkeypatch.delenv("ASSISTANT_MODE", raising=False)
+    at = AppTest.from_file(str(APP), default_timeout=300)
+    at.session_state["page"] = "assistant"
+    at.session_state["assistant_convs"] = [_conversation()]
+    at.run()
+    at.button(key="assistant_avis_0_1_1").click().run()
+    assert not at.exception and len(appels) == 1 and appels[0][0] == 1
+    m = at.session_state["assistant_convs"][0]["fil"][1]
+    assert m["avis"] == 1 and m["avis_id"] == 42
+    assert any("Qu'est-ce qui s'est bien passé" in x.value for x in at.markdown)
+    at.button(key="assistant_avis_0_1_1").click().run()   # retire le pouce
+    at.button(key="assistant_avis_0_1_-1").click().run()  # change d'avis : pas de second enregistrement
+    assert len(appels) == 1
