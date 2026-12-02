@@ -7,12 +7,15 @@ APP = "https://appassurancepy-c8qx6jv2si6vydsyodtnwo.streamlit.app"
 SITE = "https://samadkod.github.io/"
 DEPOT = "https://github.com/Samadkod/qdd-solvabilite2"
 DEPOT_SITE = "https://github.com/Samadkod/samadkod.github.io"
+GCP = "https://console.cloud.google.com/auth/{page}?project=atelier-qdd-516311"  # identifiant réel du projet Google
 
 RUBRIQUES = [
     ("Application", ":material/rocket_launch:", [
         ("Le site en ligne", APP, "L'application publique."),
         ("Streamlit Cloud", "https://share.streamlit.io", "Gestion de l'application : journaux, redémarrage (Reboot), "
                                                           "secrets (clé de l'assistant, code dev, base, connexion)."),
+        ("État de Streamlit", "https://www.streamlitstatus.com", "En cas de panne : savoir si le problème vient de "
+                                                                 "l'hébergeur."),
     ]),
     ("Code et automatisation", ":material/code:", [
         ("Dépôt appli", DEPOT, "Code source, branches main et design-assurance."),
@@ -21,33 +24,42 @@ RUBRIQUES = [
         ("Dépôt du site", DEPOT_SITE, "Site et page de confidentialité (GitHub Pages)."),
     ]),
     ("Connexion Google", ":material/login:", [
-        ("Google Auth Platform", "https://console.cloud.google.com/auth/overview", "Projet atelier-qdd : Branding, "
-                                                                                    "Audience, Clients (identifiant)."),
-        ("Search Console", "https://search.google.com/search-console", "Propriété validée du site (balise dans "
-                                                                        "index.html, à ne pas retirer)."),
+        ("Branding", GCP.format(page="branding"), "Nom de l'application, page d'accueil, confidentialité, domaines "
+                                                  "autorisés ; état de validation."),
+        ("Audience", GCP.format(page="audience"), "État de publication (En production) et type d'utilisateurs."),
+        ("Clients", GCP.format(page="clients"), "Identifiant de connexion et adresse de redirection."),
+        ("Search Console", "https://search.google.com/search-console?resource_id=https%3A%2F%2Fsamadkod.github.io%2F",
+         "Propriété du site (balise dans index.html, à ne pas retirer) ; doit être validée avec le même compte Google "
+         "que le projet."),
     ]),
     ("Base de données", ":material/database:", [
         ("Console Neon", "https://console.neon.tech/app/projects/cold-waterfall-71014312",
-         "Projet atelier-qdd (Francfort) : tables avis_assistant et avis_details, rôle app_atelier."),
+         "Projet atelier-qdd (Francfort) : tables avis_assistant et avis_details, rôle app_atelier (ajout et lecture "
+         "seulement) ; adresse de connexion : bouton Connect."),
     ]),
     ("Assistant IA", ":material/smart_toy:", [
         ("Console Anthropic", "https://console.anthropic.com/", "Consommation, facturation (crédit prépayé, sans "
                                                                 "recharge automatique), clés d'API."),
+        ("Avis des visiteurs", APP + "/?page=stats_assistant", "Statistiques de l'assistant (dans l'application, "
+                                                               "espace développement)."),
     ]),
     ("SAS", ":material/terminal:", [
         ("SAS OnDemand", "https://welcome.oda.sas.com", "Chaîne de production : lancer_qdd.sas, résultat "
                                                         "verification_sas.csv (59 valeurs)."),
+        ("Vérification SAS", APP + "/?page=verif_sas", "Le résultat versionné, recalculé côté Python (dans "
+                                                       "l'application)."),
     ]),
     ("Pages publiques", ":material/public:", [
         ("Site personnel", SITE, "Présentation et projets."),
+        ("Présentation", APP + "/?page=accueil", "La page « À propos du projet », à donner en lien direct."),
         ("Confidentialité", SITE + "confidentialite.html", "Connexion Google, avis anonymes, assistant."),
         ("LinkedIn", "https://www.linkedin.com/in/skodon", "Profil."),
     ]),
 ]
 
 A_FAIRE = [
-    "Google Auth Platform › Branding › Afficher les problèmes : cocher « J'ai corrigé les problèmes » (24 heures "
-    "après la validation de Search Console), pour que l'écran de connexion affiche « Atelier QDD ».",
+    "Branding Google : faire valider le site par le même compte Google que le projet atelier-qdd-516311 (Search "
+    "Console), puis Branding › Afficher les problèmes › « J'ai corrigé les problèmes » › Continuer.",
     "Relancer une fois lancer_qdd.sas sur SAS OnDemand pour confirmer la correction du format de la variation "
     "(écart attendu de l'ordre de 1e-9), puis remplacer resultats_sas/verification_sas.csv.",
 ]
