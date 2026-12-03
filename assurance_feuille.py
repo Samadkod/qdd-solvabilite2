@@ -309,7 +309,10 @@ EXTENSIONS = [
                   'elle passe, le catalogue quel rapport la restitue (dernier maillon du lignage) ; ensemble, ils '
                   'répondent aussi aux questions de tables et de jointures (accueil des nouveaux collaborateurs). Fiabilité mesurée sur une liste de questions de référence, comme les '
                   'tests de l’assistant. Dans l’application : catalogue fictif uniquement.',
-         prerequis='Démonstration faite (F60). Reste : évaluation en ligne de l’assistant sur les questions de '
+         prerequis='Démonstration faite (F60). Évaluation en ligne du 03/12/2026, question 1 (sinistres '
+                   'déclarés en août en DO) : échec, l’assistant a répondu « pas d’export » avec un comptage au lieu '
+                   'du rapport SIN-01 ; consigne durcie (catalogue consulté avant tout autre outil). Reste : '
+                   'refaire l’évaluation en ligne sur les questions de '
                    'test (lien repris de l’outil, « aucun rapport » respecté) ; pour atteindre 90 % sûres et justes, '
                    'enrichir les descriptions plutôt que les règles. En entreprise : '
                    'accord de la DSI, accès en lecture au catalogue, et décision sur l’envoi des métadonnées à un '

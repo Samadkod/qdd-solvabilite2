@@ -572,3 +572,11 @@ def test_reponse_preparee_reprise_dans_la_conversation(monkeypatch):
     assert r["question"] in envoyes[0]["content"] and envoyes[1]["content"] == r["reponse"]
     assert envoyes[2]["content"].startswith("Oui")
     assert at.session_state["assistant_convs"][at.session_state["assistant_actif"]]["fil"][-1]["texte"] == "Voici le détail."
+
+
+def test_consigne_catalogue_avant_tout_autre_outil():
+    """Évaluation en ligne du 03/12/2026 : à « où exporter les sinistres déclarés en août en DO ? », l'assistant a
+    répondu « l'application n'a pas d'export » et donné un comptage. La consigne impose chercher_rapport d'abord."""
+    assert "appelle d'abord\n    chercher_rapport, avant toute autre consultation" in SYSTEME
+    assert "jamais à la place" in SYSTEME
+    assert SYSTEME.count("Catalogue des rapports") >= 3
