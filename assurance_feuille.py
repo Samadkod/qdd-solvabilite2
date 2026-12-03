@@ -270,6 +270,21 @@ EXTENSIONS = [
                   'direct reste ouvert tant que la connexion des utilisateurs (E14) n’existe pas. Feuille de route : '
                   'colonnes par statut, détail replié, livraisons dans un tableau.',
          prerequis='Test : faux client qui échoue s’il est appelé en mode démo.', effort='—'),
+    dict(id='E44', statut='Plus tard', titre='Catalogue des rapports et des tables : l’assistant donne le bon lien d’export',
+         pourquoi='Idée du 03/12/2026, née d’un cas réel : retrouver, parmi des centaines de rapports Reporting '
+                  'Services rangés par dossier, celui qui exporte une liste précise, ou la table qui porte une donnée. '
+                  'Le problème est la recherche, pas la réponse : un modèle qui « devine » un lien se trompera. '
+                  'Recommandé : un catalogue construit automatiquement depuis la source (catalogue du serveur de '
+                  'rapports : chemin, description, paramètres, requêtes des jeux de données, donc les tables lues), '
+                  'interrogé par un outil de l’assistant qui ne renvoie que des liens présents au catalogue, avec les '
+                  'paramètres à saisir, ou « aucun rapport trouvé » plutôt qu’un faux lien. Le dictionnaire et le '
+                  'lignage déjà présents servent la même question pour les tables et les jointures (accueil des '
+                  'nouveaux collaborateurs). Fiabilité mesurée sur une liste de questions de référence, comme les '
+                  'tests de l’assistant. Dans l’application : catalogue fictif uniquement.',
+         prerequis='Démonstration : catalogue de rapports fictif (chemin, description, paramètres, tables), outil '
+                   '« chercher un rapport », 20 questions de référence avec la réponse attendue. En entreprise : '
+                   'accord de la DSI, accès en lecture au catalogue, et décision sur l’envoi des métadonnées à un '
+                   'modèle externe ou non.', effort='Moyen'),
     dict(id='E43', statut='Plus tard', titre='Limiter le direct d’une visite à l’autre (délai minimum, plafond du jour)',
          pourquoi='Idée du 02/12/2026 : aujourd’hui les 3 questions gratuites se comptent par session du navigateur ; '
                   'recharger la page, ouvrir un onglet privé ou effacer les cookies redonne 3 questions. Un délai '
