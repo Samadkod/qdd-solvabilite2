@@ -72,15 +72,11 @@ def afficher_synthese(c: dict, prev: dict | None, xlsx: bytes, aller, df_lignes:
     def pct(v: float, d: int = 2) -> str:
         return f"{v * 100:.{d}f}".replace(".", ",")
 
-    # ---------- 1. Verdict : note, objectif et N-1 sur une même règle ----------
-    valeurs = [v for v in (note, objectif, n1) if v is not None]
-    bas = min(int(min(valeurs) * 100) - 1, 95) / 100
-    pos = lambda v: max(0.0, min(100.0, (v - bas) / (1 - bas) * 100))
+    # ---------- 1. Verdict : note, objectif et N-1, sans barre (les valeurs sont écrites) ----------
     conforme = note >= objectif
     marge = (note - objectif) * 100
     marge_txt = ("+" if marge >= 0 else "−") + f"{abs(marge):.2f}".replace(".", ",")
-    repere_n1 = (f'<span class="qdd-regle-n1" style="left:{pos(n1):.2f}%" title="N-1"></span>' if n1 is not None else "")
-    legende_n1 = f' · <span class="qdd-leg-n1"></span>{tr("N-1")} {pct(n1)} %' if n1 is not None else ""
+    legende_n1 = f' · {tr("N-1")} <b>{pct(n1)} %</b>' if n1 is not None else ""
     delta_note = par_cle["note"].delta or ""
     # Un objectif agrégé atteint ne vaut pas feu vert : les risques individuels bloquants sont dits dans le verdict.
     reserves = reserves_verdict(par_cle["hors_tol"].nombre or 0, par_cle["ctrl_rouges"].nombre or 0, langue())
@@ -94,7 +90,10 @@ def afficher_synthese(c: dict, prev: dict | None, xlsx: bytes, aller, df_lignes:
     else:
         phrase = (f"mais {escape(reserves.replace(' · ', ' et '))} : voir les points de vigilance ci-dessous." if reserves and conforme else
                   escape(tr("La note agrégée ne remplace pas la revue des risques individuels.")))
-    st.markdown(
+    gauche, droite = st.columns([3, 1], gap="medium")
+    with droite:
+        _actions(c, xlsx, aller)
+    gauche.markdown(
         f'''<div class="qdd-verdict {classe}">
   <div class="qdd-verdict-gauche">
     <div class="qdd-verdict-etat">{tr(etat)}</div>
@@ -104,12 +103,7 @@ def afficher_synthese(c: dict, prev: dict | None, xlsx: bytes, aller, df_lignes:
       <span style="color:{COULEURS[par_cle["note"].delta_ton]}">{escape(tr(delta_note))}</span></div>
   </div>
   <div class="qdd-verdict-droite">
-    <div class="qdd-regle" title="{tr("Échelle agrandie : la barre ne commence pas à 0 %, pour séparer des valeurs proches.")}"><span class="qdd-regle-coupure"></span><span class="qdd-regle-zone" style="left:{pos(objectif):.2f}%"></span>
-      <span class="qdd-regle-obj" style="left:{pos(objectif):.2f}%"></span>{repere_n1}
-      <span class="qdd-regle-note" style="left:{pos(note):.2f}%"></span></div>
-    <div class="qdd-regle-echelle"><span>{pct(bas, 0)} % · {tr("échelle agrandie")}</span><span>100 %</span></div>
-    <div class="qdd-regle-legende"><span class="qdd-leg-note"></span>{tr("Note")} {pct(note)} % ·
-      <span class="qdd-leg-obj"></span>{tr("Objectif")} {pct(objectif)} %{legende_n1}</div>
+    <div class="qdd-regle-legende">{tr("Objectif")} <b>{pct(objectif)} %</b>{legende_n1}</div>
     <p><b>{marge_txt} pt</b> {tr("au-dessus de l'objectif" if marge >= 0 else "sous l'objectif")}{"," if reserves and conforme else "."}
       {phrase}</p>
   </div>
@@ -126,9 +120,11 @@ def afficher_synthese(c: dict, prev: dict | None, xlsx: bytes, aller, df_lignes:
          {"filtre_controles": ["en retard"]}),
     ]
     nb_points = sum(1 for k, *_ in vigilance if (par_cle[k].nombre or 0) > 0)
-    section("Points de vigilance", f"{nb_points} of {len(vigilance)} to handle" if langue() == "en" else
-            f"{nb_points} sur {len(vigilance)} à traiter")
-    for col, (cle, libelle, action, page, etat) in zip(st.columns(4, gap="small"), vigilance):
+    with gauche:
+        section("Points de vigilance", f"{nb_points} of {len(vigilance)} to handle" if langue() == "en" else
+                f"{nb_points} sur {len(vigilance)} à traiter")
+        cols_vig = st.columns(4, gap="small")
+    for col, (cle, libelle, action, page, etat) in zip(cols_vig, vigilance):
         n = par_cle[cle].nombre or 0
         ton = par_cle[cle].ton if n else "vert"
         with col, st.container(border=True, key=f"qdd_vig_{cle}"):
@@ -139,7 +135,8 @@ def afficher_synthese(c: dict, prev: dict | None, xlsx: bytes, aller, df_lignes:
 
     if df_lignes is not None:
         from operations_qdd.ui import afficher_diagnostic
-        afficher_diagnostic(c, prev, df_lignes, aller)
+        with gauche:
+            afficher_diagnostic(c, prev, df_lignes, aller)
 
     # ---------- 3. Indicateurs : panneaux compacts (une ligne par indicateur) ----------
     titres = {
@@ -212,30 +209,6 @@ def afficher_synthese(c: dict, prev: dict | None, xlsx: bytes, aller, df_lignes:
         st.caption("Priorisation de Pareto : la part correspond aux lignes du message divisées par le total "
                    "des lignes en anomalie de cohérence. Elle ne mesure pas la gravité métier.")
 
-    with st.expander(tr("Autres actions & accès rapides"), icon=":material/apps:"):
-        for libelle, page, etat in [
-            ("Voir les lignes en anomalie", "lignes", {}),
-            ("Voir les règles de contrôle", "regles", {}),
-            ("Voir le chargement et l'exécution", "chargement", {}),
-            ("Voir les étapes sans contrôle", "lignage", {}),
-            ("Comprendre d'où sortent les chiffres", "comprendre", {}),
-        ]:
-            if st.button(f"→ {libelle}", key=f"action_{page}_{libelle}", type="tertiary"):
-                aller(page, **etat)
-
-    section("Exports de la campagne", "Des livrables pour documenter et partager la revue")
-    with st.container(border=True):
-        reg = c["registre"]
-        cols = st.columns(3)
-        cols[0].download_button(tr("Registre des anomalies · CSV"), icon=":material/download:", data=_liste_anomalies(reg).to_csv(index=False, sep=";")
-                           .encode("utf-8-sig"), file_name=f"registre_anomalies_{c['campagne']}.csv",
-                           mime="text/csv", width="stretch")
-        ko = c["controles"][c["controles"]["statut"].isin(["rouge", "orange"])]
-        cols[1].download_button(tr("Contrôles en anomalie · CSV"), icon=":material/download:", data=_liste_controles(ko).to_csv(index=False, sep=";")
-                           .encode("utf-8-sig"), file_name=f"controles_en_anomalie_{c['campagne']}.csv",
-                           mime="text/csv", width="stretch")
-        cols[2].download_button(tr("Rapport complet · Excel"), xlsx, icon=":material/download:", file_name="rapport_qdd.xlsx", type="primary", width="stretch",
-                           mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     if base is not None and methode is not None:
         from operations_qdd.ui import afficher_dossier
         afficher_dossier(c, prev, df_lignes, volumes, execution, xlsx, base, methode)
@@ -268,3 +241,34 @@ def _croisement(c: dict) -> None:
             + '<table style="width:100%;border-collapse:collapse;margin-top:.2rem;font-variant-numeric:tabular-nums">'
             f'<tr><th style="text-align:left;padding:2px 8px;font-weight:600">{escape(tr("Gravité"))}</th>{tete}</tr>'
             f'{corps}</table></div>', unsafe_allow_html=True)
+
+
+ACCES_RAPIDES = [
+    ("Lignes en anomalie", "lignes", {}),
+    ("Règles de contrôle", "regles", {}),
+    ("Chargement & exécution", "chargement", {}),
+    ("Lignage & couverture", "lignage", {}),
+    ("D'où sortent les chiffres", "comprendre", {}),
+]
+
+
+def _actions(c: dict, xlsx: bytes, aller) -> None:
+    """Colonne « Actions » en haut à droite : accès rapides, puis exports de la campagne."""
+    import streamlit as st
+    with st.container(border=True, key="qdd_actions"):
+        st.markdown(f'<div class="qdd-actions-titre">{escape(tr("Actions"))}</div>', unsafe_allow_html=True)
+        for libelle, page, etat in ACCES_RAPIDES:
+            if st.button(tr(libelle), key=f"action_{page}_{libelle}", type="tertiary", icon=":material/arrow_forward:"):
+                aller(page, **etat)
+        st.markdown('<div class="qdd-actions-trait"></div>', unsafe_allow_html=True)
+        reg = c["registre"]
+        ko = c["controles"][c["controles"]["statut"].isin(["rouge", "orange"])]
+        st.download_button(tr("Registre (CSV)"), icon=":material/download:", type="tertiary",
+                           data=_liste_anomalies(reg).to_csv(index=False, sep=";").encode("utf-8-sig"),
+                           file_name=f"registre_anomalies_{c['campagne']}.csv", mime="text/csv")
+        st.download_button(tr("Contrôles KO (CSV)"), icon=":material/download:", type="tertiary",
+                           data=_liste_controles(ko).to_csv(index=False, sep=";").encode("utf-8-sig"),
+                           file_name=f"controles_en_anomalie_{c['campagne']}.csv", mime="text/csv")
+        st.download_button(tr("Rapport complet (Excel)"), xlsx, icon=":material/download:", type="tertiary",
+                           file_name="rapport_qdd.xlsx",
+                           mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")

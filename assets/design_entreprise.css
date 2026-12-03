@@ -145,6 +145,19 @@ button:focus-visible, a:focus-visible {outline: 2px solid #5ea2ef !important; ou
 .qdd-verdict p {font-size: .8rem; color: var(--qdd-gris); margin: .45rem 0 0;}
 .qdd-verdict p b {color: var(--qdd-encre);}
 
+.qdd-verdict {grid-template-columns: minmax(230px, 290px) 1fr; gap: 1.4rem;}
+.qdd-regle-legende b {font-weight: 600;}
+
+/* ---------- Synthèse : colonne « Actions » en haut à droite ---------- */
+.st-key-qdd_actions {border-radius: 4px !important; background: var(--qdd-surface);}
+.st-key-qdd_actions [data-testid="stVerticalBlock"] {gap: 0;}
+.qdd-actions-titre {font-size: .95rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--qdd-encre); padding-bottom: .5rem; margin-bottom: .3rem; border-bottom: 1px solid var(--qdd-ligne);}
+.st-key-qdd_actions button {justify-content: flex-start; text-align: left; min-height: 0; padding: .28rem 0;}
+.st-key-qdd_actions button p {font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  line-height: 1.3; white-space: nowrap;}
+.qdd-actions-trait {margin: .45rem 0; height: 0; border-top: 1px solid var(--qdd-ligne);}
+
 /* ---------- Synthèse : points de vigilance ---------- */
 [class*="st-key-qdd_vig_"] {border-radius: 4px !important; padding: .2rem .1rem;}
 [class*="st-key-qdd_vig_"] [data-testid="stVerticalBlock"] {gap: .1rem;}

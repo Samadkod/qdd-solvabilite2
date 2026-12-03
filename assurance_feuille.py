@@ -145,6 +145,13 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F59', statut='Fait', titre='Synthèse aérée : colonne « Actions » en haut à droite, barre de la note retirée',
+         pourquoi='Demande du propriétaire (03/12/2026), sur le modèle d’un tableau de bord qu’il utilise : les accès '
+                  'rapides et les exports, auparavant en bas de page, sont regroupés en haut à droite (liens en '
+                  'majuscules, puis téléchargements). La barre de la note est retirée : elle répétait la note, '
+                  'l’objectif et N-1 déjà écrits, sur une échelle agrandie qui demandait une explication. La phrase '
+                  '« +0,39 pt au-dessus de l’objectif, mais… » est conservée : un objectif atteint ne vaut pas feu vert.',
+         prerequis='tests/test_streamlit.py : liens de la colonne, plus de section d’exports en bas.', effort='—'),
     dict(id='F58', statut='Fait', titre='Synthèse : « dont graves », « dont échéance dépassée » et tableau croisé',
          pourquoi='Retour du propriétaire (03/12/2026) : 5 graves + 3 en retard = 8, pour 7 anomalies ouvertes. Les '
                   'tuiles sont deux filtres sur les mêmes anomalies : 2 sont graves et en retard. Les tuiles '

@@ -116,3 +116,14 @@ def test_controle_de_niveau2_et_referentiel_affiches():
     at = ouvrir("regles")
     cat = next(d.value for d in at.dataframe if "Risque couvert" in d.value.columns)
     assert len(cat) == 25 and set(cat["Réalisation"]) == {"Automatique"} and "Mode opératoire" not in cat.columns
+
+
+def test_colonne_actions_de_la_synthese():
+    """Accès rapides et exports regroupés en haut à droite ; plus de section d'exports en bas de page."""
+    from assurance_synthese import ACCES_RAPIDES
+    at = ouvrir("synthese")
+    cles = {b.key for b in at.button if b.key}
+    assert all(f"action_{page}_{lib}" in cles for lib, page, _ in ACCES_RAPIDES)
+    assert not any("Exports de la campagne" in m.value for m in at.markdown)
+    at.button(key="action_lignes_Lignes en anomalie").click().run()
+    assert at.session_state["page"] == "lignes" and not at.exception
