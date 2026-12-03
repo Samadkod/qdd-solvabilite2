@@ -277,9 +277,10 @@ EXTENSIONS = [
                   'Recommandé : un catalogue construit automatiquement depuis la source (catalogue du serveur de '
                   'rapports : chemin, description, paramètres, requêtes des jeux de données, donc les tables lues), '
                   'interrogé par un outil de l’assistant qui ne renvoie que des liens présents au catalogue, avec les '
-                  'paramètres à saisir, ou « aucun rapport trouvé » plutôt qu’un faux lien. Le dictionnaire et le '
-                  'lignage déjà présents servent la même question pour les tables et les jointures (accueil des '
-                  'nouveaux collaborateurs). Fiabilité mesurée sur une liste de questions de référence, comme les '
+                  'paramètres à saisir, ou « aucun rapport trouvé » plutôt qu’un faux lien. C’est le prolongement du '
+                  'dictionnaire et du lignage déjà présents : le dictionnaire dit où est la donnée, le lignage par où '
+                  'elle passe, le catalogue quel rapport la restitue (dernier maillon du lignage) ; ensemble, ils '
+                  'répondent aussi aux questions de tables et de jointures (accueil des nouveaux collaborateurs). Fiabilité mesurée sur une liste de questions de référence, comme les '
                   'tests de l’assistant. Dans l’application : catalogue fictif uniquement.',
          prerequis='Démonstration : catalogue de rapports fictif (chemin, description, paramètres, tables), outil '
                    '« chercher un rapport », 20 questions de référence avec la réponse attendue. En entreprise : '
