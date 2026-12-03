@@ -21,7 +21,7 @@ THEMES = {
     "État de la campagne": ["indicateurs_campagne", "variation_note", "notes_par_axe", "donnees_critiques"],
     "Contrôles": ["points_de_controle", "regle_controle", "controle_niveau2"],
     "Anomalies et corrections": ["anomalies", "lignes_en_anomalie", "requete_sql"],
-    "Lignage": ["lignage"],
+    "Lignage": ["lignage", "chercher_rapport"],
 }
 THEME_GENERAL = "Général (sans consultation)"
 

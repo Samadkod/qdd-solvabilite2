@@ -1,0 +1,13 @@
+question;attendu
+Où trouver le montant de provision de chaque dossier dommages-ouvrage ?;PROV-01
+Je veux le BE des sinistres par segment fait par les actuaires;PROV-02
+Sinistres déclarés en septembre;SIN-01
+Les dossiers de sinistre dont le contrat est introuvable;SIN-02
+Sinistres dont la charge dépasse 1 000 000 €;SIN-03
+Tous les contrats flottes auto;CTR-01
+Contrats souscrits depuis mars;CTR-03
+Montant des primes acquises comptabilisées;CPT-01
+Comparer les valeurs de marché du dépositaire et de la comptabilité;FIN-02
+Liste des obligations détenues;FIN-01
+État S.19.01 pour la RC décennale;S2-03
+Liste des sinistres clôturés sans suite;

@@ -33,7 +33,7 @@ def contexte():
 
 def test_schemas_stricts_et_complets():
     noms = [o["name"] for o in OUTILS]
-    assert len(noms) == len(set(noms)) == 15
+    assert len(noms) == len(set(noms)) == 16
     for o in OUTILS:
         s = o["input_schema"]
         assert o["strict"] is True and s["additionalProperties"] is False

@@ -36,6 +36,9 @@ USAGES = {
     "lignage": ("Le trajet de chaque donnée (gestion, entrepôt, actuariat, SCR), les passages sans contrôle, le "
                 "dictionnaire des données, le journal d'exécution.", "Pour un audit (ACPR, commissaires aux "
                 "comptes) ou pour trouver un trou de contrôle."),
+    "catalogue": ("Les rapports du serveur de rapports fictif, construits depuis leurs requêtes : on décrit ce qu'on "
+                  "cherche, la page propose le rapport, ses paramètres, et l'export.", "Pour retrouver vite la liste "
+                  "ou la table dont on a besoin, sans demander à un collègue."),
     "chargement": ("Les tables sont-elles arrivées, avec un volume normal ; chaque requête de contrôle a-t-elle "
                    "tourné.", "Avant de lire les résultats : une table vide fausse tout le reste."),
     "projet": ("Déclarer ce qu'un projet informatique touche (systèmes, flux) : données critiques, contrôles à "

@@ -145,6 +145,20 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F60', statut='Fait', titre='Catalogue des rapports (démonstration de E44) : la page trouve le rapport et son lien d’export',
+         pourquoi='Suite de E44 (03/12/2026). Page « Catalogue des rapports » (Pilotage QDD) et outil de l’assistant '
+                  '« chercher_rapport ». 22 rapports fictifs rangés par dossier ; le catalogue est construit en exécutant '
+                  'leurs requêtes : colonnes, tables lues et paramètres viennent de la source, pas d’une saisie à la main. '
+                  'On décrit ce qu’on cherche ; la page propose au plus 3 rapports, reconnaît les valeurs (segment, mois, '
+                  'code activité, montant) et pré-remplit les paramètres ; le lien ne sort que du catalogue. Si un mot de '
+                  'la question n’existe dans aucun rapport (« contrats résiliés d’un bailleur »), elle le dit au lieu '
+                  'd’inventer un lien. Fiabilité mesurée, protocole en trois jeux de questions : réglage 25 sur 26 sûres '
+                  'et justes ; contrôle 7 sur 12 ; test mis de côté, passé une seule fois sans retouche, 11 sur 14 sûres '
+                  'et justes, 14 sur 14 avec le bon rapport parmi les 3 pistes, 0 erreur sûre. Un premier jeu de test '
+                  'avait donné 6 sur 12 avec 2 erreurs sûres : corrigé par des règles générales (ex-æquo, synonymes '
+                  'trop larges retirés), puis remesuré sur un jeu neuf.',
+         prerequis='tests/test_catalogue_rapports.py : catalogue construit depuis les requêtes, paramètre obligatoire '
+                   'refusé, liens pré-remplis, aucun faux lien, mesures des trois jeux et 0 erreur sûre.', effort='—'),
     dict(id='F59', statut='Fait', titre='Synthèse aérée : colonne « Actions » en haut à droite, barre de la note retirée',
          pourquoi='Demande du propriétaire (03/12/2026), sur le modèle d’un tableau de bord qu’il utilise : les accès '
                   'rapides et les exports, auparavant en bas de page, sont regroupés en haut à droite. Sans doublon '
@@ -283,7 +297,7 @@ EXTENSIONS = [
                   '« Variation depuis N-1 » répète l’évolution déjà affichée sur la ligne de la note.',
          prerequis='Pour chaque point : effet chiffré par le moteur (note, statuts, valeurs attendues SAS) avant '
                    'décision ; règle de méthode écrite dans CLAUDE.md si elle change.', effort='Faible'),
-    dict(id='E44', statut='Plus tard', titre='Catalogue des rapports et des tables : l’assistant donne le bon lien d’export',
+    dict(id='E44', statut='En cours', titre='Catalogue des rapports et des tables : l’assistant donne le bon lien d’export',
          pourquoi='Idée du 03/12/2026, née d’un cas réel : retrouver, parmi des centaines de rapports Reporting '
                   'Services rangés par dossier, celui qui exporte une liste précise, ou la table qui porte une donnée. '
                   'Le problème est la recherche, pas la réponse : un modèle qui « devine » un lien se trompera. '
@@ -295,8 +309,9 @@ EXTENSIONS = [
                   'elle passe, le catalogue quel rapport la restitue (dernier maillon du lignage) ; ensemble, ils '
                   'répondent aussi aux questions de tables et de jointures (accueil des nouveaux collaborateurs). Fiabilité mesurée sur une liste de questions de référence, comme les '
                   'tests de l’assistant. Dans l’application : catalogue fictif uniquement.',
-         prerequis='Démonstration : catalogue de rapports fictif (chemin, description, paramètres, tables), outil '
-                   '« chercher un rapport », 20 questions de référence avec la réponse attendue. En entreprise : '
+         prerequis='Démonstration faite (F60). Reste : évaluation en ligne de l’assistant sur les questions de '
+                   'test (lien repris de l’outil, « aucun rapport » respecté) ; pour atteindre 90 % sûres et justes, '
+                   'enrichir les descriptions plutôt que les règles. En entreprise : '
                    'accord de la DSI, accès en lecture au catalogue, et décision sur l’envoi des métadonnées à un '
                    'modèle externe ou non.', effort='Moyen'),
     dict(id='E43', statut='Plus tard', titre='Limiter le direct d’une visite à l’autre (délai minimum, plafond du jour)',

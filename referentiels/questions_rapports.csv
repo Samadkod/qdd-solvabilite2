@@ -1,0 +1,27 @@
+question;attendu
+Je cherche la liste des sinistres avec leur provision dossier;PROV-01
+Provisions de chaque sinistre RC décennale;PROV-01
+Best estimate calculé par l'actuariat par segment;PROV-02
+Triangle des règlements par année de survenance;PROV-03
+Les sinistres déclarés au mois d'août;SIN-01
+Sinistres sans contrat;SIN-02
+Les gros sinistres de plus de 500 000 €;SIN-03
+Liste des contrats du portefeuille;CTR-01
+Contrats pour le code activité 4120A;CTR-02
+Les nouveaux contrats depuis le 1er janvier;CTR-03
+Total des primes émises par segment;PRM-01
+Primes acquises en comptabilité;CPT-01
+Règlements comptabilisés par branche;CPT-02
+Écart de primes entre la gestion et la comptabilité;CPT-03
+Inventaire des titres chez le dépositaire;FIN-01
+Écart de valeur de marché entre le dépositaire et la compta;FIN-02
+Taux de cession en réassurance;REA-01
+Exporter l'état S.06.02;S2-01
+Le best estimate de l'état S.17.01;S2-02
+Paiements cumulés du S.19.01;S2-03
+Primes acquises brutes du QRT S.05.01;S2-04
+Les volumes utilisés pour calculer le SCR;S2-05
+Date de survenance des sinistres dans l'entrepôt;DWH-01
+Export des contrats résiliés d'un bailleur;
+Liste des salariés du service;
+Taux de change des devises;

@@ -129,6 +129,8 @@ PAGES = {
                "Le catalogue des 25 contrôles : famille, message, responsable, état dans la campagne."),
     "lignage": ("Pilotage QDD", "Lignage & dictionnaire", ":material/account_tree:",
                 "Le trajet des données, les étapes sans contrôle, la carte d'identité de chaque donnée."),
+    "catalogue": ("Pilotage QDD", "Catalogue des rapports", ":material/manage_search:",
+                  "Trouver le rapport qui exporte ce que vous cherchez, avec ses paramètres et son lien."),
     "chargement": ("Exploitation", "Chargement & exécution", ":material/settings:",
                    "Les données sont-elles bien arrivées, et chaque contrôle a-t-il pu tourner ?"),
     "projet": ("Exploitation", "Avis QDD sur un projet", ":material/rocket_launch:",
@@ -244,6 +246,9 @@ with st.sidebar:
 PAGES_VISIBLES = {k: v for k, v in PAGES.items() if visible(k)}
 page = st.session_state["page"]
 st.query_params["page"] = page
+if page != "catalogue":  # paramètres d'un rapport ouvert : inutiles ailleurs
+    for _k in [k for k in st.query_params if k not in ("page", "lang")]:
+        del st.query_params[_k]
 if st.session_state.get("langue") == "en":
     st.query_params["lang"] = "en"
 elif "lang" in st.query_params:
@@ -533,6 +538,7 @@ def page_code() -> None:
     "controles": page_controles,
     "anomalies": page_anomalies,
     "lignage": page_lignage,
+    "catalogue": lambda: __import__("catalogue_rapports").afficher(c, base_fictive()),
     "comprendre": lambda: afficher_d_ou_sortent(c),
     "guide": lambda: afficher_guide(c, var),
     "sas": afficher_exercices,

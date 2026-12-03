@@ -7,7 +7,7 @@ pytest.importorskip("streamlit")
 from streamlit.testing.v1 import AppTest
 
 APP = Path(__file__).resolve().parents[1] / "streamlit_app.py"
-ATELIER = ["accueil", "synthese", "donnees", "controles", "anomalies", "relances", "lignes", "graves", "regles", "lignage", "chargement", "projet", "resolution", "dossier", "verif_sas", "assistant", "stats_assistant", "fiche_assistant", "feuille", "ressources"]
+ATELIER = ["accueil", "synthese", "donnees", "controles", "anomalies", "relances", "lignes", "graves", "regles", "lignage", "catalogue", "chargement", "projet", "resolution", "dossier", "verif_sas", "assistant", "stats_assistant", "fiche_assistant", "feuille", "ressources"]
 DOCUMENTATION = ["comprendre", "guide", "glossaire", "acpr", "visite", "sas", "atelier", "entreprise", "securite", "code"]
 PAGES = ATELIER + DOCUMENTATION
 
