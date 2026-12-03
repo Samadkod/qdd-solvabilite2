@@ -145,6 +145,12 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F58', statut='Fait', titre='Synthèse : « dont graves », « dont échéance dépassée » et tableau croisé',
+         pourquoi='Retour du propriétaire (03/12/2026) : 5 graves + 3 en retard = 8, pour 7 anomalies ouvertes. Les '
+                  'tuiles sont deux filtres sur les mêmes anomalies : 2 sont graves et en retard. Les tuiles '
+                  's’intitulent désormais « dont… », en retrait sous les anomalies ouvertes, et un tableau croisé '
+                  '(gravité × échéance à la date d’arrêté) montre le recouvrement : ses cases font 7.',
+         prerequis='tests/test_synthese.py : marges du tableau = tuiles, cases = 7.', effort='—'),
     dict(id='F57', statut='Fait', titre='Réponses préparées reprises dans la conversation',
          pourquoi='Retour d’usage du propriétaire (02/12/2026) : après une réponse préparée qui propose plus de détails, '
                   'un « oui » arrivait au modèle sans cette réponse, et il demandait « oui à quoi ? ». La réponse '

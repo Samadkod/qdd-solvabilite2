@@ -3,7 +3,7 @@ from __future__ import annotations
 from html import escape
 import pandas as pd
 from langue import langue, t as tr
-from synthese import Tuile, tuiles, evolutions, COULEURS, BLOCS, CHARGEMENT, _liste_anomalies, _liste_controles
+from synthese import Tuile, tuiles, croisement_anomalies, evolutions, COULEURS, BLOCS, CHARGEMENT, _liste_anomalies, _liste_controles
 
 def reserves_verdict(hors_tol: int, bloquants: int, lang: str = "fr") -> str:
     """Les risques individuels qui nuancent un objectif atteint (vide s'il n'y en a pas)."""
@@ -155,7 +155,8 @@ def afficher_synthese(c: dict, prev: dict | None, xlsx: bytes, aller, df_lignes:
                 for t in (x for x in ts if x.bloc == bloc):
                     with st.container(key=f"qdd_ligne_{t.cle}"):
                         g, v, d, b = st.columns([5.2, 2.2, 2.6, 0.8], vertical_alignment="center", gap="small")
-                        g.markdown(f'<div class="qdd-ligne-lib"><i style="background:{COULEURS[t.ton]}"></i>'
+                        retrait = ' style="padding-left:1.1rem"' if t.titre.startswith("dont ") else ""
+                        g.markdown(f'<div class="qdd-ligne-lib"{retrait}><i style="background:{COULEURS[t.ton]}"></i>'
                                    f'{escape(tr(t.titre))}</div>', unsafe_allow_html=True, help=t.aide)
                         v.markdown(f'<div class="qdd-ligne-val">{escape(tr(t.valeur))}</div>', unsafe_allow_html=True)
                         d.markdown(f'<div class="qdd-ligne-delta" style="color:{COULEURS[t.delta_ton]}">'
@@ -163,6 +164,8 @@ def afficher_synthese(c: dict, prev: dict | None, xlsx: bytes, aller, df_lignes:
                         if t.liste is not None and b.button("", key=f"tuile_{t.cle}", icon=":material/open_in_new:",
                                                             type="tertiary", help=tr("Voir le détail ↗")):
                             detail(t)
+                if bloc == "Les anomalies":
+                    _croisement(c)
 
     # ---------- 4. Points critiques hors seuil ----------
     ctrl = c["controles"]
@@ -242,3 +245,24 @@ def afficher_synthese(c: dict, prev: dict | None, xlsx: bytes, aller, df_lignes:
                 'Les évolutions sont comparées à la campagne précédente. Les couleurs indiquent le sens '
                 'de l’évolution ; les détails restent accessibles depuis chaque indicateur.</div>',
                 unsafe_allow_html=True)
+
+
+def _croisement(c: dict) -> None:
+    """Petit tableau sous les anomalies : « dont graves » et « dont échéance dépassée » se recouvrent."""
+    import streamlit as st
+    x = croisement_anomalies(c)
+    bord = "border-top:1px solid var(--qdd-ligne)"
+    cell = lambda v, gras=False: f'<td style="text-align:right;padding:2px 8px;{"font-weight:700" if gras else ""}">{v}</td>'
+    corps = "".join(
+        f'<tr style="{bord if r[0] == "Total" else ""}"><td style="padding:2px 8px">{escape(tr(r[0]))}</td>'
+        + cell(r[1]) + cell(r[2]) + cell(r[3], True) + "</tr>" for r in x.itertuples(index=False, name=None))
+    tete = "".join(f'<th style="text-align:right;padding:2px 8px;font-weight:600">{escape(tr(h))}</th>'
+                   for h in ["Dans les délais", "Échéance dépassée", "Total"])
+    ouv = int(x["Total"].iloc[-1])
+    st.markdown(
+        '<div style="font-size:.82rem;color:var(--qdd-gris);margin-top:.4rem">'
+        + (f"How the {ouv} open issues split (an issue can be both severe and overdue):" if langue() == "en" else
+           f"Répartition des {ouv} anomalies ouvertes (une anomalie peut être à la fois grave et en retard) :")
+        + '<table style="width:100%;border-collapse:collapse;margin-top:.2rem;font-variant-numeric:tabular-nums">'
+        f'<tr><th style="text-align:left;padding:2px 8px;font-weight:600">{escape(tr("Gravité"))}</th>{tete}</tr>'
+        f'{corps}</table></div>', unsafe_allow_html=True)

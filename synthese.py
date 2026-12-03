@@ -58,6 +58,23 @@ def _compte(cle, bloc, titre, sel_liste, n, total, ton_si, aide, mieux="bas") ->
     return Tuile(cle, bloc, titre, valeur, ton_si if n else "vert", aide, sel_liste, n, float(n), mieux)
 
 
+def croisement_anomalies(c: dict) -> pd.DataFrame:
+    """Anomalies ouvertes croisées par gravité et par échéance (dépassée ou non à la date d'arrêté).
+
+    Les tuiles « dont graves » et « dont échéance dépassée » sont deux filtres sur les mêmes anomalies ouvertes : une
+    anomalie peut être dans les deux. Ce tableau montre le recouvrement ; ses cases s'additionnent au total des
+    anomalies ouvertes, ses marges retrouvent les tuiles.
+    """
+    reg = c["registre"]
+    ouv = reg[reg["statut"].isin(["Ouverte", "Récurrente"])]
+    retard = pd.to_datetime(ouv["echeance"]) < pd.Timestamp(c["date"])
+    grave = ouv["gravite"] == "Haute"
+    n = lambda m: int(m.sum())
+    lignes = [("Graves", grave), ("Autres", ~grave), ("Total", grave | ~grave)]
+    return pd.DataFrame([{"Gravité": lib, "Dans les délais": n(m & ~retard), "Échéance dépassée": n(m & retard),
+                          "Total": n(m)} for lib, m in lignes])
+
+
 def tuiles(c: dict, prev: dict | None, df_lignes: pd.DataFrame | None = None,
            volumes: pd.DataFrame | None = None, execution: pd.DataFrame | None = None) -> list[Tuile]:
     I, g, d, ctrl, reg = c["ind"], c["gouv"], c["donnees"], c["controles"], c["registre"]
@@ -116,9 +133,9 @@ def tuiles(c: dict, prev: dict | None, df_lignes: pd.DataFrame | None = None,
     en_retard = ouv[pd.to_datetime(ouv["echeance"]) < pd.Timestamp(c["date"])]
     for cle, titre, sel, ton, aide in [
         ("ouvertes", "Anomalies ouvertes", ouv, "orange", AIDE["ouvertes"]),
-        ("haute", "Anomalies graves", ouv[ouv["gravite"] == "Haute"], "rouge", AIDE["haute"]),
-        ("retard", "Échéance dépassée", en_retard, "rouge", AIDE["retard"]),
-        ("recurrentes", "Anomalies récurrentes", ouv[ouv["statut"] == "Récurrente"], "orange",
+        ("haute", "dont graves", ouv[ouv["gravite"] == "Haute"], "rouge", AIDE["haute"]),
+        ("retard", "dont échéance dépassée", en_retard, "rouge", AIDE["retard"]),
+        ("recurrentes", "dont récurrentes", ouv[ouv["statut"] == "Récurrente"], "orange",
          "Anomalies déjà présentes à la campagne précédente et toujours pas réglées."),
     ]:
         out.append(_compte(cle, "Les anomalies", titre, _liste_anomalies(sel), len(sel), None, ton, aide))

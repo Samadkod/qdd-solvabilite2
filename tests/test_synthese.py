@@ -68,3 +68,19 @@ def test_evolutions_coloree_selon_le_sens():
     assert t["cloturees"].delta_ton == "vert"
     assert t["note"].delta == "▼ -1,31 pt depuis N-1" and t["note"].delta_ton == "rouge"
     assert t["lues"].delta == "= stable depuis N-1" and t["lues"].delta_ton == "gris"
+
+
+def test_croisement_anomalies_retrouve_les_tuiles(t):
+    """« dont graves » et « dont échéance dépassée » se recouvrent : le tableau croisé le montre et retombe sur 7."""
+    from synthese import croisement_anomalies
+    import pandas as pd
+    camps, _ = lancer_campagnes(Config(base=BASE))
+    c = camps[-1]
+    x = croisement_anomalies({"registre": c.registre, "date": c.date_arrete}).set_index("Gravité")
+    assert x.loc["Total", "Total"] == t["ouvertes"].nombre == 7
+    assert x.loc["Graves", "Total"] == t["haute"].nombre == 5
+    assert x.loc["Total", "Échéance dépassée"] == t["retard"].nombre == 3
+    assert x.loc["Graves", "Échéance dépassée"] == 2  # ANO graves et en retard : comptées dans les deux tuiles
+    cases = x.loc[["Graves", "Autres"], ["Dans les délais", "Échéance dépassée"]]
+    assert int(cases.to_numpy().sum()) == 7
+    assert (x.loc[["Graves", "Autres"]].sum() == x.loc["Total"]).all()
