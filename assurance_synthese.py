@@ -259,10 +259,12 @@ def _croisement(c: dict) -> None:
     tete = "".join(f'<th style="text-align:right;padding:2px 8px;font-weight:600">{escape(tr(h))}</th>'
                    for h in ["Dans les délais", "Échéance dépassée", "Total"])
     ouv = int(x["Total"].iloc[-1])
-    st.markdown(
-        '<div style="font-size:.82rem;color:var(--qdd-gris);margin-top:.4rem">'
-        + (f"How the {ouv} open issues split (an issue can be both severe and overdue):" if langue() == "en" else
-           f"Répartition des {ouv} anomalies ouvertes (une anomalie peut être à la fois grave et en retard) :")
-        + '<table style="width:100%;border-collapse:collapse;margin-top:.2rem;font-variant-numeric:tabular-nums">'
-        f'<tr><th style="text-align:left;padding:2px 8px;font-weight:600">{escape(tr("Gravité"))}</th>{tete}</tr>'
-        f'{corps}</table></div>', unsafe_allow_html=True)
+    titre = (f"Split of the {ouv} open issues" if langue() == "en" else f"Voir la répartition des {ouv} anomalies ouvertes")
+    with st.expander(titre, icon=":material/table_view:"):
+        st.markdown(
+            '<div style="font-size:.82rem;color:var(--qdd-gris)">'
+            + ("An issue can be both severe and overdue: the lines above overlap." if langue() == "en" else
+               "Une anomalie peut être à la fois grave et en retard : les lignes « dont » se recouvrent.")
+            + '<table style="width:100%;border-collapse:collapse;margin-top:.2rem;font-variant-numeric:tabular-nums">'
+            f'<tr><th style="text-align:left;padding:2px 8px;font-weight:600">{escape(tr("Gravité"))}</th>{tete}</tr>'
+            f'{corps}</table></div>', unsafe_allow_html=True)

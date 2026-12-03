@@ -149,7 +149,8 @@ EXTENSIONS = [
          pourquoi='Retour du propriétaire (03/12/2026) : 5 graves + 3 en retard = 8, pour 7 anomalies ouvertes. Les '
                   'tuiles sont deux filtres sur les mêmes anomalies : 2 sont graves et en retard. Les tuiles '
                   's’intitulent désormais « dont… », en retrait sous les anomalies ouvertes, et un tableau croisé '
-                  '(gravité × échéance à la date d’arrêté) montre le recouvrement : ses cases font 7.',
+                  '(gravité × échéance à la date d’arrêté), replié sous « Voir la répartition », montre le recouvrement : '
+                  'ses cases font 7.',
          prerequis='tests/test_synthese.py : marges du tableau = tuiles, cases = 7.', effort='—'),
     dict(id='F57', statut='Fait', titre='Réponses préparées reprises dans la conversation',
          pourquoi='Retour d’usage du propriétaire (02/12/2026) : après une réponse préparée qui propose plus de détails, '
