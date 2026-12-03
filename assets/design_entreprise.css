@@ -34,7 +34,10 @@ h4 {font-size: 1rem !important;}
 .qdd-badges {display: flex; gap: .4rem; margin: 0; flex-wrap: wrap; justify-content: flex-end;}
 .qdd-badge, .qdd-badge:first-child {
   font-size: .68rem; font-weight: 600; letter-spacing: .02em; padding: .15rem .5rem; border-radius: 3px;
-  background: #fff4df; color: #8a5a00; border: 1px solid #f0d9a8;}
+  background: var(--qdd-fond); color: var(--qdd-encre); border: 1px solid var(--qdd-ligne);}
+/* Badge « démonstration » : neutre avec une pastille bleu canard (le jaune faisait penser à une alerte). */
+.qdd-badge:first-child:before {content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: #0e5a69; margin-right: .4rem; vertical-align: middle;}
 .qdd-badge + .qdd-badge {background: var(--qdd-fond); color: var(--qdd-gris); border-color: var(--qdd-ligne);}
 
 /* ---------- Barre latérale marine ---------- */

@@ -151,7 +151,9 @@ EXTENSIONS = [
                   'avec le menu de gauche : les 3 exports, puis « Comprendre les chiffres » (rangé dans la '
                   'Documentation, absent du menu de l’atelier). La barre de la note est retirée : elle répétait la note, '
                   'l’objectif et N-1 déjà écrits, sur une échelle agrandie qui demandait une explication. La phrase '
-                  '« +0,39 pt au-dessus de l’objectif, mais… » est conservée : un objectif atteint ne vaut pas feu vert.',
+                  '« +0,39 pt au-dessus de l’objectif, mais… » est conservée : un objectif atteint ne vaut pas feu vert. '
+                  'Badge « démonstration » : neutre avec une pastille bleu canard (proposition B choisie), le jaune '
+                  'faisant penser à une alerte.',
          prerequis='tests/test_streamlit.py : liens de la colonne, plus de section d’exports en bas.', effort='—'),
     dict(id='F58', statut='Fait', titre='Synthèse : « dont graves », « dont échéance dépassée » et tableau croisé',
          pourquoi='Retour du propriétaire (03/12/2026) : 5 graves + 3 en retard = 8, pour 7 anomalies ouvertes. Les '
