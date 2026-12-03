@@ -58,7 +58,8 @@ def afficher(c: dict) -> None:
             "La note d'une donnée est la **moyenne** des résultats de ses contrôles (pondérée par leur poids, et "
             "réduite quand un contrôle n'a pas été refait à temps). Elle est comparée à la **note minimum** de la "
             "donnée : plus une donnée pèse sur le SCR, plus on exige d'elle. La note QDD globale est la moyenne des "
-            "notes des données critiques.")
+            "notes des données critiques, pondérée par leur sensibilité : une donnée qui pèse lourd dans le SCR pèse "
+            "lourd dans la note.")
         st.markdown(
             "**2 · Le piège de la moyenne.** Un élève a 4/20 en maths. Si on ajoute trois 20/20 dans d'autres "
             "matières, sa moyenne monte, mais il n'est pas meilleur en maths. Ici, c'est pareil : un contrôle "
