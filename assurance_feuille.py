@@ -270,6 +270,19 @@ EXTENSIONS = [
                   'direct reste ouvert tant que la connexion des utilisateurs (E14) n’existe pas. Feuille de route : '
                   'colonnes par statut, détail replié, livraisons dans un tableau.',
          prerequis='Test : faux client qui échoue s’il est appelé en mode démo.', effort='—'),
+    dict(id='E45', statut='Plus tard', titre='Revue de la note : points à arbitrer avec le propriétaire',
+         pourquoi='Relevés pendant la revue de la note (03/12/2026, étapes 1 à 3), chiffres repris du moteur ; aucune '
+                  'règle changée sans accord. 1) Plancher de tolérance : la formule donne des minimums très bas pour '
+                  'les données peu sensibles (flottes auto 50,67 %, obligations 79,19 %) ; une donnée à moitié fausse '
+                  'serait « Conforme ». Piste : minimum = le plus haut de la formule et d’un plancher (ex. 90 %). '
+                  '2) Date de survenance : critique à dire d’expert, elle reçoit par convention la sensibilité moyenne '
+                  '(17,27 %), d’où son minimum de 97,10 % ; convention à justifier ou à faire valider. 3) Une donnée '
+                  'pèse 52,8 % de la note globale (provisions RC décennale) : voulu (pondération par la sensibilité), '
+                  'mais à rendre visible sur la Synthèse. 4) Pénalité de retard : R04 non refait passe de 99,56 % à '
+                  '94,59 % (‑5 % par période), plus que son propre défaut ; coefficient à confirmer. 5) Synthèse : '
+                  '« Variation depuis N-1 » répète l’évolution déjà affichée sur la ligne de la note.',
+         prerequis='Pour chaque point : effet chiffré par le moteur (note, statuts, valeurs attendues SAS) avant '
+                   'décision ; règle de méthode écrite dans CLAUDE.md si elle change.', effort='Faible'),
     dict(id='E44', statut='Plus tard', titre='Catalogue des rapports et des tables : l’assistant donne le bon lien d’export',
          pourquoi='Idée du 03/12/2026, née d’un cas réel : retrouver, parmi des centaines de rapports Reporting '
                   'Services rangés par dossier, celui qui exporte une liste précise, ou la table qui porte une donnée. '
@@ -304,7 +317,8 @@ EXTENSIONS = [
                   'contrôles hors note), puis noter pour chaque page ce qui plaît, ce qui ne plaît pas et ce qui '
                   's’améliore ; les idées retenues deviennent des lignes de cette feuille de route.',
          prerequis='Une séance courte par jour ; s’appuyer sur « D’où sortent les chiffres » et la Visite de '
-                   'l’application.', effort='Moyen'),
+                   'l’application. Avancement : note QDD vue jusqu’à l’étape 3 (note globale, note d’une donnée, '
+                   'tolérance) le 03/12/2026 ; reste le seuil de 0,5 %, puis les autres pages. Points relevés : E45.', effort='Moyen'),
     dict(id='E41', statut='Plus tard', titre='Boîte à idées et bêta-testeurs volontaires',
          pourquoi='Idée du 02/12/2026 : remercier les visiteurs actifs (par exemple après 2 réponses de l’assistant) et '
                   'leur proposer de partager une idée d’amélioration, anonymement ; recrutement de bêta-testeurs '
