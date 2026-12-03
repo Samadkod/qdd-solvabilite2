@@ -243,24 +243,16 @@ def _croisement(c: dict) -> None:
             f'{corps}</table></div>', unsafe_allow_html=True)
 
 
-ACCES_RAPIDES = [
-    ("Lignes en anomalie", "lignes", {}),
-    ("Règles de contrôle", "regles", {}),
-    ("Chargement & exécution", "chargement", {}),
-    ("Lignage & couverture", "lignage", {}),
-    ("D'où sortent les chiffres", "comprendre", {}),
-]
+# Seul lien gardé : la page est dans l'espace Documentation, absente du menu de l'atelier. Les autres pages sont
+# déjà dans le menu de gauche ; les répéter ici faisait doublon (retour du propriétaire, 03/12/2026).
+ACCES_RAPIDES = [("Comprendre les chiffres", "comprendre", {})]
 
 
 def _actions(c: dict, xlsx: bytes, aller) -> None:
-    """Colonne « Actions » en haut à droite : accès rapides, puis exports de la campagne."""
+    """Colonne « Actions » en haut à droite : exports de la campagne, puis l'aide sur les chiffres (hors menu)."""
     import streamlit as st
     with st.container(border=True, key="qdd_actions"):
         st.markdown(f'<div class="qdd-actions-titre">{escape(tr("Actions"))}</div>', unsafe_allow_html=True)
-        for libelle, page, etat in ACCES_RAPIDES:
-            if st.button(tr(libelle), key=f"action_{page}_{libelle}", type="tertiary", icon=":material/arrow_forward:"):
-                aller(page, **etat)
-        st.markdown('<div class="qdd-actions-trait"></div>', unsafe_allow_html=True)
         reg = c["registre"]
         ko = c["controles"][c["controles"]["statut"].isin(["rouge", "orange"])]
         st.download_button(tr("Registre (CSV)"), icon=":material/download:", type="tertiary",
@@ -272,3 +264,7 @@ def _actions(c: dict, xlsx: bytes, aller) -> None:
         st.download_button(tr("Rapport complet (Excel)"), xlsx, icon=":material/download:", type="tertiary",
                            file_name="rapport_qdd.xlsx",
                            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        st.markdown('<div class="qdd-actions-trait"></div>', unsafe_allow_html=True)
+        for libelle, page, etat in ACCES_RAPIDES:
+            if st.button(tr(libelle), key=f"action_{page}_{libelle}", type="tertiary", icon=":material/help_outline:"):
+                aller(page, **etat)

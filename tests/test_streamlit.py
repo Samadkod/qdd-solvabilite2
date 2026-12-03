@@ -119,11 +119,13 @@ def test_controle_de_niveau2_et_referentiel_affiches():
 
 
 def test_colonne_actions_de_la_synthese():
-    """Accès rapides et exports regroupés en haut à droite ; plus de section d'exports en bas de page."""
+    """Exports et aide regroupés en haut à droite, sans doublon avec le menu ; plus de section d'exports en bas."""
     from assurance_synthese import ACCES_RAPIDES
     at = ouvrir("synthese")
     cles = {b.key for b in at.button if b.key}
     assert all(f"action_{page}_{lib}" in cles for lib, page, _ in ACCES_RAPIDES)
     assert not any("Exports de la campagne" in m.value for m in at.markdown)
-    at.button(key="action_lignes_Lignes en anomalie").click().run()
-    assert at.session_state["page"] == "lignes" and not at.exception
+    menu = {b.key for b in at.sidebar.button}
+    assert not any(f"menu_{page}" in menu for _, page, _ in ACCES_RAPIDES)  # pas de doublon avec le menu de gauche
+    at.button(key="action_comprendre_Comprendre les chiffres").click().run()
+    assert at.session_state["page"] == "comprendre" and not at.exception

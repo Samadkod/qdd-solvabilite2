@@ -131,7 +131,7 @@ EN = {
     "États QRT non conformes": "Non-compliant QRT reports", "Étapes à risque sans contrôle": "Risk steps without controls",
     "Anomalies ouvertes": "Open issues", "Actions": "Actions", "Registre (CSV)": "Issue log (CSV)",
     "Contrôles KO (CSV)": "Failing controls (CSV)", "Rapport complet (Excel)": "Full report (Excel)",
-    "Lignage & couverture": "Lineage & coverage", "dont graves": "of which severe", "dont échéance dépassée": "of which overdue",
+    "Comprendre les chiffres": "Understand the figures", "dont graves": "of which severe", "dont échéance dépassée": "of which overdue",
     "dont récurrentes": "of which recurring", "Dans les délais": "On time", "Échéance dépassée": "Overdue",
     "Graves": "Severe", "Autres": "Others", "Gravité": "Severity", "Anomalies clôturées": "Closed issues",
     "Tables sources en alerte de volume": "Source tables with volume alert",
