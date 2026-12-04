@@ -706,3 +706,14 @@ def test_exemples_de_l_assistant_catalogue(contexte):
     assert "erreur" not in executer_outil("dictionnaire", {"campagne": "N", "terme": "survenance"}, contexte)
     assert r[2]["valeurs"].get("segment") == "RC_DECENNALE"
     assert not r[3]["trouve"] and r[3]["mots_non_reconnus"]
+
+
+def test_indicateurs_disent_que_les_sous_totaux_sont_dans_les_ouvertes(contexte):
+    """Évaluation en ligne du 04/12/2026 : « l'outil ne précise pas si les 3 récurrentes sont incluses dans les 7
+    ouvertes ». L'outil le dit, et donne la répartition de la Synthèse."""
+    r = executer_outil("indicateurs_campagne", {"campagne": "N"}, contexte)
+    assert "comprises dans anomalies_ouvertes" in r["lecture_anomalies"]
+    total = next(x for x in r["repartition_ouvertes"] if x["Gravité"] == "Total")
+    graves = next(x for x in r["repartition_ouvertes"] if x["Gravité"] == "Graves")
+    assert (total["Total"], graves["Total"], total["Échéance dépassée"]) == (7, 5, 3)
+    assert r["anomalies_recurrentes"] <= r["anomalies_ouvertes"]

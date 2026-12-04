@@ -464,6 +464,12 @@ def _compte(serie: pd.Series) -> dict:
     return {str(k): int(v) for k, v in serie.fillna("—").value_counts().items()}
 
 
+def _repartition_ouvertes(c: dict) -> list[dict]:
+    """Anomalies ouvertes par gravité × échéance, le même tableau que la Synthèse (synthese.croisement_anomalies)."""
+    from synthese import croisement_anomalies
+    return croisement_anomalies(c).to_dict("records")
+
+
 def executer_outil(nom: str, entree: dict, contexte: dict) -> dict:
     """Exécute un outil sur les sorties du moteur. contexte : {"camps": [...], "var": DataFrame, "base": chemin}."""
     camps = {c["campagne"]: c for c in contexte["camps"]}
@@ -487,7 +493,13 @@ def executer_outil(nom: str, entree: dict, contexte: dict) -> dict:
                 "anomalies_ouvertes": g["nb_anomalies_ouvertes"], "anomalies_gravite_haute": g["nb_anomalies_haute"],
                 "anomalies_recurrentes": g["nb_anomalies_recurrentes"],
                 "anomalies_echeance_depassee": g["nb_anomalies_en_retard"],
-                "anomalies_cloturees": g["nb_anomalies_cloturees"], "page": "Synthèse"}
+                "anomalies_cloturees": g["nb_anomalies_cloturees"],
+                # évaluation du 04/12/2026 : l'assistant ne savait pas si les récurrentes étaient comprises dans les
+                # ouvertes ; la relation est écrite ici, avec le croisement gravité × échéance de la Synthèse
+                "lecture_anomalies": "anomalies_gravite_haute, anomalies_recurrentes et anomalies_echeance_depassee "
+                                     "sont comprises dans anomalies_ouvertes (« dont ») : une même anomalie peut "
+                                     "compter dans plusieurs ; anomalies_cloturees n'en fait pas partie.",
+                "repartition_ouvertes": _repartition_ouvertes(c), "page": "Synthèse"}
 
     if nom == "donnees_critiques":
         d = c["donnees"]

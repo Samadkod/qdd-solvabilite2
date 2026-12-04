@@ -298,7 +298,12 @@ EXTENSIONS = [
                    'profil refusé, orientation transmise à la page ; testé avec un faux client. Étape 2 faite '
                    '(04/12/2026) : sélecteur « Mes assistants » en haut de la page, accueil et exemples propres à '
                    'chaque assistant, une conversation par assistant, bouton « Poser à l’Assistant … » qui ouvre '
-                   'l’autre assistant et lui pose la question (testé de bout en bout avec un faux client). Étape 3 : questions de référence par assistant et questions posées au '
+                   'l’autre assistant et lui pose la question (testé de bout en bout avec un faux client). Évaluation '
+                   'en ligne du 04/12/2026, 4 questions sur 4 réussies : export posé à l’Assistant QDD et note posée '
+                   'à l’Assistant Catalogue orientés vers l’autre, sans réponse à sa place ; contrats résiliés d’un '
+                   'bailleur : « aucun rapport », sans lien, et aucune entrée au dictionnaire (vérifié) ; anomalies '
+                   'ouvertes : 7 dont 5 graves, justes, mais doute sur l’inclusion des récurrentes, levé en écrivant '
+                   'la relation et la répartition dans l’outil. Étape 3 : questions de référence par assistant et questions posées au '
                    'mauvais assistant, puis évaluation en ligne.', effort='Moyen'),
     dict(id='E45', statut='Plus tard', titre='Revue de la note : points à arbitrer avec le propriétaire',
          pourquoi='Relevés pendant la revue de la note (03/12/2026, étapes 1 à 3), chiffres repris du moteur ; aucune '
