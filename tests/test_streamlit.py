@@ -104,7 +104,9 @@ def test_anglais_pour_la_navigation_la_synthese_et_les_statuts():
     assert not at.exception
     assert any(b.label == "Overview" for b in at.button)  # menu traduit
     texte = " ".join(m.value for m in at.markdown)
-    assert "Campaign indicators" in texte and "Attention points" in texte and "Overall target met" in texte
+    assert "Attention points" in texte and "Overall target met" in texte  # indicateurs : volet replié (F64)
+    assert "What fixing it brings" in texte and "Who must act" in texte
+    assert any("All campaign indicators" in e.label for e in at.expander)
 
 
 def test_controle_de_niveau2_et_referentiel_affiches():

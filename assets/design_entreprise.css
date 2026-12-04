@@ -421,3 +421,19 @@ section[data-testid="stSidebar"] label p, section[data-testid="stSidebar"] [data
   [data-testid="stColumn"]:has(.qdd-hist-vide) {display: none;}
 }
 .qdd-hist-vide {font-size: .82rem; color: var(--qdd-gris); line-height: 1.45;}
+
+/* ---------- Synthèse : gain de la correction et qui doit agir (AIDA, retour bêta-testeuse 04/12/2026) ---------- */
+.qdd-gains, .qdd-agits {display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: .7rem; margin-top: .6rem;}
+.qdd-gain, .qdd-agit {background: var(--qdd-surface); border: 1px solid var(--qdd-ligne); border-radius: 6px; padding: .8rem 1rem;}
+.qdd-gain-nom {font-weight: 700; color: var(--qdd-encre); display: flex; justify-content: space-between; gap: .6rem;
+  align-items: center; margin-bottom: .45rem;}
+.qdd-gain-ligne {font-size: .84rem; color: var(--qdd-gris); display: flex; align-items: center; gap: .4rem;
+  flex-wrap: wrap; margin-top: .25rem;}
+.qdd-gain-ligne b {color: var(--qdd-encre); font-weight: 600;}
+.qdd-gain-ligne em {margin-left: auto; font-style: normal; font-weight: 700; color: var(--qdd-accent);
+  font-variant-numeric: tabular-nums;}
+.qdd-pastille {display: inline-block; font-size: .7rem; font-weight: 700; padding: .1rem .5rem; border-radius: 999px;
+  color: var(--status); border: 1px solid var(--status); white-space: nowrap;}
+.qdd-agits {grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));}
+.qdd-agit-nom {font-weight: 700; color: var(--qdd-encre); font-size: .9rem;}
+.qdd-agit-detail {font-size: .8rem; margin-top: .2rem; line-height: 1.5;}

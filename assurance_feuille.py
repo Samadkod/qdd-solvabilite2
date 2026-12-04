@@ -145,6 +145,18 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F64', statut='Fait', titre='Synthèse dans l’ordre AIDA : verdict, problèmes, gain si on corrige, qui doit agir',
+         pourquoi='Retour d’une bêta-testeuse (04/12/2026) : « beaucoup d’infos mais pas clair », « plus aéré ». '
+                  'Public visé : l’équipe actuariat et son manager. La Synthèse se lit maintenant de haut en bas : '
+                  'Attention, le verdict (note, objectif, réserves) ; Intérêt, les 4 points de vigilance ; Désir, '
+                  '« Ce que rapporte la correction » pour chaque donnée hors tolérance (statut aujourd’hui, statut '
+                  'et gain de note si on corrige ses points, ou si on refait seulement les contrôles en retard, '
+                  'recalculés par le moteur sur une copie via gain.par_donnee) ; Action, « Qui doit agir » (les '
+                  'responsables et leurs points, mêmes comptes que la page Relances, bouton « Préparer les '
+                  'relances »). Le reste (diagnostic, tous les indicateurs, points hors seuil, Pareto, dossier de '
+                  'preuves) est replié sous « Pour aller plus loin » : rien n’est retiré.',
+         prerequis='tests/test_synthese_aida.py : ordre des blocs, gains égaux au moteur, responsables égaux à la '
+                   'page Relances, détail toujours accessible.', effort='—'),
     dict(id='F63', statut='Fait', titre='Palette B : bleu nuit, fond blanc cassé, accent sarcelle',
          pourquoi='Retour « trop bleu » d’une bêta-testeuse (04/12/2026) : quatre palettes comparées en images, B '
                   'choisie par le propriétaire le 05/12/2026. Bleu nuit gardé pour le menu (confiance, sérieux), '
@@ -169,11 +181,10 @@ EXTENSIONS = [
          prerequis='tests/test_pied_page.py : liens vers des pages existantes, charte fidèle au code (avis sans nom '
                    'ni adresse), traductions, pied présent et cliquable ; tests/test_assistant_qdd.py : cartes de '
                    'sélection.', effort='—'),
-    dict(id='E48', statut='En attente de décision', titre='Retours bêta-testeuse, suite : Synthèse aérée (AIDA), palette, mesure d’usage, profil',
+    dict(id='E48', statut='En attente de décision', titre='Retours bêta-testeuse, suite : mesure d’usage, profil de l’assistant',
          pourquoi='Mêmes retours (04/12/2026), public cible fixé par le propriétaire : équipe actuariat et manager. '
-                  '1) Synthèse « beaucoup d’infos mais pas clair » : refonte selon AIDA adaptée à ce public '
-                  '(Attention : note et verdict ; Intérêt : données hors tolérance ; Désir : gain de note si on '
-                  'corrige, déjà calculé par gain.py ; Action : qui doit agir), le reste à la demande. 2) « Trop '
+                  '1) Synthèse : fait, ordre AIDA (F64). '
+                  '2) « Trop '
                   'bleu » : fait, palette B (F63). 3) '
                   'Mesure d’usage sans cookie ni donnée personnelle : pages vues (nom de page, heure, langue) dans '
                   'la base Neon déjà utilisée pour les avis, un clic « Cette page vous a aidé ? » par page, et un '
