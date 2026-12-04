@@ -53,3 +53,20 @@ def test_dossier_de_comite_avec_les_gains(n):
                          par_donnee=par_donnee(c, c["params"]))
     assert "## 8. Ce que rapporteraient les corrections" in md and "## 10. Décisions du comité" in md
     assert "| R03 · RC_DECENNALE | Corrigé et refait | +1,06 pt |" in md
+
+
+def test_plan_prioritaire(n):
+    """Trois actions, la plus légère qui suffit ; après elles, plus aucune donnée critique hors tolérance."""
+    from gain import CORRIGER, REFAIRE, plan_prioritaire
+    c, _, _ = n
+    plan, bilan = plan_prioritaire(c, c["params"])
+    assert list(plan["point"]) == ["R03|RC_DECENNALE", "R04|RC_DECENNALE", "C07|TOUS"]
+    assert list(plan["action"]) == [CORRIGER, REFAIRE, REFAIRE]
+    assert list(plan["anomalie"]) == ["ANO-2026-002", "ANO-2026-008", "ANO-2026-006"]
+    assert bilan["note_avant"] == pytest.approx(c["ind"]["note"], abs=1e-12)
+    assert bilan["note_apres"] == pytest.approx(plan["note_cumulee"].iloc[-1]) and bilan["hors_apres"] == []
+    assert round(bilan["note_apres"] * 100, 2) == 99.30 and len(bilan["hors_avant"]) == 2
+    assert [round(g, 2) for g in plan["gain_etape"]] == [1.06, 0.44, 0.31]
+    assert plan["gain_etape"].sum() == pytest.approx((bilan["note_apres"] - bilan["note_avant"]) * 100)
+    assert list(plan["donnees_conformes"]) == [[], ["Provisions sinistres RC décennale"],
+                                              ["Date de survenance des sinistres"]]

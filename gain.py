@@ -97,6 +97,73 @@ def par_donnee(c: dict, params) -> pd.DataFrame:
     return pd.DataFrame(lignes)
 
 
+REFAIRE, CORRIGER = "Refaire le contrôle", "Corriger les lignes, puis refaire le contrôle"
+
+
+def plan_prioritaire(c: dict, params) -> tuple[pd.DataFrame, dict]:
+    """Le plus court chemin vers des données critiques toutes dans leur tolérance, action par action.
+
+    Règle écrite : on retient chaque point noté, non conforme, d'une donnée critique hors tolérance ; on choisit
+    l'action la plus légère qui le rend conforme (« refaire » s'il est en retard et que cela suffit, sinon
+    « corriger »). Actions classées par gain seul décroissant, puis recalcul cumulé par le moteur, sur une copie.
+    Échéance et référence : anomalie non clôturée du registre sur le même point, s'il y en a une.
+    """
+    don, base, crit = _entrees(c)
+    ref = _recalcul(c, params, base, don, crit)
+    note0, d0 = ref.indicateurs["note"], ref.donnees
+    hors = [i for i in d0.index if i in crit and d0.loc[i, "statut"] in ("orange", "rouge")]
+    ct = c["controles"]
+    cand = ct[ct["donnee_id"].isin(hors) & ct["inclus_note"].astype(bool) & (ct["statut"] != "vert")]
+    reg = c.get("registre")
+    ouvertes = reg[reg["statut"].isin(["Ouverte", "Récurrente"])] if reg is not None else None
+
+    def appliquer(ctrl: pd.DataFrame, point: str, action: str) -> None:
+        m = ctrl["controle_id"] == point
+        ctrl.loc[m, "anteriorite"] = 0.0
+        if action == CORRIGER:
+            ctrl.loc[m, "resultat_brut"] = 1.0
+
+    actions = []
+    for p in cand.itertuples():
+        choix = CORRIGER
+        if (p.anteriorite or 0) > 0:
+            essai = base.copy()
+            appliquer(essai, p.controle_id, REFAIRE)
+            ev = _recalcul(c, params, essai, don, crit)
+            if ev.controles.loc[ev.controles["controle_id"] == p.controle_id, "statut"].iloc[0] == "vert":
+                choix = REFAIRE
+        seul = base.copy()
+        appliquer(seul, p.controle_id, choix)
+        gain_seul = (_recalcul(c, params, seul, don, crit).indicateurs["note"] - note0) * 100
+        ano = ouvertes[ouvertes["objet"] == p.controle_id].sort_values("echeance") if ouvertes is not None else None
+        a = ano.iloc[0] if ano is not None and len(ano) else None
+        actions.append({"point": p.controle_id, "libelle": p.libelle, "responsable": p.responsable,
+                        "donnee_id": p.donnee_id, "donnee": don.loc[p.donnee_id, "libelle"], "action": choix,
+                        "resultat": p.resultat, "seuil": p.seuil, "anteriorite": int(p.anteriorite or 0),
+                        "gain_seul": gain_seul, "anomalie": a["anomalie_id"] if a is not None else None,
+                        "echeance": pd.Timestamp(a["echeance"]) if a is not None else pd.NaT})
+    plan = pd.DataFrame(actions, columns=["point", "libelle", "responsable", "donnee_id", "donnee", "action",
+                                          "resultat", "seuil", "anteriorite", "gain_seul", "anomalie", "echeance"])
+    plan = plan.sort_values(["gain_seul", "point"], ascending=[False, True]).reset_index(drop=True)
+    ctrl = base.copy()
+    cumul, rendues, ev, restantes = [], [], ref, set(hors)
+    for p in plan.itertuples():
+        appliquer(ctrl, p.point, p.action)
+        ev = _recalcul(c, params, ctrl, don, crit)
+        cumul.append(ev.indicateurs["note"])
+        ok = [i for i in hors if i in restantes and ev.donnees.loc[i, "statut"] == "vert"]
+        restantes -= set(ok)
+        rendues.append([don.loc[i, "libelle"] for i in ok])
+    plan["note_cumulee"] = cumul
+    plan["gain_etape"] = (plan["note_cumulee"] - plan["note_cumulee"].shift(fill_value=note0)) * 100
+    plan["donnees_conformes"] = rendues  # données qui repassent conformes à cette étape
+    reste = [i for i in hors if ev.donnees.loc[i, "statut"] in ("orange", "rouge")]
+    bilan = {"note_avant": note0, "note_apres": ev.indicateurs["note"], "objectif": ref.indicateurs["note_min"],
+             "hors_avant": hors, "hors_apres": reste,
+             "statuts_apres": {i: STATUTS.get(ev.donnees.loc[i, "statut"], "—") for i in hors}}
+    return plan, bilan
+
+
 def _pct(x) -> str:
     return f"{x * 100:.2f} %".replace(".", ",")
 

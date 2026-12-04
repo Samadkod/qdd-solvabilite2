@@ -19,7 +19,7 @@ def reserves_verdict(hors_tol: int, bloquants: int, lang: str = "fr") -> str:
 
 def afficher_synthese(c: dict, prev: dict | None, xlsx: bytes, aller, df_lignes: pd.DataFrame | None = None,
                       volumes: pd.DataFrame | None = None, execution: pd.DataFrame | None = None,
-                      precedentes: list[Tuile] | None = None, base=None, methode=None) -> None:
+                      precedentes: list[Tuile] | None = None, base=None, methode=None, var=None) -> None:
     """aller(page, **etat) : change de page (fourni par l'application)."""
     import streamlit as st
 
@@ -44,188 +44,168 @@ def afficher_synthese(c: dict, prev: dict | None, xlsx: bytes, aller, df_lignes:
         st.markdown(f'<div class="qdd-section"><h2>{escape(tr(titre))}</h2><span>{escape(tr(contexte))}</span></div>',
                     unsafe_allow_html=True)
 
-    def cartes(groupe: list[Tuile]) -> None:
-        statuts = {"vert": "Conforme", "rouge": "Vigilance prioritaire", "orange": "À suivre",
-                   "gris": "Repère", "bleu": "Périmètre"}
-        for i in range(0, len(groupe), 3):
-            cols = st.columns(3, gap="medium")
-            for col, t in zip(cols, groupe[i:i + 3]):
-                with col, st.container(border=True, key=f"qdd_card_{t.cle}"):
-                    st.markdown(f'<div class="qdd-card-meta" data-ton="{t.ton}" style="--status:{COULEURS[t.ton]}">'
-                                f'{tr(statuts[t.ton])}</div>', unsafe_allow_html=True)
-                    st.markdown(f'<div class="qdd-tuile-titre">{escape(tr(t.titre))}</div>',
-                                unsafe_allow_html=True, help=t.aide)
-                    st.markdown(f'<div class="qdd-tuile-valeur" style="color:{COULEURS[t.ton]}">'
-                                f'{escape(tr(t.valeur))}</div>', unsafe_allow_html=True)
-                    delta = escape(tr(t.delta)) if t.delta else "&nbsp;"
-                    st.markdown(f'<div class="qdd-tuile-delta" style="color:{COULEURS[t.delta_ton]}">'
-                                f'{delta}</div>', unsafe_allow_html=True)
-                    if t.liste is not None:
-                        if st.button(tr("Voir le détail ↗"), key=f"tuile_{t.cle}",
-                                     help=t.aide, type="tertiary", width="stretch"):
-                            detail(t)
-
     ind = c["ind"]
     note, objectif = ind["note"], ind["note_min"]
     n1 = prev["ind"]["note"] if prev is not None else None
+    en = langue() == "en"
 
     def pct(v: float, d: int = 2) -> str:
-        return f"{v * 100:.{d}f}".replace(".", ",")
+        return f"{v * 100:.{d}f}".replace(".", "." if en else ",")
 
-    # ---------- 1. Verdict : note, objectif et N-1, sans barre (les valeurs sont écrites) ----------
+    def pt(v: float, signe: bool = True) -> str:
+        txt = f"{abs(v):.2f}".replace(".", "." if en else ",")
+        return (("+" if v >= 0 else "−") if signe else "") + txt + " pt"
+
+    # Retour d'une bêta-testeuse puis du propriétaire (04/12/2026) : la page répond, dans l'ordre, aux trois
+    # questions d'un manager — est-on bon ? qu'est-ce qui ne va pas ? que faire, qui, pour quand ? — puis range
+    # tout le reste dans un seul « détail ». Chaque chiffre vient du moteur (voir tests/test_synthese_aida.py).
+    plan, bilan = _plan(c)
+    hors = bilan["hors_avant"] if bilan else []
+    qrt_ko = _qrt_non_conformes(c)
+
+    # ---------- 1. Est-on bon ? Une note, un objectif, une phrase, la tendance ----------
     conforme = note >= objectif
-    marge = (note - objectif) * 100
-    marge_txt = ("+" if marge >= 0 else "−") + f"{abs(marge):.2f}".replace(".", ",")
-    legende_n1 = f' · {tr("N-1")} <b>{pct(n1)} %</b>' if n1 is not None else ""
-    delta_note = par_cle["note"].delta or ""
-    # Un objectif agrégé atteint ne vaut pas feu vert : les risques individuels bloquants sont dits dans le verdict.
-    reserves = reserves_verdict(par_cle["hors_tol"].nombre or 0, par_cle["ctrl_rouges"].nombre or 0, langue())
-    classe = "ko" if not conforme else ("reserve" if reserves else "ok")
+    reserve = bool(hors) or not qrt_ko.empty
+    classe = "ko" if not conforme else ("reserve" if reserve else "ok")
     etat = ("Objectif global non atteint" if not conforme else
-            "Objectif global atteint, avec réserves" if reserves else "Objectif global atteint")
-    # Pas de ligne de plus : les réserves remplacent la phrase générique de droite (les tuiles suivent juste dessous).
-    if langue() == "en":
-        phrase = (f"but {escape(reserves.replace(' · ', ' and '))}: see the attention points below." if reserves and conforme else
-                  escape(tr("La note agrégée ne remplace pas la revue des risques individuels.")))
+            "Objectif global atteint, avec réserves" if reserve else "Objectif global atteint")
+    noms = [str(c["donnees"].set_index("donnee_id").loc[i, "libelle"]) for i in hors]
+    nb_crit = int(c["donnees"]["critique"].astype(bool).sum())
+    if en:
+        phrase = (f"The score is {pt((note - objectif) * 100, False)} {'above' if conforme else 'below'} the target"
+                  + (f", but {len(hors)} of the {nb_crit} critical data items are outside tolerance." if hors else "."))
     else:
-        phrase = (f"mais {escape(reserves.replace(' · ', ' et '))} : voir les points de vigilance ci-dessous." if reserves and conforme else
-                  escape(tr("La note agrégée ne remplace pas la revue des risques individuels.")))
-    gauche, droite = st.columns([3, 1], gap="medium")
-    with droite:
-        _actions(c, xlsx, aller)
-    gauche.markdown(
+        phrase = (f"La note est {pt((note - objectif) * 100, False)} {'au-dessus' if conforme else 'en dessous'} de l'objectif"
+                  + (f", mais {len(hors)} des {nb_crit} données critiques sont hors tolérance." if hors else "."))
+    tendance = ""
+    if n1 is not None:
+        d = (note - n1) * 100
+        causes = _causes_variation(var) if var is not None else ""
+        if en:
+            tendance = (f"{'Down' if d < 0 else 'Up'} {pt(d, False)} since {prev['campagne']} ({pct(n1)} %)"
+                        + (f": {causes}." if causes else "."))
+        else:
+            tendance = (f"{'En baisse' if d < 0 else 'En hausse'} de {pt(d, False)} depuis {prev['campagne']} "
+                        f"({pct(n1)} %)" + (f" : {causes}." if causes else "."))
+    st.markdown(
         f'''<div class="qdd-verdict {classe}">
   <div class="qdd-verdict-gauche">
     <div class="qdd-verdict-etat">{tr(etat)}</div>
     <div class="qdd-verdict-note"><span class="qdd-compte" data-cible="{note * 100:.2f}" data-dec="2"
-      data-sep="{"." if langue() == "en" else ","}">{pct(note)}</span><span> %</span></div>
-    <div class="qdd-verdict-libelle">{tr("Note QDD agrégée")} ·
-      <span style="color:{COULEURS[par_cle["note"].delta_ton]}">{escape(tr(delta_note))}</span></div>
+      data-sep="{"." if en else ","}">{pct(note)}</span><span> %</span></div>
+    <div class="qdd-verdict-libelle">{tr("Note QDD")} · {tr("objectif")} {pct(objectif)} %</div>
   </div>
   <div class="qdd-verdict-droite">
-    <div class="qdd-regle-legende">{tr("Objectif")} <b>{pct(objectif)} %</b>{legende_n1}</div>
-    <p><b>{marge_txt} pt</b> {tr("au-dessus de l'objectif" if marge >= 0 else "sous l'objectif")}{"," if reserves and conforme else "."}
-      {phrase}</p>
+    <p class="qdd-verdict-phrase">{escape(phrase)}</p>
+    <p class="qdd-verdict-tendance">{escape(tendance)}</p>
   </div>
-</div>''',
-        unsafe_allow_html=True)
+</div>''', unsafe_allow_html=True)
+    for libelle, page, etat_page in ACCES_RAPIDES:
+        if st.button(tr(libelle), key=f"action_{page}_{libelle}", type="tertiary", icon=":material/help_outline:",
+                     help=tr("Le calcul de la note, pas à pas, sur les vraies valeurs")):
+            aller(page, **etat_page)
 
-    # ---------- 2. Points de vigilance : une liste d'actions ----------
-    vigilance = [
-        ("hors_tol", "donnée(s) critique(s) hors tolérance", "Voir les données hors tolérance", "donnees", {}),
-        ("ctrl_rouges", "contrôle(s) bloquant(s)", "Voir les contrôles bloquants", "controles",
-         {"filtre_controles": ["rouge"]}),
-        ("haute", "anomalie(s) grave(s)", "Voir les anomalies ouvertes", "anomalies", {}),
-        ("ctrl_retard", "contrôle(s) en retard", "Voir les contrôles en retard", "controles",
-         {"filtre_controles": ["en retard"]}),
-    ]
-    nb_points = sum(1 for k, *_ in vigilance if (par_cle[k].nombre or 0) > 0)
-    with gauche:
-        section("Points de vigilance", f"{nb_points} of {len(vigilance)} to handle" if langue() == "en" else
-                f"{nb_points} sur {len(vigilance)} à traiter")
-        cols_vig = st.columns(4, gap="small")
-    for col, (cle, libelle, action, page, etat) in zip(cols_vig, vigilance):
-        n = par_cle[cle].nombre or 0
-        ton = par_cle[cle].ton if n else "vert"
-        with col, st.container(border=True, key=f"qdd_vig_{cle}"):
-            st.markdown(f'<div class="qdd-vig" data-ton="{ton}"><b>{n}</b><span>{escape(tr(libelle))}</span></div>',
-                        unsafe_allow_html=True)
-            if st.button(tr(action), key=f"action_{page}_{action}", type="tertiary", icon=":material/arrow_forward:"):
-                aller(page, **etat)
+    # ---------- 2. Qu'est-ce qui ne va pas ? Les données hors tolérance, et pourquoi ----------
+    if hors or not qrt_ko.empty:
+        n_pb = len(hors) + (1 if not qrt_ko.empty else 0)
+        section("Ce qui ne va pas", f"{n_pb} problem(s) to fix" if en else f"{n_pb} problème(s) à régler")
+        _problemes(c, hors, qrt_ko, pct)
+    # ---------- 3. Que faire, qui, pour quand ? Un seul plan, du plus utile au moins utile ----------
+    if plan is not None and (len(plan) or not qrt_ko.empty):
+        _plan_action(c, plan, bilan, qrt_ko, aller, section, pct, pt)
 
-    # ---------- 3. Ce que rapporte la correction (AIDA : désir), puis 4. qui doit agir (action) ----------
-    # Retour d'une bêta-testeuse (04/12/2026) : « beaucoup d'infos mais pas clair ». La Synthèse suit l'ordre
-    # verdict → problèmes → gain si on corrige → qui agit ; le détail reste dessous, replié.
-    _gain(c, aller, section)
-    _qui_agit(c, aller, section)
+    # ---------- 4. Tout le reste : un seul endroit, en onglets ----------
+    section("Le détail", "Tous les indicateurs, les écarts, les exports" if not en else
+            "All indicators, gaps and exports")
+    onglets = st.tabs([tr("Tous les indicateurs"), tr("Points hors seuil"), tr("Où concentrer les corrections"),
+                       tr("Exports et preuves")])
 
-    section("Pour aller plus loin", "Le détail, à ouvrir au besoin")
-    if df_lignes is not None:
-        from operations_qdd.ui import afficher_diagnostic
-        afficher_diagnostic(c, prev, df_lignes, aller)
-
-    # ---------- 5. Indicateurs : panneaux compacts (une ligne par indicateur) ----------
     titres = {
         "La note": "Performance de la qualité", "Les contrôles": "Contrôles & restitutions réglementaires",
         "Les anomalies": "Suivi des anomalies", CHARGEMENT: "Fiabilité de l’exploitation",
     }
     blocs = [b for b, _ in BLOCS]
-    indicateurs = st.expander(tr("Tous les indicateurs de la campagne (évolution depuis N-1)"), icon=":material/monitoring:")
-    for i in range(0, len(blocs), 2):
-        for col, bloc in zip(indicateurs.columns(2, gap="medium"), blocs[i:i + 2]):
-            with col, st.container(border=True, key=f"qdd_panneau_{i}_{bloc[:6]}"):
-                st.markdown(f'<div class="qdd-panneau-titre">{escape(tr(titres[bloc]))}</div>', unsafe_allow_html=True)
-                for t in (x for x in ts if x.bloc == bloc):
-                    with st.container(key=f"qdd_ligne_{t.cle}"):
-                        g, v, d, b = st.columns([5.2, 2.2, 2.6, 0.8], vertical_alignment="center", gap="small")
-                        retrait = ' style="padding-left:1.1rem"' if t.titre.startswith("dont ") else ""
-                        g.markdown(f'<div class="qdd-ligne-lib"{retrait}><i style="background:{COULEURS[t.ton]}"></i>'
-                                   f'{escape(tr(t.titre))}</div>', unsafe_allow_html=True, help=t.aide)
-                        v.markdown(f'<div class="qdd-ligne-val">{escape(tr(t.valeur))}</div>', unsafe_allow_html=True)
-                        d.markdown(f'<div class="qdd-ligne-delta" style="color:{COULEURS[t.delta_ton]}">'
-                                   f'{escape(tr(t.delta)) if t.delta else "&nbsp;"}</div>', unsafe_allow_html=True)
-                        if t.liste is not None and b.button("", key=f"tuile_{t.cle}", icon=":material/open_in_new:",
-                                                            type="tertiary", help=tr("Voir le détail ↗")):
-                            detail(t)
-                if bloc == "Les anomalies":
-                    _croisement(c)
+    with onglets[0]:
+        st.caption(tr("Chaque indicateur de la campagne, avec son évolution depuis la campagne précédente."))
+        for i in range(0, len(blocs), 2):
+            for col, bloc in zip(st.columns(2, gap="medium"), blocs[i:i + 2]):
+                with col, st.container(border=True, key=f"qdd_panneau_{i}_{bloc[:6]}"):
+                    st.markdown(f'<div class="qdd-panneau-titre">{escape(tr(titres[bloc]))}</div>',
+                                unsafe_allow_html=True)
+                    for t in (x for x in ts if x.bloc == bloc):
+                        with st.container(key=f"qdd_ligne_{t.cle}"):
+                            g, v, d, b = st.columns([5.2, 2.2, 2.6, 0.8], vertical_alignment="center", gap="small")
+                            retrait = ' style="padding-left:1.1rem"' if t.titre.startswith("dont ") else ""
+                            g.markdown(f'<div class="qdd-ligne-lib"{retrait}><i style="background:{COULEURS[t.ton]}"></i>'
+                                       f'{escape(tr(t.titre))}</div>', unsafe_allow_html=True, help=t.aide)
+                            v.markdown(f'<div class="qdd-ligne-val">{escape(tr(t.valeur))}</div>', unsafe_allow_html=True)
+                            d.markdown(f'<div class="qdd-ligne-delta" style="color:{COULEURS[t.delta_ton]}">'
+                                       f'{escape(tr(t.delta)) if t.delta else "&nbsp;"}</div>', unsafe_allow_html=True)
+                            if t.liste is not None and b.button("", key=f"tuile_{t.cle}", icon=":material/open_in_new:",
+                                                                type="tertiary", help=tr("Voir le détail ↗")):
+                                detail(t)
+                    if bloc == "Les anomalies":
+                        _croisement(c)
 
-    # ---------- 4. Points critiques hors seuil ----------
     ctrl = c["controles"]
     ko = ctrl[ctrl["statut"].isin(["rouge", "orange"])].copy()
-    if not ko.empty:
-        ko["ecart"] = (ko["resultat"] - ko["seuil"]) * 100
-        ko = ko.sort_values(["statut", "ecart"], key=lambda s: s.map({"rouge": 0, "orange": 1}) if s.name == "statut" else s)
-        bas_ko = min(int(min(ko["resultat"].min(), ko["seuil"].min()) * 100) - 1, 90) / 100
-        ecart_txt = lambda e: f"{e:+.2f}".replace(".", ",").replace("-", "−")
-        x = lambda v: max(0.0, min(100.0, (v - bas_ko) / (1 - bas_ko) * 100))
-        critiques = st.expander(
-            (f"Critical points out of threshold · {len(ko)} point(s), result (●) against threshold (|), scale "
-             f"{pct(bas_ko, 0)}–100 %") if langue() == "en" else
-            (f"Points critiques hors seuil · {len(ko)} point(s), résultat retenu (●) face au seuil (|), échelle "
-             f"{pct(bas_ko, 0)}–100 %"), icon=":material/rule:")
-        lignes_html = "".join(
-            f'<div class="qdd-crit"><div class="qdd-crit-id"><b>{escape(r.controle)}</b> · {escape(str(r.maille))}'
-            f'<span>{escape(str(r.libelle))}</span></div>'
-            f'<div class="qdd-crit-barre"><span class="qdd-crit-seuil" style="left:{x(r.seuil):.2f}%"></span>'
-            f'<span class="qdd-crit-point" style="left:{x(r.resultat):.2f}%;background:{COULEURS[r.statut]}"></span></div>'
-            f'<div class="qdd-crit-chiffres">{pct(r.resultat)} % <em>/ {pct(r.seuil)} %</em></div>'
-            f'<div class="qdd-crit-ecart" style="color:{COULEURS[r.statut]}">{ecart_txt(r.ecart)} pt</div></div>'
-            for r in ko.itertuples())
-        critiques.markdown(f'<div class="qdd-crit-liste">{lignes_html}</div>',
-                           unsafe_allow_html=True)
+    with onglets[1]:
+        if ko.empty:
+            st.success(tr("Aucun point de contrôle hors seuil."))
+        else:
+            ko["ecart"] = (ko["resultat"] - ko["seuil"]) * 100
+            ko = ko.sort_values(["statut", "ecart"],
+                                key=lambda s: s.map({"rouge": 0, "orange": 1}) if s.name == "statut" else s)
+            bas_ko = min(int(min(ko["resultat"].min(), ko["seuil"].min()) * 100) - 1, 90) / 100
+            x = lambda v: max(0.0, min(100.0, (v - bas_ko) / (1 - bas_ko) * 100))
+            st.caption((f"{len(ko)} point(s): result retained (●) against threshold (|), scale {pct(bas_ko, 0)}–100 %")
+                       if en else (f"{len(ko)} point(s) : résultat retenu (●) face au seuil (|), échelle "
+                                   f"{pct(bas_ko, 0)}–100 %"))
+            lignes_html = "".join(
+                f'<div class="qdd-crit"><div class="qdd-crit-id"><b>{escape(r.controle)}</b> · {escape(str(r.maille))}'
+                f'<span>{escape(str(r.libelle))}</span></div>'
+                f'<div class="qdd-crit-barre"><span class="qdd-crit-seuil" style="left:{x(r.seuil):.2f}%"></span>'
+                f'<span class="qdd-crit-point" style="left:{x(r.resultat):.2f}%;background:{COULEURS[r.statut]}"></span></div>'
+                f'<div class="qdd-crit-chiffres">{pct(r.resultat)} % <em>/ {pct(r.seuil)} %</em></div>'
+                f'<div class="qdd-crit-ecart" style="color:{COULEURS[r.statut]}">{pt(r.ecart)}</div></div>'
+                for r in ko.itertuples())
+            st.markdown(f'<div class="qdd-crit-liste">{lignes_html}</div>', unsafe_allow_html=True)
+            if st.button(tr("Voir les contrôles bloquants"), key="action_controles_Voir les contrôles bloquants",
+                         type="tertiary", icon=":material/arrow_forward:"):
+                aller("controles", filtre_controles=["rouge"])
 
-    # ---------- 5. Pareto des corrections, avec part cumulée ----------
-    if df_lignes is not None and not df_lignes.empty:
-        from lignes_anomalie import regroupements
-        reg_l = regroupements(df_lignes)
-        reg_l["Cumul"] = reg_l["Part"].cumsum()
-        top = reg_l.head(5)
-        n3 = reg_l["Part"].head(3).sum()
-        pareto = st.expander(
-            (f"Where to focus the fixes? · top 5 messages, {int(reg_l['Lignes en anomalie'].sum())} rows, "
-             f"3 messages cover {n3:.1f} %") if langue() == "en" else
-            (f"Où concentrer les corrections ? · top 5 messages, {int(reg_l['Lignes en anomalie'].sum())} lignes, "
-             f"3 messages couvrent {n3:.1f} %".replace(".", ",")), icon=":material/filter_alt:")
-        pareto.dataframe(top[["Contrôle", "Message", "Lignes en anomalie", "Part", "Cumul"]], hide_index=True, width="stretch",
-                     column_config={"Contrôle": st.column_config.TextColumn(width="small"),
-                                    "Message": st.column_config.TextColumn(width="large"),
-                                    "Lignes en anomalie": st.column_config.NumberColumn("Lignes", width="small"),
-                                    "Part": st.column_config.ProgressColumn(format="%.1f %%", min_value=0,
-                                                                             max_value=100, width="small"),
-                                    "Cumul": st.column_config.NumberColumn("Part cumulée", format="%.1f %%",
-                                                                           width="small")})
-        pareto.caption("Priorisation de Pareto : la part correspond aux lignes du message divisées par le total "
-                   "des lignes en anomalie de cohérence. Elle ne mesure pas la gravité métier.")
+    with onglets[2]:
+        if df_lignes is not None and not df_lignes.empty:
+            from lignes_anomalie import regroupements
+            reg_l = regroupements(df_lignes)
+            reg_l["Cumul"] = reg_l["Part"].cumsum()
+            n3 = reg_l["Part"].head(3).sum()
+            st.caption((f"Top 5 messages out of {int(reg_l['Lignes en anomalie'].sum())} rows; the first 3 cover "
+                        f"{n3:.1f} %") if en else
+                       (f"Top 5 des messages sur {int(reg_l['Lignes en anomalie'].sum())} lignes en anomalie ; "
+                        f"les 3 premiers en couvrent {n3:.1f} %").replace(".", ","))
+            st.dataframe(reg_l.head(5)[["Contrôle", "Message", "Lignes en anomalie", "Part", "Cumul"]], hide_index=True,
+                         width="stretch",
+                         column_config={"Contrôle": st.column_config.TextColumn(width="small"),
+                                        "Message": st.column_config.TextColumn(width="large"),
+                                        "Lignes en anomalie": st.column_config.NumberColumn("Lignes", width="small"),
+                                        "Part": st.column_config.ProgressColumn(format="%.1f %%", min_value=0,
+                                                                                 max_value=100, width="small"),
+                                        "Cumul": st.column_config.NumberColumn("Part cumulée", format="%.1f %%",
+                                                                               width="small")})
+            st.caption("Priorisation de Pareto : la part correspond aux lignes du message divisées par le total "
+                       "des lignes en anomalie de cohérence. Elle ne mesure pas la gravité métier.")
+            from operations_qdd.ui import afficher_diagnostic
+            afficher_diagnostic(c, prev, df_lignes, aller)
 
-    if base is not None and methode is not None:
-        from operations_qdd.ui import afficher_dossier
-        afficher_dossier(c, prev, df_lignes, volumes, execution, xlsx, base, methode)
+    with onglets[3]:
+        _exports(c, xlsx)
+        if base is not None and methode is not None:
+            from operations_qdd.ui import afficher_dossier
+            afficher_dossier(c, prev, df_lignes, volumes, execution, xlsx, base, methode)
     st.markdown('<div class="qdd-footer">Démonstration sur un assureur dommages BTP fictif. '
                 'SCR simplifié, non réglementaire ; QRT simplifiés, hors taxonomie EIOPA. '
-                'Méthode C. Motard (ISFA / Grant Thornton, 2024), corrigée.<br>'
-                'Les évolutions sont comparées à la campagne précédente. Les couleurs indiquent le sens '
-                'de l’évolution ; les détails restent accessibles depuis chaque indicateur.</div>',
+                'Méthode C. Motard (ISFA / Grant Thornton, 2024), corrigée.</div>',
                 unsafe_allow_html=True)
 
 
@@ -257,26 +237,20 @@ def _croisement(c: dict) -> None:
 ACCES_RAPIDES = [("Comprendre les chiffres", "comprendre", {})]
 
 
-def _actions(c: dict, xlsx: bytes, aller) -> None:
-    """Colonne « Actions » en haut à droite : exports de la campagne, puis l'aide sur les chiffres (hors menu)."""
+def _exports(c: dict, xlsx: bytes) -> None:
+    """Exports de la campagne : rangés dans le détail, ils ne prennent plus la meilleure place de la page."""
     import streamlit as st
-    with st.container(border=True, key="qdd_actions"):
-        st.markdown(f'<div class="qdd-actions-titre">{escape(tr("Actions"))}</div>', unsafe_allow_html=True)
-        reg = c["registre"]
-        ko = c["controles"][c["controles"]["statut"].isin(["rouge", "orange"])]
-        st.download_button(tr("Registre (CSV)"), icon=":material/download:", type="tertiary",
-                           data=_liste_anomalies(reg).to_csv(index=False, sep=";").encode("utf-8-sig"),
-                           file_name=f"registre_anomalies_{c['campagne']}.csv", mime="text/csv")
-        st.download_button(tr("Contrôles KO (CSV)"), icon=":material/download:", type="tertiary",
-                           data=_liste_controles(ko).to_csv(index=False, sep=";").encode("utf-8-sig"),
-                           file_name=f"controles_en_anomalie_{c['campagne']}.csv", mime="text/csv")
-        st.download_button(tr("Rapport complet (Excel)"), xlsx, icon=":material/download:", type="tertiary",
-                           file_name="rapport_qdd.xlsx",
-                           mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-        st.markdown('<div class="qdd-actions-trait"></div>', unsafe_allow_html=True)
-        for libelle, page, etat in ACCES_RAPIDES:
-            if st.button(tr(libelle), key=f"action_{page}_{libelle}", type="tertiary", icon=":material/help_outline:"):
-                aller(page, **etat)
+    reg = c["registre"]
+    ko = c["controles"][c["controles"]["statut"].isin(["rouge", "orange"])]
+    a, b, d = st.columns(3)
+    a.download_button(tr("Registre (CSV)"), icon=":material/download:",
+                      data=_liste_anomalies(reg).to_csv(index=False, sep=";").encode("utf-8-sig"),
+                      file_name=f"registre_anomalies_{c['campagne']}.csv", mime="text/csv", width="stretch")
+    b.download_button(tr("Contrôles KO (CSV)"), icon=":material/download:",
+                      data=_liste_controles(ko).to_csv(index=False, sep=";").encode("utf-8-sig"),
+                      file_name=f"controles_en_anomalie_{c['campagne']}.csv", mime="text/csv", width="stretch")
+    d.download_button(tr("Rapport complet (Excel)"), xlsx, icon=":material/download:", file_name="rapport_qdd.xlsx",
+                      mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", width="stretch")
 
 
 STATUT_TON = {"Conforme": "vert", "À corriger": "orange", "Bloquant": "rouge"}
@@ -287,66 +261,145 @@ def _pastille(statut: str) -> str:
             f'{escape(tr(statut))}</span>')
 
 
-def _gain(c: dict, aller, section) -> None:
-    """Pour chaque donnée critique hors tolérance : son statut aujourd'hui, et ce que rapporte la correction.
-    Chiffres recalculés par le moteur (gain.par_donnee), sur une copie ; rien n'est modifié."""
+def _plan(c: dict):
+    """Plan prioritaire recalculé par le moteur (gain.plan_prioritaire), mis en cache par campagne et paramètres."""
     import streamlit as st
-    from gain import par_donnee
     params = c.get("params")
     if params is None:
-        return
+        return None, None
 
     @st.cache_data(show_spinner=False, max_entries=12)
-    def _calcul(campagne: str, _c: dict, _p, cle: str) -> pd.DataFrame:
-        return par_donnee(_c, _p)
+    def _calcul(campagne: str, _c: dict, _p, cle: str):
+        from gain import plan_prioritaire
+        return plan_prioritaire(_c, _p)
 
-    pdn = _calcul(c["campagne"], c, params, repr(params))
-    lignes = pdn[pdn["donnee_id"] != "toutes"]
-    if lignes.empty:
-        return
-    f = lambda g: f"{g:+.2f} pt".replace(".", ",")
-    section("Ce que rapporte la correction",
-            "Note recalculée par le moteur, sur une copie" if langue() != "en" else
-            "Score recalculated by the engine, on a copy")
-    html = []
-    for d_id, g in lignes.groupby("donnee_id", sort=False):
-        refait = g[g["hypothese"].str.startswith("Tous ses contrôles en retard")].iloc[0]
-        corrige = g[g["hypothese"].str.startswith("Tous ses contrôles corrigés")].iloc[0]
-        html.append(
-            f'<div class="qdd-gain"><div class="qdd-gain-nom">{escape(str(corrige["donnee"]))}'
-            f'<span>{_pastille(corrige["statut_avant"])}</span></div>'
-            f'<div class="qdd-gain-ligne"><b>{tr("Si on corrige ses points")}</b> → {_pastille(corrige["statut_apres"])}'
-            f'<em>{f(corrige["gain_points"])}</em></div>'
-            f'<div class="qdd-gain-ligne">{tr("En refaisant seulement les contrôles en retard")} → '
-            f'{_pastille(refait["statut_apres"])}<em>{f(refait["gain_points"])}</em></div></div>')
-    st.markdown(f'<div class="qdd-gains">{"".join(html)}</div>', unsafe_allow_html=True)
-    if st.button(tr("Voir le gain point par point"), key="synthese_gain", type="tertiary",
-                 icon=":material/arrow_forward:"):
-        aller("donnees")
+    return _calcul(c["campagne"], c, params, repr(params))
 
 
-def _qui_agit(c: dict, aller, section) -> None:
-    """Les responsables à relancer, du plus urgent au moins urgent (mêmes comptes que la page Relances)."""
+def _qrt_non_conformes(c: dict) -> pd.DataFrame:
+    """Restitutions QRT non conformes (contrôles à seuil fixe, règle 1 : hors note, mais envoyées au régulateur)."""
+    ct = c["controles"]
+    return ct[ct["seuil_fixe"].fillna(0).gt(0) & (ct["statut"] != "vert")]
+
+
+def _causes_variation(var: pd.DataFrame) -> str:
+    """Les deux causes de variation qui pèsent le plus (étapes du moteur), en mots simples."""
+    mots = {"QDD mesurée": ("des contrôles moins bons", "lower control results"),
+            "Antériorité": ("des contrôles non refaits à temps", "controls not redone on time"),
+            "Sensibilités": ("des sensibilités modifiées", "changed sensitivities"),
+            "Suppression": ("des contrôles supprimés", "removed controls"),
+            "Ajout": ("des contrôles ajoutés", "added controls"),
+            "Sortie": ("des données sorties du périmètre", "data removed from scope"),
+            "Entrée": ("des données entrées dans le périmètre", "data added to scope"),
+            "Pondération": ("des poids modifiés", "changed weights"),
+            "Coefficient": ("un coefficient de dégradation modifié", "changed degradation factor")}
+    v = var.dropna(subset=["impact"])
+    v = v[v["impact"].abs() >= 0.0005].reindex(v["impact"].abs().sort_values(ascending=False).index).head(2)
+    en = langue() == "en"
+    morceaux = []
+    for r in v.itertuples():
+        mot = next((m for k, m in mots.items() if str(r.etape).startswith(k)), (str(r.etape), str(r.etape)))
+        val = f"{'−' if r.impact < 0 else '+'}{abs(r.impact) * 100:.2f}".replace(".", "." if en else ",")
+        morceaux.append(f"{mot[1] if en else mot[0]} ({val} pt)")
+    return (" and " if en else " et ").join(morceaux)
+
+
+def _problemes(c: dict, hors: list, qrt_ko: pd.DataFrame, pct) -> None:
+    """Une carte par donnée critique hors tolérance (avec les points en cause), une pour les QRT non conformes."""
     import streamlit as st
-    from relances import A_VENIR, BIENTOT, DEPASSEE, RETARD, relances, synthese
-    try:
-        t = synthese(relances(c))
-    except KeyError:  # campagne sans gouvernance (ancien format) : pas de relances possibles
-        return
-    if t.empty:
-        return
-    section("Qui doit agir", f"{len(t)} responsable(s) · {int(t['total'].sum())} point(s)" if langue() != "en" else
-            f"{len(t)} owner(s) · {int(t['total'].sum())} item(s)")
-    libelles = [(DEPASSEE, "échéance dépassée", "rouge"), (RETARD, "contrôle(s) à refaire", "orange"),
-                (BIENTOT, "sous 30 jours", "orange"), (A_VENIR, "à venir", "gris")]
+    from statuts import libelle as statut_lib
+    d = c["donnees"].set_index("donnee_id")
+    ct = c["controles"]
+    en = langue() == "en"
+    cartes = []
+    for i in hors:
+        pts = ct[(ct["donnee_id"] == i) & ct["inclus_note"].astype(bool) & (ct["statut"] != "vert")].sort_values("controle_id")
+        lignes = []
+        for p in pts.itertuples():
+            n = int(p.anteriorite or 0)
+            retard = ((f" · not redone for {n} period{'s' if n > 1 else ''}" if en else
+                       f" · non refait depuis {n} période{'s' if n > 1 else ''}") if n else "")
+            lignes.append(f'<li><b>{escape(p.controle_id.split("|")[0])}</b> {escape(str(p.libelle))} : '
+                          f'{pct(p.resultat)} % {"for a threshold of" if en else "pour un seuil de"} {pct(p.seuil)} %'
+                          f'{escape(retard)}</li>')
+        cartes.append(f'<div class="qdd-pb"><div class="qdd-pb-tete"><span>{escape(str(d.loc[i, "libelle"]))}</span>'
+                      f'{_pastille(statut_lib(d.loc[i, "statut"]))}</div>'
+                      f'<div class="qdd-pb-quoi">{tr("Note de la donnée")} {pct(d.loc[i, "note"])} % · '
+                      f'{tr("minimum")} {pct(d.loc[i, "note_min"])} %</div><ul>{"".join(lignes)}</ul></div>')
+    if not qrt_ko.empty:
+        nb = int(c["controles"]["seuil_fixe"].fillna(0).gt(0).sum())
+        lignes = "".join(f'<li><b>{escape(p.controle_id.replace("|", " · "))}</b> {escape(str(p.libelle))} : '
+                         f'{"match" if en else "concordance"} {pct(p.resultat)} % '
+                         f'({"required" if en else "exigé"} {pct(p.seuil)} %)</li>' for p in qrt_ko.itertuples())
+        cartes.append(f'<div class="qdd-pb"><div class="qdd-pb-tete"><span>'
+                      f'{tr("États envoyés au régulateur (QRT)")}</span>{_pastille("Bloquant")}</div>'
+                      f'<div class="qdd-pb-quoi">{len(qrt_ko)} {"of" if en else "sur"} {nb} '
+                      f'{("do not" if len(qrt_ko) > 1 else "does not") if en else ("ne reprennent" if len(qrt_ko) > 1 else "ne reprend")}'
+                      f'{" exactly match their source" if en else " pas exactement sa source"}'
+                      f' · {"outside the score" if en else "hors note"}</div><ul>{lignes}</ul></div>')
+    st.markdown(f'<div class="qdd-pbs">{"".join(cartes)}</div>', unsafe_allow_html=True)
+
+
+def _plan_action(c: dict, plan: pd.DataFrame, bilan: dict, qrt_ko: pd.DataFrame, aller, section, pct, pt) -> None:
+    """Un seul plan : action, responsable, échéance, effet ; puis le résultat si tout est fait."""
+    import streamlit as st
+    from relances import relances
+    en = langue() == "en"
+    arrete = pd.Timestamp(c["date"])
+    lignes = [dict(r._asdict()) for r in plan.itertuples(index=False)]
+    reg = c["registre"]
+    for q in qrt_ko.itertuples():
+        a = reg[(reg["objet"] == q.controle_id) & reg["statut"].isin(["Ouverte", "Récurrente"])].sort_values("echeance")
+        lignes.append({"point": q.controle_id, "libelle": q.libelle, "responsable": q.responsable,
+                       "action": "Rectifier l'état avant son envoi", "gain_etape": None, "donnees_conformes": [],
+                       "echeance": pd.Timestamp(a["echeance"].iloc[0]) if len(a) else pd.NaT, "qrt": True})
+    section("Le plan d'action", f"{len(lignes)} action(s), most useful first" if en else
+            f"{len(lignes)} action(s), de la plus utile à la moins utile")
     rangs = []
-    for r in t.itertuples(index=False):
-        d = dict(zip(t.columns, r))
-        morceaux = [f'<span style="color:{COULEURS[ton]}"><b>{int(d[k])}</b> {escape(tr(lib))}</span>'
-                    for k, lib, ton in libelles if int(d[k])]
-        rangs.append(f'<div class="qdd-agit"><div class="qdd-agit-nom">{escape(str(d["responsable"]))}</div>'
-                     f'<div class="qdd-agit-detail">{" · ".join(morceaux)}</div></div>')
-    st.markdown(f'<div class="qdd-agits">{"".join(rangs)}</div>', unsafe_allow_html=True)
-    if st.button(tr("Préparer les relances"), key="synthese_relances", type="primary",
-                 icon=":material/campaign:"):
+    for n, r in enumerate(lignes, 1):
+        ech = r["echeance"]
+        if pd.isna(ech):
+            ech_txt, ton = tr("sans échéance"), "gris"
+        elif ech < arrete:
+            ech_txt, ton = (f"overdue since {ech:%d/%m/%Y}" if en else f"dépassée depuis le {ech:%d/%m/%Y}"), "rouge"
+        else:
+            ech_txt, ton = (f"before {ech:%d/%m/%Y}" if en else f"avant le {ech:%d/%m/%Y}"), "orange"
+        if r.get("qrt"):
+            effet = tr("État conforme · hors note")
+        else:
+            effet = f'<b>{pt(r["gain_etape"])}</b>' + "".join(
+                f' · {escape(x)} → {_pastille("Conforme")}' for x in r["donnees_conformes"])
+        rangs.append(
+            f'<div class="qdd-plan-ligne"><div class="qdd-plan-n">{n}</div>'
+            f'<div class="qdd-plan-quoi"><b>{escape(tr(r["action"]))}</b>'
+            f'<span>{escape(r["point"].replace("|", " · "))} · {escape(str(r["libelle"]))}</span></div>'
+            f'<div class="qdd-plan-qui">{escape(str(r["responsable"]))}'
+            f'<span style="color:{COULEURS[ton]}">{escape(ech_txt)}</span></div>'
+            f'<div class="qdd-plan-effet">{effet}</div></div>')
+    reste = len(bilan["hors_apres"])
+    resultat = ((f"After these actions: score {pct(bilan['note_avant'])} % → <b>{pct(bilan['note_apres'])} %</b> · "
+                 f"{reste} critical data item(s) outside tolerance") if en else
+                (f"Une fois ces actions faites : note {pct(bilan['note_avant'])} % → <b>{pct(bilan['note_apres'])} %</b>"
+                 f" · {reste} donnée critique hors tolérance"))
+    if not qrt_ko.empty:
+        resultat += " · " + (f"QRT {int(c['controles']['seuil_fixe'].fillna(0).gt(0).sum())}/"
+                             f"{int(c['controles']['seuil_fixe'].fillna(0).gt(0).sum())} "
+                             + ("compliant" if en else "conformes"))
+    st.markdown(f'<div class="qdd-plan">{"".join(rangs)}<div class="qdd-plan-bilan">{resultat}</div></div>',
+                unsafe_allow_html=True)
+    # Ce qui n'est pas dans le plan reste à suivre : dit en une ligne, détaillé sur la page Relances.
+    rel = relances(c)
+    couverts = {p.replace("|", " · ") for p in [r["point"] for r in lignes]}
+    cle = rel.apply(lambda r: r["objet"] if str(r["nature"]).startswith("Anomalie") else r["reference"], axis=1)
+    autres = rel[~cle.isin(couverts)] if len(rel) else rel
+    g, d = st.columns([3, 2], vertical_alignment="center")
+    if len(autres):
+        g.caption((f"Outside the plan: {len(autres)} other item(s) for {autres['responsable'].nunique()} owner(s), "
+                   "with no effect on the problems above.") if en else
+                  (f"Hors plan : {len(autres)} autre(s) point(s) à suivre chez {autres['responsable'].nunique()} "
+                   "responsable(s), sans effet sur les problèmes ci-dessus."))
+    if d.button(tr("Préparer les relances"), key="synthese_relances", type="primary", icon=":material/campaign:",
+                width="stretch"):
         aller("relances")
+
+

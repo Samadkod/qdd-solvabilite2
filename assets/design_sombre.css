@@ -60,3 +60,5 @@ section[data-testid="stSidebar"] button[kind="primary"] p {color: #ffffff;}
 .st-key-accueil_probleme:hover, .st-key-accueil_fait:hover, .st-key-accueil_parcours:hover, .st-key-accueil_montre:hover, [class*="st-key-qdd_vig_"]:hover, .st-key-accueil_missions [data-testid="stExpander"]:hover {box-shadow: 0 6px 18px rgba(0, 0, 0, .35);}
 [class*="_active"] .qdd-carte-nom {color: var(--qdd-encre);}
 section[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-checked="true"] p {color: #0b151e;}  /* texte foncé sur sarcelle claire : 7,9:1 */
+.qdd-plan-n {color: #0b151e;}
+.qdd-plan-bilan {background: color-mix(in srgb, var(--qdd-accent) 14%, transparent);}

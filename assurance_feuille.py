@@ -145,18 +145,25 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
-    dict(id='F64', statut='Fait', titre='Synthèse dans l’ordre AIDA : verdict, problèmes, gain si on corrige, qui doit agir',
-         pourquoi='Retour d’une bêta-testeuse (04/12/2026) : « beaucoup d’infos mais pas clair », « plus aéré ». '
-                  'Public visé : l’équipe actuariat et son manager. La Synthèse se lit maintenant de haut en bas : '
-                  'Attention, le verdict (note, objectif, réserves) ; Intérêt, les 4 points de vigilance ; Désir, '
-                  '« Ce que rapporte la correction » pour chaque donnée hors tolérance (statut aujourd’hui, statut '
-                  'et gain de note si on corrige ses points, ou si on refait seulement les contrôles en retard, '
-                  'recalculés par le moteur sur une copie via gain.par_donnee) ; Action, « Qui doit agir » (les '
-                  'responsables et leurs points, mêmes comptes que la page Relances, bouton « Préparer les '
-                  'relances »). Le reste (diagnostic, tous les indicateurs, points hors seuil, Pareto, dossier de '
-                  'preuves) est replié sous « Pour aller plus loin » : rien n’est retiré.',
-         prerequis='tests/test_synthese_aida.py : ordre des blocs, gains égaux au moteur, responsables égaux à la '
-                   'page Relances, détail toujours accessible.', effort='—'),
+    dict(id='F64', statut='Fait', titre='Synthèse en trois questions : est-on bon ? qu’est-ce qui ne va pas ? que faire ?',
+         pourquoi='Retour d’une bêta-testeuse (« beaucoup d’infos mais pas clair », « plus aéré ») puis du '
+                  'propriétaire (04/12/2026), qui n’était pas convaincu par une première version AIDA : les mêmes '
+                  'faits y revenaient trois fois (verdict, 4 tuiles, cartes de gain), « 5 contrôles bloquants » et '
+                  '« 5 anomalies graves » se confondaient, chaque carte proposait deux hypothèses. Public visé : '
+                  'l’équipe actuariat et son manager. La page répond maintenant, dans l’ordre, aux questions d’un '
+                  'manager : 1) est-on bon ? la note, l’objectif, une phrase, et pourquoi elle a bougé depuis N-1 '
+                  '(les deux étapes de la variation qui pèsent le plus) ; 2) qu’est-ce qui ne va pas ? les données '
+                  'critiques hors tolérance et les QRT non conformes, chacun avec les points en cause ; 3) que '
+                  'faire, qui, pour quand ? un seul plan, action par action (responsable, échéance du registre, '
+                  'effet sur la note et sur le statut des données), et le résultat une fois tout fait '
+                  '(97,49 % → 99,30 %, 0 donnée hors tolérance). Règle écrite du plan (gain.plan_prioritaire) : '
+                  'pour chaque point en cause, l’action la plus légère qui le rend conforme ; recalcul cumulé par le '
+                  'moteur, sur une copie. Les autres points à suivre sont comptés sur une ligne et renvoient à la '
+                  'page Relances. Tout le reste (indicateurs, points hors seuil, Pareto et diagnostic, exports et '
+                  'dossier de preuves) est rangé dans un seul « Détail » à onglets : rien n’est retiré.',
+         prerequis='tests/test_synthese_aida.py (ordre, verdict, problèmes, plan égal au moteur, hors plan, détail) '
+                   'et tests/test_gain.py (plan prioritaire : 3 actions, gains par étape qui s’additionnent).',
+         effort='—'),
     dict(id='F63', statut='Fait', titre='Palette B : bleu nuit, fond blanc cassé, accent sarcelle',
          pourquoi='Retour « trop bleu » d’une bêta-testeuse (04/12/2026) : quatre palettes comparées en images, B '
                   'choisie par le propriétaire le 05/12/2026. Bleu nuit gardé pour le menu (confiance, sérieux), '
@@ -183,7 +190,7 @@ EXTENSIONS = [
                    'sélection.', effort='—'),
     dict(id='E48', statut='En attente de décision', titre='Retours bêta-testeuse, suite : mesure d’usage, profil de l’assistant',
          pourquoi='Mêmes retours (04/12/2026), public cible fixé par le propriétaire : équipe actuariat et manager. '
-                  '1) Synthèse : fait, ordre AIDA (F64). '
+                  '1) Synthèse : fait, en trois questions (F64). '
                   '2) « Trop '
                   'bleu » : fait, palette B (F63). 3) '
                   'Mesure d’usage sans cookie ni donnée personnelle : pages vues (nom de page, heure, langue) dans '

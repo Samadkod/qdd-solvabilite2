@@ -104,9 +104,9 @@ def test_anglais_pour_la_navigation_la_synthese_et_les_statuts():
     assert not at.exception
     assert any(b.label == "Overview" for b in at.button)  # menu traduit
     texte = " ".join(m.value for m in at.markdown)
-    assert "Attention points" in texte and "Overall target met" in texte  # indicateurs : volet replié (F64)
-    assert "What fixing it brings" in texte and "Who must act" in texte
-    assert any("All campaign indicators" in e.label for e in at.expander)
+    assert "Overall target met" in texte and "What is wrong" in texte and "Action plan" in texte
+    assert "but 2 of the 8 critical data items are outside tolerance" in texte
+    assert "All indicators" in [t.label for t in at.tabs]
 
 
 def test_controle_de_niveau2_et_referentiel_affiches():
@@ -121,7 +121,7 @@ def test_controle_de_niveau2_et_referentiel_affiches():
 
 
 def test_colonne_actions_de_la_synthese():
-    """Exports et aide regroupés en haut à droite, sans doublon avec le menu ; plus de section d'exports en bas."""
+    """Aide sur les chiffres sous le verdict, sans doublon avec le menu ; exports rangés dans le détail."""
     from assurance_synthese import ACCES_RAPIDES
     at = ouvrir("synthese")
     cles = {b.key for b in at.button if b.key}

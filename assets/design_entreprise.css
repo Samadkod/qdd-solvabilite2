@@ -422,18 +422,33 @@ section[data-testid="stSidebar"] label p, section[data-testid="stSidebar"] [data
 }
 .qdd-hist-vide {font-size: .82rem; color: var(--qdd-gris); line-height: 1.45;}
 
-/* ---------- Synthèse : gain de la correction et qui doit agir (AIDA, retour bêta-testeuse 04/12/2026) ---------- */
-.qdd-gains, .qdd-agits {display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: .7rem; margin-top: .6rem;}
-.qdd-gain, .qdd-agit {background: var(--qdd-surface); border: 1px solid var(--qdd-ligne); border-radius: 6px; padding: .8rem 1rem;}
-.qdd-gain-nom {font-weight: 700; color: var(--qdd-encre); display: flex; justify-content: space-between; gap: .6rem;
-  align-items: center; margin-bottom: .45rem;}
-.qdd-gain-ligne {font-size: .84rem; color: var(--qdd-gris); display: flex; align-items: center; gap: .4rem;
-  flex-wrap: wrap; margin-top: .25rem;}
-.qdd-gain-ligne b {color: var(--qdd-encre); font-weight: 600;}
-.qdd-gain-ligne em {margin-left: auto; font-style: normal; font-weight: 700; color: var(--qdd-accent);
-  font-variant-numeric: tabular-nums;}
+/* ---------- Synthèse : verdict, problèmes, plan d'action (retours du 04/12/2026) ---------- */
+.qdd-verdict p.qdd-verdict-phrase {font-size: 1.02rem; color: var(--qdd-encre); font-weight: 600; margin: 0; line-height: 1.4;}
+.qdd-verdict p.qdd-verdict-tendance {font-size: .84rem; color: var(--qdd-gris); margin: .45rem 0 0; line-height: 1.45;}
 .qdd-pastille {display: inline-block; font-size: .7rem; font-weight: 700; padding: .1rem .5rem; border-radius: 999px;
   color: var(--status); border: 1px solid var(--status); white-space: nowrap;}
-.qdd-agits {grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));}
-.qdd-agit-nom {font-weight: 700; color: var(--qdd-encre); font-size: .9rem;}
-.qdd-agit-detail {font-size: .8rem; margin-top: .2rem; line-height: 1.5;}
+.qdd-pbs {display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: .8rem; margin-top: .7rem;}
+.qdd-pb {background: var(--qdd-surface); border: 1px solid var(--qdd-ligne); border-radius: 6px; padding: .85rem 1.05rem;}
+.qdd-pb-tete {display: flex; justify-content: space-between; align-items: center; gap: .6rem; font-weight: 700;
+  color: var(--qdd-encre); font-size: .95rem;}
+.qdd-pb-quoi {font-size: .8rem; color: var(--qdd-gris); margin-top: .2rem; font-variant-numeric: tabular-nums;}
+.qdd-pb ul {margin: .55rem 0 0; padding-left: 1.05rem; font-size: .82rem; color: var(--qdd-encre); line-height: 1.5;}
+.qdd-pb li {margin: .15rem 0;}
+.qdd-plan {background: var(--qdd-surface); border: 1px solid var(--qdd-ligne); border-radius: 6px; margin-top: .7rem;
+  overflow: hidden;}
+.qdd-plan-ligne {display: grid; grid-template-columns: 2.2rem minmax(0, 2.4fr) minmax(0, 1.4fr) minmax(0, 1.6fr);
+  gap: .9rem; align-items: center; padding: .75rem 1rem; border-bottom: 1px solid var(--qdd-ligne);}
+.qdd-plan-n {width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--qdd-accent); color: #fff;
+  font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: .85rem;}
+.qdd-plan-quoi b {display: block; color: var(--qdd-encre); font-size: .9rem;}
+.qdd-plan-quoi span, .qdd-plan-qui span {display: block; font-size: .78rem; color: var(--qdd-gris); margin-top: .1rem;}
+.qdd-plan-qui {font-size: .86rem; color: var(--qdd-encre); font-weight: 600;}
+.qdd-plan-qui span {font-weight: 600;}
+.qdd-plan-effet {font-size: .82rem; color: var(--qdd-gris); line-height: 1.6; font-variant-numeric: tabular-nums;}
+.qdd-plan-effet > b {color: var(--qdd-accent); font-size: .95rem;}
+.qdd-plan-bilan {padding: .8rem 1rem; background: var(--qdd-accent-doux); font-size: .9rem; color: var(--qdd-encre);}
+.qdd-plan-bilan b {color: var(--qdd-accent); font-size: 1.05rem;}
+@media (max-width: 760px) {
+  .qdd-plan-ligne {grid-template-columns: 2.2rem 1fr; row-gap: .35rem;}
+  .qdd-plan-qui, .qdd-plan-effet {grid-column: 2;}
+}
