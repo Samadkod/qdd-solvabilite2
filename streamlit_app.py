@@ -140,7 +140,7 @@ PAGES = {
     "verif_sas": ("Exploitation", "Vérification SAS", ":material/verified:",
                   "La même campagne calculée par la chaîne SAS, comparée valeur par valeur au moteur Python."),
     "assistant": ("Assistant IA", "Assistant QDD", ":material/smart_toy:",
-                  "Deux assistants : la campagne (Assistant QDD), ou trouver un rapport et une table (Assistant Catalogue)."),
+                  "Deux assistants, chacun sa spécialité : choisissez le vôtre, puis posez votre question."),
     "stats_assistant": ("Assistant IA", "Statistiques de l'assistant", ":material/insights:",
                         "Les avis des visiteurs sur les réponses : satisfaction, raisons, commentaires."),
     "fiche_assistant": ("Assistant IA", "Fiche de l'assistant", ":material/description:",
@@ -551,10 +551,7 @@ def page_code() -> None:
     "securite": afficher_securite,
 }[page]()
 
-# Pied de page : l'application reste un outil ; l'auteur est à un clic (retour d'un visiteur : « ça fait portfolio »).
+# Pied de page unique : aide, charte et auteur au même endroit (retour d'une bêta-testeuse, 04/12/2026).
 if page != "accueil":
-    st.divider()
-    g, d = st.columns([4, 1.2], vertical_alignment="center")
-    g.caption(t("Projet personnel de Samadou KODON · données 100 % fictives."))
-    d.button(t("À propos du projet"), key="pied_apropos", type="tertiary", icon=":material/info:",
-             on_click=_choisir, args=("accueil",))
+    from pied_page import afficher as afficher_pied
+    afficher_pied(_choisir, t, PAGES_VISIBLES)

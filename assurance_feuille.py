@@ -145,6 +145,35 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F62', statut='Fait', titre='Retours bêta-testeuse, lot 1 : choix des assistants visible, pied de page unique avec charte',
+         pourquoi='Retours d’une bêta-testeuse (04/12/2026) : le choix de l’assistant passait inaperçu (menu '
+                  'déroulant) ; l’aide revenait à plusieurs endroits et devait aller « tout en bas, avec la charte '
+                  'et les mentions ». Fait : deux cartes côte à côte en haut de la page des assistants (l’ouverte '
+                  'encadrée, l’autre avec « Ouvrir »), titre d’accueil reformulé en question pour ne plus répéter '
+                  'le nom trois fois, colonne vide des conversations retirée sur téléphone (un grand blanc '
+                  'restait au-dessus des cartes) ; pied de page identique sur toutes les pages : mode d’emploi, '
+                  'guide, glossaire, sécurité, à propos et charte d’utilisation (données fictives, fichiers '
+                  'joints, réponses de l’IA, envoi à l’API, avis, connexion), chaque phrase décrivant ce que fait '
+                  'le code. Les mentions légales au sens strict (hébergeur, adresse) restent à décider par le '
+                  'propriétaire.',
+         prerequis='tests/test_pied_page.py : liens vers des pages existantes, charte fidèle au code (avis sans nom '
+                   'ni adresse), traductions, pied présent et cliquable ; tests/test_assistant_qdd.py : cartes de '
+                   'sélection.', effort='—'),
+    dict(id='E48', statut='En attente de décision', titre='Retours bêta-testeuse, suite : Synthèse aérée (AIDA), palette, mesure d’usage, profil',
+         pourquoi='Mêmes retours (04/12/2026), public cible fixé par le propriétaire : équipe actuariat et manager. '
+                  '1) Synthèse « beaucoup d’infos mais pas clair » : refonte selon AIDA adaptée à ce public '
+                  '(Attention : note et verdict ; Intérêt : données hors tolérance ; Désir : gain de note si on '
+                  'corrige, déjà calculé par gain.py ; Action : qui doit agir), le reste à la demande. 2) « Trop '
+                  'bleu » : bleu nuit dominant, fond blanc cassé pour les zones de lecture, un accent qui ne '
+                  'ressemble à aucun statut (sarcelle #0e5a69, 7,8:1 sur blanc, ou autre), proposé en images. 3) '
+                  'Mesure d’usage sans cookie ni donnée personnelle : pages vues (nom de page, heure, langue) dans '
+                  'la base Neon déjà utilisée pour les avis, un clic « Cette page vous a aidé ? » par page, et un '
+                  'test en 5 tâches chronométré avec les bêta-testeurs. 4) Profil de l’assistant (actuaire, manager, '
+                  'data) qui adapte le ton, sans rien conserver ; la personnalisation avec les données de '
+                  'l’entreprise reste à étudier (confidentialité). Hors périmètre : une application de '
+                  'recouvrement client (idée notée, projet distinct).',
+         prerequis='Choix de la palette sur images, puis Synthèse sur la palette choisie ; retour détaillé de la '
+                   'bêta-testeuse attendu le week-end du 05/12/2026.', effort='Moyen'),
     dict(id='F61', statut='Fait', titre='Réflexion des assistants réservée à l’espace développement, et en français',
          pourquoi='Retour d’un bêta-testeur (04/12/2026), jugé pertinent : l’onglet « Réflexion » (résumé du '
                   'raisonnement fourni par le modèle) et son aperçu pendant la réponse déroutaient un visiteur et '

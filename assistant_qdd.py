@@ -1142,11 +1142,20 @@ def _nouvelle(campagne: str, profil: str = "qdd") -> dict:
 
 
 # Sélecteur en haut de la page (E46) : nom, spécialité en une ligne, accueil propre à chaque assistant.
+# pictogrammes des cartes de sélection (SVG en ligne : pas de dépendance, même rendu partout)
+ICONE_PROFIL = {
+    "qdd": '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1 3 5v6c0 '
+           '5.6 3.8 10.7 9 12 5.2-1.3 9-6.4 9-12V5l-9-4zm-2 16-4-4 1.4-1.4L10 14.2l6.6-6.6L18 9l-8 8z"/></svg>',
+    "catalogue": '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2a8 '
+                 '8 0 0 1 6.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></svg>',
+}
+
 PRESENTATION = {
-    "qdd": {"court": "Campagne de qualité des données", "lettre": "Q",
+    "qdd": {"court": "Anomalies, contrôles et note de la campagne", "lettre": "Q", "titre": "Que voulez-vous savoir sur la campagne ?",
             "accueil": "Posez vos questions sur la qualité des données de la campagne : état, écarts, anomalies, "
                        "contrôles, relances. Réponses chiffrées et sourcées."},
     "catalogue": {"court": "Trouver un rapport, une table, un lien d'export", "lettre": "C",
+                  "titre": "Quel rapport ou quelle table cherchez-vous ?",
                   "accueil": "Dites ce que vous cherchez avec vos mots : il trouve le rapport qui l'exporte, avec son "
                              "lien et ses paramètres, ou la table et le système où la donnée est rangée. S'il "
                              "n'existe aucun rapport, il le dit."},
@@ -1237,7 +1246,9 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
         st.markdown('<div class="qdd-hist-titre">Conversations</div>', unsafe_allow_html=True)
         faites = [(i, k) for i, k in enumerate(convs) if k["fil"]]
         if not faites:
-            st.caption("Vos conversations de cette visite s'afficheront ici.")
+            # repère qdd-hist-vide : sur téléphone, la colonne vide est masquée en entier (design_entreprise.css)
+            st.markdown('<div class="qdd-hist-vide">Vos conversations de cette visite s\'afficheront ici.</div>',
+                        unsafe_allow_html=True)
         for i, k in reversed(faites):
             if st.button(f"{k['titre']}\n\n{PROFILS[k.get('profil', 'qdd')]['nom']} · {date_courte(k['cree'])}",
                          key=f"assistant_conv_{i}", width="stretch",
@@ -1249,18 +1260,23 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
     with zone, st.container(key="assistant_zone"):
         question = None
         transmise = st.session_state.pop("assistant_question_transmise", None)
+        # deux cartes côte à côte : l'assistant actif se voit tout de suite (retour d'une bêta-testeuse, 04/12/2026 :
+        # le menu déroulant passait inaperçu) ; un clic sur l'autre carte l'ouvre
         with st.container(key="assistant_choix"):
-            with st.popover(f"{pr['nom']} · {pres['court']}", icon=":material/smart_toy:"):
-                st.markdown('<div class="qdd-hist-titre">Mes assistants</div>', unsafe_allow_html=True)
-                for cle_p, p_ in PROFILS.items():
-                    g, d = st.columns([5, 1.4], vertical_alignment="center")
-                    g.markdown(f"**{p_['nom']}**  \n{PRESENTATION[cle_p]['court']}")
-                    if cle_p == profil:
-                        d.markdown(":blue-badge[ici]")
-                    elif d.button("Ouvrir", key=f"assistant_profil_{cle_p}", icon=":material/arrow_forward:"):
+            for cle_p, col in zip(PROFILS, st.columns(len(PROFILS), gap="small")):
+                p_, actif_p = PROFILS[cle_p], cle_p == profil
+                with col, st.container(key=f"assistant_carte_{cle_p}{'_active' if actif_p else ''}", border=True):
+                    g, d = st.columns([4, 1.6], vertical_alignment="center", gap="small")
+                    g.markdown(f'<div class="qdd-carte-nom">{ICONE_PROFIL[cle_p]} {p_["nom"]}</div>'
+                               f'<div class="qdd-carte-mission">{PRESENTATION[cle_p]["court"]}</div>',
+                               unsafe_allow_html=True)
+                    if actif_p:
+                        d.markdown('<div class="qdd-carte-actif">Ouvert</div>', unsafe_allow_html=True)
+                    elif d.button("Ouvrir", key=f"assistant_profil_{cle_p}", icon=":material/arrow_forward:",
+                                  width="stretch"):
                         st.session_state["assistant_actif"] = changer_assistant(convs, actif, cle_p, c["campagne"])
                         st.rerun()
-                st.caption("Chacun connaît la spécialité de l'autre et vous y renvoie, la question déjà posée.")
+            st.caption("Chacun connaît la spécialité de l'autre et vous y renvoie, la question déjà posée.")
         if not demo:
             _bandeau_compte(qui, questions_posees(convs), cout_session)
         if demo:
@@ -1269,8 +1285,8 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
         if not conv["fil"]:
             with st.container(key="assistant_accueil"):
                 g, d = st.columns([1.15, 1], gap="large", vertical_alignment="center")
-                g.markdown('<div class="qdd-acc-surtitre">Assistant IA · campagne ' + c["campagne"] + '</div>'
-                           f'<div class="qdd-acc-titre">{pr["nom"]}</div>'
+                g.markdown(f'<div class="qdd-acc-surtitre">{pr["nom"]} · campagne {c["campagne"]}</div>'
+                           f'<div class="qdd-acc-titre">{pres["titre"]}</div>'
                            f'<div class="qdd-acc-texte">{pres["accueil"]}</div>', unsafe_allow_html=True)
                 with d:
                     if demo and profil == "qdd":

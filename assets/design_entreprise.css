@@ -393,3 +393,30 @@ section[data-testid="stSidebar"] label p, section[data-testid="stSidebar"] [data
 }
 
 .qdd-compte {font: inherit !important; color: inherit !important; letter-spacing: inherit !important;}
+
+/* ---------- Assistant : cartes de sélection (retour bêta-testeuse, 04/12/2026) ---------- */
+[class*="st-key-assistant_carte_"] {border-radius: 6px; padding: .7rem .9rem; background: var(--qdd-surface);
+  min-height: 4.6rem; height: auto !important; overflow: visible !important; justify-content: center;}
+[class*="st-key-assistant_carte_"][class*="_active"] {background: var(--qdd-accent-doux);
+  box-shadow: 0 0 0 2px var(--qdd-accent), inset 5px 0 0 var(--qdd-accent);}
+.qdd-carte-nom {font-weight: 700; font-size: 1rem; color: var(--qdd-encre); display: flex; align-items: center; gap: .4rem;}
+[class*="_active"] .qdd-carte-nom {color: var(--qdd-accent-fonce);}
+.qdd-carte-mission {font-size: .8rem; color: var(--qdd-gris); margin-top: .15rem; line-height: 1.35;}
+.qdd-carte-actif {font-size: .66rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--qdd-accent); text-align: right;}
+.st-key-assistant_choix [data-testid="stCaptionContainer"] {margin-top: -.3rem;}
+.st-key-assistant_accueil .qdd-acc-titre {font-size: 1.9rem;}
+
+/* ---------- Pied de page unique ---------- */
+.st-key-pied_page button p {font-size: .78rem; color: var(--qdd-gris); white-space: nowrap;}
+.st-key-pied_page button:hover p {color: var(--qdd-accent);}
+.st-key-pied_page [data-testid="stHorizontalBlock"] {flex-wrap: wrap; row-gap: 0;}
+@media (max-width: 900px) {
+  .st-key-pied_page [data-testid="stColumn"] {min-width: 45% !important; flex: 1 1 45% !important;}
+  .st-key-assistant_accueil .qdd-acc-titre {font-size: 1.45rem;}
+}
+@media (max-width: 900px) {
+  /* colonne d'historique vide : on retire aussi la colonne elle-même, sinon un grand blanc reste au-dessus des cartes */
+  [data-testid="stColumn"]:has(.qdd-hist-vide) {display: none;}
+}
+.qdd-hist-vide {font-size: .82rem; color: var(--qdd-gris); line-height: 1.45;}

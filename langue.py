@@ -122,7 +122,10 @@ EN = {
     "Fiche de l'assistant": "Assistant fact sheet",
     "Ce qu'il fait et ne fait pas, ce qu'il lit, son budget et ses nouveautés.":
         "What it does and does not do, what it reads, its budget and what's new.",
-    "Deux assistants : la campagne (Assistant QDD), ou trouver un rapport et une table (Assistant Catalogue).": "Two assistants: the campaign (QDD assistant), or finding a report and a table (Catalogue assistant).",
+    "Deux assistants, chacun sa spécialité : choisissez le vôtre, puis posez votre question.": "Two assistants, each with its own specialty: pick yours, then ask your question.",
+    "Mode d'emploi": "How to use", "Guide sans jargon": "Plain-language guide",
+    "Charte d'utilisation": "Terms of use", "Sécurité": "Security", "Politique de confidentialité": "Privacy policy",
+    "Projet personnel de Samadou KODON · données 100 % fictives · non commercial.": "Personal project by Samadou KODON · 100% fictitious data · non-commercial.",
     # titres des tuiles
     "Note QDD agrégée": "Overall DQ score", "Objectif (note minimum)": "Target (minimum score)",
     "Écart à l'objectif": "Gap to target", "Données critiques hors tolérance": "Critical data out of tolerance",
