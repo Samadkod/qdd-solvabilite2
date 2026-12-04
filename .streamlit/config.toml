@@ -9,11 +9,11 @@ baseRadius = "0.25rem"
 showWidgetBorder = true
 
 [theme.light]
-primaryColor = "#1F5FAD"
-backgroundColor = "#F3F5F8"
-secondaryBackgroundColor = "#EEF1F5"
+primaryColor = "#0E5A69"
+backgroundColor = "#F6F4EF"
+secondaryBackgroundColor = "#EFECE5"
 textColor = "#14202E"
-linkColor = "#1F5FAD"
+linkColor = "#0E5A69"
 borderColor = "#D9DEE5"
 dataframeBorderColor = "#D9DEE5"
 chartCategoricalColors = ["#1F5FAD", "#8E6210", "#22744A", "#AD3030", "#5B7FA6", "#9C6400", "#566370"]
@@ -25,11 +25,11 @@ textColor = "#D5DFEA"
 borderColor = "#2A4868"
 
 [theme.dark]
-primaryColor = "#5EA2EF"
+primaryColor = "#4FB8C4"
 backgroundColor = "#0E1A24"
 secondaryBackgroundColor = "#172633"
 textColor = "#E3EAF0"
-linkColor = "#7FB6F2"
+linkColor = "#7FD0D8"
 borderColor = "#2A3C4B"
 dataframeBorderColor = "#2A3C4B"
 chartCategoricalColors = ["#4FB3C2", "#D9A441", "#4CAF7A", "#E06464", "#8AA9D6", "#E0A35A", "#9AA8B5"]

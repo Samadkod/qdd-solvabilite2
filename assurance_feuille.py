@@ -145,6 +145,16 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F63', statut='Fait', titre='Palette B : bleu nuit, fond blanc cassé, accent sarcelle',
+         pourquoi='Retour « trop bleu » d’une bêta-testeuse (04/12/2026) : quatre palettes comparées en images, B '
+                  'choisie par le propriétaire le 05/12/2026. Bleu nuit gardé pour le menu (confiance, sérieux), '
+                  'fond blanc cassé chaud #f6f4ef au lieu du gris bleuté, accent sarcelle #0e5a69 pour les '
+                  'boutons, la page active, les liens et le trait d’en-tête ; en sombre, sarcelle claire #4fb8c4. '
+                  'Rouge, orange et vert inchangés : ils restent réservés aux statuts. Contrastes mesurés : '
+                  'sarcelle sur fond 7,1:1, blanc sur sarcelle 7,8:1, sarcelle claire sur fond sombre 7,5:1 '
+                  '(seuil WCAG AA 4,5:1). Même jour, à la demande du propriétaire : aucune phrase de promesse dans '
+                  'l’en-tête, et plus de mention de l’offre ni du poste dans les textes visibles (Visite, Guide).',
+         prerequis='Captures clair et sombre, bureau et téléphone, montrées avant publication.', effort='—'),
     dict(id='F62', statut='Fait', titre='Retours bêta-testeuse, lot 1 : choix des assistants visible, pied de page unique avec charte',
          pourquoi='Retours d’une bêta-testeuse (04/12/2026) : le choix de l’assistant passait inaperçu (menu '
                   'déroulant) ; l’aide revenait à plusieurs endroits et devait aller « tout en bas, avec la charte '
@@ -164,8 +174,7 @@ EXTENSIONS = [
                   '1) Synthèse « beaucoup d’infos mais pas clair » : refonte selon AIDA adaptée à ce public '
                   '(Attention : note et verdict ; Intérêt : données hors tolérance ; Désir : gain de note si on '
                   'corrige, déjà calculé par gain.py ; Action : qui doit agir), le reste à la demande. 2) « Trop '
-                  'bleu » : bleu nuit dominant, fond blanc cassé pour les zones de lecture, un accent qui ne '
-                  'ressemble à aucun statut (sarcelle #0e5a69, 7,8:1 sur blanc, ou autre), proposé en images. 3) '
+                  'bleu » : fait, palette B (F63). 3) '
                   'Mesure d’usage sans cookie ni donnée personnelle : pages vues (nom de page, heure, langue) dans '
                   'la base Neon déjà utilisée pour les avis, un clic « Cette page vous a aidé ? » par page, et un '
                   'test en 5 tâches chronométré avec les bêta-testeurs. 4) Profil de l’assistant (actuaire, manager, '

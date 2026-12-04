@@ -381,8 +381,8 @@ def _chiffres(c: dict, var: pd.DataFrame | None) -> None:
 
 # ====================================================================== Le poste
 def _poste() -> None:
-    st.header("Les missions du poste, une par une")
-    st.markdown("Pour chaque mission de l'offre : ce que cela veut dire concrètement, où la voir dans "
+    st.header("Les missions de la qualité des données, une par une")
+    st.markdown("Pour chaque mission : ce que cela veut dire concrètement, où la voir dans "
                 "l'application, ce qui est couvert, et un premier geste possible en arrivant.")
     m = pd.DataFrame(MISSIONS, columns=["Bloc", "Mission", "En clair", "Pages", "Couverture", "Premier geste"])
     m["Dans l'application"] = m["Pages"].map(lambda ks: " · ".join(TITRES_PAGES.get(k, k) for k in ks))
@@ -469,7 +469,7 @@ def _assurance(c: dict) -> None:
         "| 2. Gouvernance | Comment l'assureur est-il piloté ? | ORSA, fonctions clés (actuarielle, risques, conformité, audit interne), **qualité des données** |\n"
         "| 3. Reporting | Que dit-on au régulateur et au public ? | QRT trimestriels et annuels, SFCR (public), RSR (régulateur) |\n")
     st.markdown(
-        "**Les travaux actuariels cités dans l'offre, en une ligne chacun**\n\n"
+        "**Les travaux actuariels, en une ligne chacun**\n\n"
         "- **Provisions techniques** : estimer ce qu'il reste à payer sur les sinistres.\n"
         "- **ORSA** : projeter la solvabilité sur plusieurs années, avec des scénarios défavorables.\n"
         "- **Tarification** : fixer le prix des contrats à partir de la sinistralité passée.\n"

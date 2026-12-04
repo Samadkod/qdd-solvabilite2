@@ -1,11 +1,12 @@
 /* Atelier QDD — habillage « entreprise ».
    Chargé après design.css : console de pilotage sobre, dense et lisible, comme un outil interne d'assureur.
-   Principes : bleu marine institutionnel, un seul bleu d'action, couleurs réservées aux statuts,
+   Principes : bleu nuit institutionnel, fond blanc cassé, un seul accent d'action (sarcelle, palette B choisie
+   le 05/12/2026 après le retour « trop bleu » d'une bêta-testeuse), couleurs réservées aux statuts,
    angles de 4 px, aucune ombre ni dégradé, chiffres tabulaires. Le moteur n'est pas concerné. */
 :root {
-  --qdd-accent: #1f5fad; --qdd-accent-fonce: #0f2740; --qdd-accent-doux: #e8f0fa;
+  --qdd-accent: #0e5a69; --qdd-accent-fonce: #0f2740; --qdd-accent-doux: #e2eff0;
   --qdd-encre: #14202e; --qdd-gris: #5a6878; --qdd-ligne: #d9dee5; --qdd-surface: #ffffff;
-  --qdd-fond: #f3f5f8; --qdd-marine: #0f2740;
+  --qdd-fond: #f6f4ef; --qdd-marine: #0f2740;
 }
 [data-testid="stAppViewContainer"] {background: var(--qdd-fond);}
 .block-container {max-width: 1480px; padding: 1.6rem 2.2rem 3.5rem;}
@@ -14,7 +15,7 @@ h4 {font-size: 1rem !important;}
 /* ---------- En-tête de page (Synthèse et autres pages) : une bande compacte, pas de bannière ---------- */
 .qdd-hero, .qdd-entete {
   background: var(--qdd-surface); color: var(--qdd-encre); border: 1px solid var(--qdd-ligne);
-  border-top: 3px solid var(--qdd-marine); border-left: 1px solid var(--qdd-ligne); border-radius: 4px;
+  border-top: 3px solid var(--qdd-accent); border-left: 1px solid var(--qdd-ligne); border-radius: 4px;
   padding: 1rem 1.3rem; margin: 0 0 1rem; box-shadow: none;
   display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1.5rem; align-items: end;
 }
@@ -53,7 +54,7 @@ section[data-testid="stSidebar"] [data-testid="stButton"] button p {font-size: .
 section[data-testid="stSidebar"] button[kind="tertiary"]:hover {background: #1a3654;}
 section[data-testid="stSidebar"] button[kind="primary"],
 section[data-testid="stSidebar"] button[kind="primary"]:hover {
-  background: #1d3b5c; border: 0; box-shadow: inset 3px 0 #5ea2ef;}
+  background: var(--qdd-accent); border: 0; box-shadow: inset 3px 0 #7fd0d8;}
 section[data-testid="stSidebar"] button[kind="primary"] p {color: #ffffff; font-weight: 600;}
 section[data-testid="stSidebar"] button[kind="secondary"] {background: transparent; border: 1px solid #2f4d6d;}
 section[data-testid="stSidebar"] button[kind="secondary"]:hover {background: #1a3654; border-color: #42658a;}
@@ -65,8 +66,8 @@ section[data-testid="stSidebar"] [data-testid="stNumberInput"] input {
 section[data-testid="stSidebar"] [data-baseweb="select"] svg {fill: #8fa3b8;}
 section[data-testid="stSidebar"] [data-testid="stButtonGroup"] button {background: #15314f; border-color: #2a4868;}
 section[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-checked="true"],
-section[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[kind*="Active"] {background: #1f5fad;
-  border-color: #1f5fad;}
+section[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[kind*="Active"] {background: var(--qdd-accent);
+  border-color: var(--qdd-accent);}
 section[data-testid="stSidebar"] [data-testid="stButtonGroup"] button p {color: #ffffff;}
 section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] * {color: #8fa3b8 !important;}
 
@@ -76,7 +77,7 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] * {color: #8
 [class*="st-key-qdd_card_"]:has(.qdd-card-meta[data-ton="rouge"]) {border-top-color: #ad3030 !important;}
 [class*="st-key-qdd_card_"]:has(.qdd-card-meta[data-ton="orange"]) {border-top-color: #c98a10 !important;}
 [class*="st-key-qdd_card_"]:has(.qdd-card-meta[data-ton="vert"]) {border-top-color: #22744a !important;}
-[class*="st-key-qdd_card_"]:has(.qdd-card-meta[data-ton="bleu"]) {border-top-color: #1f5fad !important;}
+[class*="st-key-qdd_card_"]:has(.qdd-card-meta[data-ton="bleu"]) {border-top-color: var(--qdd-accent) !important;}
 .qdd-card-meta {font-size: .64rem; letter-spacing: .08em;}
 .qdd-tuile-titre {font-size: .8rem; color: var(--qdd-gris); min-height: 2.3em;}
 .qdd-tuile-valeur {font-size: 1.9rem; font-weight: 600; letter-spacing: -.03em; color: var(--qdd-encre) !important;}
@@ -99,7 +100,7 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] * {color: #8
 [data-testid="stMain"] button[kind="primary"]:hover {background: #184d8f; border-color: #184d8f;}
 .stTabs [data-baseweb="tab"][aria-selected="true"] {color: var(--qdd-accent);}
 .stTabs [data-baseweb="tab-highlight"] {background-color: var(--qdd-accent);}
-button:focus-visible, a:focus-visible {outline: 2px solid #5ea2ef !important; outline-offset: 2px;}
+button:focus-visible, a:focus-visible {outline: 2px solid var(--qdd-accent) !important; outline-offset: 2px;}
 .qdd-footer {color: var(--qdd-gris);}
 
 @media (max-width: 900px) {
@@ -261,7 +262,7 @@ section[data-testid="stSidebar"] label p, section[data-testid="stSidebar"] [data
 /* ---------- Assistant : bandeau d'accueil ---------- */
 .st-key-assistant_accueil {background: var(--qdd-marine); border-radius: 6px; padding: 2rem 2rem 1.8rem; margin-top: .3rem;}
 .qdd-acc-surtitre {font-size: .66rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
-  color: #8fb6e6; margin-bottom: .5rem;}
+  color: #7fd0d8; margin-bottom: .5rem;}
 .qdd-acc-titre {font-size: 2.5rem; font-weight: 700; letter-spacing: -.04em; line-height: 1.05; color: #ffffff;}
 .qdd-acc-texte {font-size: .92rem; line-height: 1.55; color: #c9d6e4; margin-top: .8rem; max-width: 34rem;}
 .st-key-assistant_accueil [data-testid="stButton"] button {background: #ffffff; border: 1px solid #ffffff;
@@ -269,7 +270,7 @@ section[data-testid="stSidebar"] label p, section[data-testid="stSidebar"] [data
   flex-direction: row-reverse; gap: .6rem;}
 .st-key-assistant_accueil [data-testid="stButton"] button p {color: var(--qdd-encre); font-weight: 600;
   font-size: .86rem; white-space: normal;}
-.st-key-assistant_accueil [data-testid="stButton"] button:hover {background: #eaf1fb;}
+.st-key-assistant_accueil [data-testid="stButton"] button:hover {background: var(--qdd-accent-doux);}
 .st-key-assistant_accueil [data-testid="stButton"] button:disabled {background: #1d3b5c; border-color: #2f4d6d;}
 .st-key-assistant_accueil [data-testid="stButton"] button:disabled p {color: #9fb3c8;}
 .st-key-assistant_accueil [data-testid="stVerticalBlock"] {gap: .5rem;}
@@ -361,7 +362,7 @@ section[data-testid="stSidebar"] label p, section[data-testid="stSidebar"] [data
 
 /* Fiche de l'assistant : pastille « Nouveau » sur la dernière livraison */
 .qdd-badge-nouveau {display: inline-block; margin-left: .45rem; padding: .05rem .5rem; border-radius: 999px;
-  font-size: .68rem; font-weight: 600; color: #1f5fad; background: #e7effa; vertical-align: 1px;}
+  font-size: .68rem; font-weight: 600; color: var(--qdd-accent); background: var(--qdd-accent-doux); vertical-align: 1px;}
 
 /* ---------- Animations sobres (reprises du site de l'auteur) : une fois, courtes, coupées si moins d'animations ---------- */
 @keyframes qdd-monte {from {opacity: 0; transform: translateY(18px);} to {opacity: 1; transform: none;}}

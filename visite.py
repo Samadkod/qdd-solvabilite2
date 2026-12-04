@@ -20,7 +20,7 @@ USAGES = {
                   "où chaque mot sert.", "Dès qu'un mot n'est pas clair."),
     "acpr": ("Les faiblesses que l'ACPR relève le plus souvent (enquêtes 2022 et 2024, communiqué 2021), chaque "
              "constat sourcé et cité, face à ce que l'application couvre et à ce qui reste à faire.", "Avant un "
-             "comité, un audit ou à la prise de poste, pour situer le dispositif."),
+             "comité ou un audit, pour situer le dispositif."),
     "lignes": ("Les lignes fautives elles-mêmes (contrat, sinistre, titre), avec un message en clair, et leurs "
                "regroupements.", "Pour transmettre à un propriétaire exactement quoi corriger."),
     "stats_assistant": ("Les avis laissés sous les réponses de l'assistant : taux de satisfaction, raisons les plus "
@@ -45,7 +45,7 @@ USAGES = {
                "rejouer, étapes sans contrôle, états QRT, niveau de risque par règles écrites, exigences de recette "
                "et fiche d'avis QDD en PDF.", "Quand un projet change un outil ou un flux (notice ACPR, point 18)."),
     "accueil": ("L'application et son auteur en une minute : le problème, ce qu'elle fait, le parcours de 60 "
-                "secondes, les missions du poste et la fiche du projet en PDF.", "En arrivant, ou pour la présenter."),
+                "secondes, les missions du métier et la fiche du projet en PDF.", "En arrivant, ou pour la présenter."),
     "securite": ("Ce qui protège le site public (données fictives, secrets, assistant en lecture seule, budget, "
                  "preuves), ce qu'il ne fait pas, et le tableau du passage en entreprise.",
                  "Pour répondre à « et la sécurité ? » en entretien, ou préparer la version entreprise."),
@@ -64,8 +64,8 @@ USAGES = {
     "feuille": ("Ce qui est prévu, ce qui reste à vérifier, ce qui a été fait.", "Pour suivre le projet."),
     "comprendre": ("Le calcul pas à pas sur une donnée au choix, avec les vrais chiffres.", "Quand un chiffre "
                    "n'est pas clair."),
-    "guide": ("Le métier, les chiffres et le poste expliqués sans jargon ; les questions à poser en arrivant.",
-              "Pour préparer la prise de poste."),
+    "guide": ("Le métier et les chiffres expliqués sans jargon.",
+              "Pour découvrir le dispositif."),
     "visite": ("Cette page.", "Pour s'y retrouver."),
     "sas": ("13 exercices SAS progressifs, avec indice, corrigé et résultat attendu.", "Pour s'entraîner sur "
             "SAS OnDemand."),
