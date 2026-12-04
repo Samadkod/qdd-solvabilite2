@@ -294,6 +294,21 @@ EXTENSIONS = [
                   'direct reste ouvert tant que la connexion des utilisateurs (E14) n’existe pas. Feuille de route : '
                   'colonnes par statut, détail replié, livraisons dans un tableau.',
          prerequis='Test : faux client qui échoue s’il est appelé en mode démo.', effort='—'),
+    dict(id='E47', statut='En attente de décision', titre='Audit design et produit : identité, ergonomie, positionnement, mesure',
+         pourquoi='Article partagé par une bêta-testeuse (04/12/2026), six piliers pour une application crédible. Retenu '
+                  'pour un outil professionnel sérieux : 1) identité visuelle : bleu marine (confiance) déjà dominant, '
+                  'règle 60-30-10 à vérifier écran par écran ; contraste mesuré le 04/12/2026, toutes les paires '
+                  'principales au-dessus du seuil WCAG AA de 4,5:1 (texte 15,1:1, gris secondaire 5,2:1, bouton bleu '
+                  '6,4:1), à figer dans un test ; 2) ergonomie : une action principale par page, choix limités '
+                  '(menu), cohérence des codes visuels ; 3) positionnement : cible, promesse et preuve en une phrase '
+                  'sur l’Accueil ; 4) charte éditoriale écrite (ton, mots, chiffres toujours sourcés) ; 5) au lieu de '
+                  'chiffre d’affaires, des indicateurs d’usage : coût par réponse, satisfaction (avis déjà en base), '
+                  'questions orientées, pages vues ; 6) leviers comportementaux limités à ce qui aide l’utilisateur '
+                  '(progression dans Se former), sans fausse urgence. Écarté : tarification, publicité, CAC/LTV/MRR, '
+                  'AIDA commercial : l’application n’est pas vendue.',
+         prerequis='Décisions du propriétaire : cible prioritaire, promesse en une phrase, mesure d’audience ou non '
+                   '(consentement et page de confidentialité si oui). Puis : test de contraste automatique, '
+                   'audit page par page avec captures, charte dans la Documentation.', effort='Moyen'),
     dict(id='E46', statut='En cours', titre='Deux assistants spécialisés : Assistant QDD et Assistant Catalogue',
          pourquoi='Idée du propriétaire (04/12/2026) : un assistant par spécialité, choisi en haut de la page. '
                   'L’Assistant QDD traite la campagne (note, contrôles, anomalies, relances, ACPR, diagnostic) ; '
