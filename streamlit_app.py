@@ -140,7 +140,7 @@ PAGES = {
     "verif_sas": ("Exploitation", "Vérification SAS", ":material/verified:",
                   "La même campagne calculée par la chaîne SAS, comparée valeur par valeur au moteur Python."),
     "assistant": ("Assistant IA", "Assistant QDD", ":material/smart_toy:",
-                  "Posez vos questions sur la campagne, avec vos mots."),
+                  "Deux assistants : la campagne (Assistant QDD), ou trouver un rapport et une table (Assistant Catalogue)."),
     "stats_assistant": ("Assistant IA", "Statistiques de l'assistant", ":material/insights:",
                         "Les avis des visiteurs sur les réponses : satisfaction, raisons, commentaires."),
     "fiche_assistant": ("Assistant IA", "Fiche de l'assistant", ":material/description:",

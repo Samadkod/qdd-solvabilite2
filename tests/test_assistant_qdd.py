@@ -636,3 +636,73 @@ def test_profil_catalogue_envoie_ses_consignes_et_refuse_les_autres_outils(conte
     refus, trouve = hist[2]["content"]
     assert refus["is_error"] and "non disponible" in refus["content"]
     assert json.loads(trouve["content"])["resultats"][0]["rapport_id"] == "SIN-01"
+
+
+def test_selecteur_change_d_assistant(monkeypatch):
+    """Étape 2 de E46 : le sélecteur en haut de la page ouvre l'Assistant Catalogue, avec son accueil."""
+    from streamlit.testing.v1 import AppTest
+
+    from assistant_qdd import _nouvelle, changer_assistant
+    convs = [_nouvelle("N")]
+    assert changer_assistant(convs, 0, "catalogue", "N") == 0 and convs[0]["profil"] == "catalogue"  # vide : bascule
+    convs[0]["fil"].append({"role": "user", "texte": "q"})
+    assert changer_assistant(convs, 0, "qdd", "N") == 1 and convs[1]["profil"] == "qdd"  # sinon : nouvelle
+
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    at = AppTest.from_file(str(RACINE / "streamlit_app.py"), default_timeout=300)
+    at.session_state["page"] = "assistant"
+    at.run()
+    assert any(b.key == "assistant_demo_0" for b in at.button)
+    at.button(key="assistant_profil_catalogue").click().run()
+    assert not at.exception
+    assert at.session_state["assistant_convs"][0]["profil"] == "catalogue"
+    assert "Assistant Catalogue" in " ".join(m.value for m in at.markdown)
+    assert not any(b.key and b.key.startswith("assistant_demo_") for b in at.button)  # préparées : Assistant QDD
+    assert not any(t.key == "assistant_diagnostic" for t in at.toggle)  # diagnostic : Assistant QDD seulement
+
+
+def test_bouton_transmet_la_question_a_l_autre_assistant(monkeypatch):
+    """Réponse de l'Assistant QDD avec orientation : le bouton ouvre l'Assistant Catalogue, qui reçoit la question
+    sans qu'on la retape, avec ses propres consignes et outils."""
+    import anthropic
+    from streamlit.testing.v1 import AppTest
+
+    from assistant_qdd import _nouvelle
+    q = "Où exporter les sinistres déclarés en août en dommages-ouvrage ?"
+    conv = _nouvelle("N")
+    conv["titre"] = q
+    conv["fil"] = [{"role": "user", "texte": q, "date": conv["cree"], "pieces": [], "api_index": 1},
+                   {"role": "assistant", "texte": "L'Assistant Catalogue s'en charge.", "sources": [], "erreur": False,
+                    "date": conv["cree"], "duree": 1.0, "avis": None, "consultations": [], "reflexion": [],
+                    "jetons": 10, "cout": 0.01,
+                    "orientation": {"assistant": "catalogue", "nom": "Assistant Catalogue", "question": q,
+                                    "raison": "Export."}}]
+    rap = _bloc(type="tool_use", id="r1", name="chercher_rapport", input={"question": q})
+    client = FauxClient([SimpleNamespace(stop_reason="tool_use", content=[rap], usage=None),
+                         SimpleNamespace(stop_reason="end_turn", content=[_bloc(type="text", text="Rapport SIN-01.")],
+                                         usage=None)])
+    monkeypatch.setattr(anthropic, "Anthropic", lambda *a, **k: client)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "factice")
+    monkeypatch.delenv("ASSISTANT_MODE", raising=False)
+    at = AppTest.from_file(str(RACINE / "streamlit_app.py"), default_timeout=300)
+    at.session_state["page"] = "assistant"
+    at.session_state["assistant_convs"] = [conv]
+    at.run()
+    at.button(key="assistant_orient_0_1").click().run()
+    assert not at.exception
+    convs = at.session_state["assistant_convs"]
+    assert len(convs) == 2 and convs[1]["profil"] == "catalogue" and at.session_state["assistant_actif"] == 1
+    assert [m["texte"] for m in convs[1]["fil"]] == [q, "Rapport SIN-01."]
+    assert client.requetes[0]["system"] == SYSTEME_CATALOGUE
+    assert client.requetes[0]["tools"] == PROFILS["catalogue"]["outils"]
+    assert convs[1]["fil"][1]["orientation"] is None  # l'Assistant Catalogue a répondu lui-même
+
+
+def test_exemples_de_l_assistant_catalogue(contexte):
+    """Les 4 exemples de l'accueil : un rapport sûr, une table, un rapport avec montant et segment, aucun rapport."""
+    from assistant_qdd import EXEMPLES_CATALOGUE
+    r = [executer_outil("chercher_rapport", {"question": q}, contexte) for q in EXEMPLES_CATALOGUE]
+    assert r[0]["trouve"] and r[0]["resultats"][0]["rapport_id"] == "SIN-01"
+    assert "erreur" not in executer_outil("dictionnaire", {"campagne": "N", "terme": "survenance"}, contexte)
+    assert r[2]["valeurs"].get("segment") == "RC_DECENNALE"
+    assert not r[3]["trouve"] and r[3]["mots_non_reconnus"]

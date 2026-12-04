@@ -243,6 +243,13 @@ rubriques de la règle 5 ; l'Atelier de résolution seulement pour les règles q
 
 # ------------------------------------------------------------------ questions proposées
 # Exemples pour démarrer, formulés comme les poserait un manager ou un métier ; la question libre reste la règle.
+# Exemples de l'Assistant Catalogue : un rapport trouvé, une table, aucun rapport (il le dit au lieu d'inventer).
+EXEMPLES_CATALOGUE = [
+    "Où exporter les sinistres déclarés en août en dommages-ouvrage ?",
+    "Dans quelle table et quel système est rangée la date de survenance ?",
+    "Quel rapport donne les gros sinistres au-dessus de 500 000 € en RC décennale ?",
+    "Je cherche l'export des contrats résiliés d'un bailleur.",
+]
 EXEMPLES = [  # pour un visiteur qui ne connaît ni l'assurance ni la qualité des données (recruteur, RH, curieux)
     "À quoi sert cette application, en deux phrases ?",
     "La qualité des données, c'est quoi, et pourquoi un assureur s'en soucie ?",
@@ -1114,9 +1121,39 @@ ERREURS = ("Clé d'API refusée", "Trop de demandes", "Le service a renvoyé", "
 AVERTISSEMENT = "L'assistant lit les données, il ne modifie rien. Vérifiez sa réponse avant d'agir."
 
 
-def _nouvelle(campagne: str) -> dict:
+def _nouvelle(campagne: str, profil: str = "qdd") -> dict:
     return {"titre": "Nouvelle conversation", "cree": maintenant(), "campagne": campagne, "api": [], "fil": [],
-            "compteur": {"cout": 0.0, "contexte": 0}}
+            "compteur": {"cout": 0.0, "contexte": 0}, "profil": profil}
+
+
+# Sélecteur en haut de la page (E46) : nom, spécialité en une ligne, accueil propre à chaque assistant.
+PRESENTATION = {
+    "qdd": {"court": "Campagne de qualité des données", "lettre": "Q",
+            "accueil": "Posez vos questions sur la qualité des données de la campagne : état, écarts, anomalies, "
+                       "contrôles, relances. Réponses chiffrées et sourcées."},
+    "catalogue": {"court": "Trouver un rapport, une table, un lien d'export", "lettre": "C",
+                  "accueil": "Dites ce que vous cherchez avec vos mots : il trouve le rapport qui l'exporte, avec son "
+                             "lien et ses paramètres, ou la table et le système où la donnée est rangée. S'il "
+                             "n'existe aucun rapport, il le dit."},
+}
+
+
+def changer_assistant(convs: list, actif: int, profil: str, campagne: str) -> int:
+    """Une conversation appartient à un seul assistant : la conversation vide change d'assistant, sinon une
+    nouvelle conversation s'ouvre. Renvoie l'indice de la conversation active."""
+    conv = convs[actif]
+    if not conv["fil"]:
+        conv["profil"] = profil
+        return actif
+    convs.append(_nouvelle(campagne, profil))
+    return len(convs) - 1
+
+
+def transmettre(convs: list, orientation: dict, campagne: str) -> int:
+    """Bouton « Poser à l'autre assistant » : nouvelle conversation chez l'assistant cible ; la question transmise est
+    posée au prochain affichage (assistant_question_transmise)."""
+    convs.append(_nouvelle(campagne, orientation["assistant"]))
+    return len(convs) - 1
 
 
 def _nombre(n: int) -> str:
@@ -1167,6 +1204,8 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
         convs.append(_nouvelle(c["campagne"]))
     actif = min(st.session_state.setdefault("assistant_actif", 0), len(convs) - 1)
     conv = convs[actif]
+    profil = conv.setdefault("profil", "qdd")
+    pr, pres = PROFILS[profil], PRESENTATION[profil]
     # budget de la visite : seules les réponses facturées le consomment (une erreur ne coûte rien)
     cout_session = sum(k["compteur"]["cout"] for k in convs)
     qui = utilisateur()
@@ -1185,7 +1224,8 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
         if not faites:
             st.caption("Vos conversations de cette visite s'afficheront ici.")
         for i, k in reversed(faites):
-            if st.button(f"{k['titre']}\n\n{date_courte(k['cree'])}", key=f"assistant_conv_{i}", width="stretch",
+            if st.button(f"{k['titre']}\n\n{PROFILS[k.get('profil', 'qdd')]['nom']} · {date_courte(k['cree'])}",
+                         key=f"assistant_conv_{i}", width="stretch",
                          type="secondary" if i == actif else "tertiary"):
                 st.session_state["assistant_actif"] = i
                 st.rerun()
@@ -1193,6 +1233,19 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
     regenerer = False
     with zone, st.container(key="assistant_zone"):
         question = None
+        transmise = st.session_state.pop("assistant_question_transmise", None)
+        with st.container(key="assistant_choix"):
+            with st.popover(f"{pr['nom']} · {pres['court']}", icon=":material/smart_toy:"):
+                st.markdown('<div class="qdd-hist-titre">Mes assistants</div>', unsafe_allow_html=True)
+                for cle_p, p_ in PROFILS.items():
+                    g, d = st.columns([5, 1.4], vertical_alignment="center")
+                    g.markdown(f"**{p_['nom']}**  \n{PRESENTATION[cle_p]['court']}")
+                    if cle_p == profil:
+                        d.markdown(":blue-badge[ici]")
+                    elif d.button("Ouvrir", key=f"assistant_profil_{cle_p}", icon=":material/arrow_forward:"):
+                        st.session_state["assistant_actif"] = changer_assistant(convs, actif, cle_p, c["campagne"])
+                        st.rerun()
+                st.caption("Chacun connaît la spécialité de l'autre et vous y renvoie, la question déjà posée.")
         if not demo:
             _bandeau_compte(qui, questions_posees(convs), cout_session)
         if demo:
@@ -1202,12 +1255,10 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
             with st.container(key="assistant_accueil"):
                 g, d = st.columns([1.15, 1], gap="large", vertical_alignment="center")
                 g.markdown('<div class="qdd-acc-surtitre">Assistant IA · campagne ' + c["campagne"] + '</div>'
-                           '<div class="qdd-acc-titre">Assistant QDD</div>'
-                           '<div class="qdd-acc-texte">Posez vos questions sur la qualité des données de la '
-                           'campagne : état, écarts, anomalies, contrôles, lignage. Réponses chiffrées et sourcées.'
-                           '</div>', unsafe_allow_html=True)
+                           f'<div class="qdd-acc-titre">{pr["nom"]}</div>'
+                           f'<div class="qdd-acc-texte">{pres["accueil"]}</div>', unsafe_allow_html=True)
                 with d:
-                    if demo:
+                    if demo and profil == "qdd":
                         st.markdown('<div class="qdd-acc-surtitre">Réponses préparées</div>', unsafe_allow_html=True)
                         for j, r in enumerate(preparees):
                             if st.button(r["question"], key=f"assistant_demo_{j}", icon=":material/play_arrow:",
@@ -1215,11 +1266,11 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
                                 st.session_state["assistant_demo_choix"] = j
                     else:
                         st.markdown('<div class="qdd-acc-surtitre">Pour commencer</div>', unsafe_allow_html=True)
-                        for j, ex in enumerate(EXEMPLES):
-                            if st.button(ex, key=f"assistant_ex_{j}", icon=":material/arrow_forward:", width="stretch",
-                                         disabled=not cle or epuise):
+                        for j, ex in enumerate(EXEMPLES if profil == "qdd" else EXEMPLES_CATALOGUE):
+                            if st.button(ex, key=f"assistant_ex_{profil}_{j}", icon=":material/arrow_forward:",
+                                         width="stretch", disabled=not cle or epuise):
                                 question = ex
-            if not demo:
+            if not demo and profil == "qdd":
                 with st.expander("Réponses préparées (sans coût)", icon=":material/inventory_2:"):
                     st.caption("De vraies réponses de l'assistant, enregistrées et revérifiées : à lire sans dépenser "
                                "le budget de la visite.")
@@ -1229,7 +1280,7 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
                             ajouter_preparee(conv, r)  # entre dans la conversation : la suite est comprise
                             st.rerun()
             choix = st.session_state.get("assistant_demo_choix")
-            if demo and choix is not None and choix < len(preparees):
+            if demo and profil == "qdd" and choix is not None and choix < len(preparees):
                 afficher_preparee(preparees[choix])
         else:
             t, b = st.columns([4, 1], vertical_alignment="center")
@@ -1250,7 +1301,7 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
             with st.chat_message("assistant", avatar=":material/smart_toy:"):
                 quand = date_courte(m["date"])
                 cons = m.get("consultations", [])
-                meta = f"Assistant QDD · a répondu {'' if quand.startswith('aujourd') else 'le '}{quand}"
+                meta = f"{pr['nom']} · a répondu {'' if quand.startswith('aujourd') else 'le '}{quand}"
                 if m.get("preparee"):
                     p_ = m["preparee"]
                     meta = (f"Assistant QDD · réponse préparée, enregistrée le {p_[8:]}/{p_[5:7]}/{p_[:4]} et "
@@ -1281,6 +1332,13 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
                         st.caption("Résumé de la réflexion fourni par le modèle, gardé le temps de la visite.")
                 else:
                     afficher_reponse(m["texte"])
+                if m.get("orientation"):
+                    o = m["orientation"]
+                    if st.button(f"Poser à l'{o['nom']}", key=f"assistant_orient_{actif}_{n}", type="primary",
+                                 icon=":material/forward:", help=f"Question transmise : « {o['question']} »"):
+                        st.session_state["assistant_actif"] = transmettre(convs, o, c["campagne"])
+                        st.session_state["assistant_question_transmise"] = o["question"]
+                        st.rerun()
                 if not m.get("erreur"):
                     pied = st.columns([1.6, .35, .35, 1.1, 1.3, 2.2], vertical_alignment="center")
                     if m.get("preparee"):
@@ -1322,6 +1380,14 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
                                          f'{_nombre(m["jetons"])} jetons · {cout} $</div>', unsafe_allow_html=True)
                     if not m.get("preparee"):
                         afficher_formulaire(m, f"{actif}_{n}")
+        if transmise and conv["fil"] == []:
+            if cle and not epuise:
+                question = transmise  # posée tout de suite à l'assistant choisi
+            else:
+                st.info(f"Question transmise : « {transmise} ». "
+                        + ("En mode démo, l'assistant ne répond pas en direct : en ligne, elle lui serait posée tout "
+                           "de suite." if demo else "Budget de la visite atteint : posez-la lors d'une prochaine visite."),
+                        icon=":material/forward:")
         saisie = st.chat_input("Posez votre question… (vous pouvez joindre un fichier)", disabled=not cle or epuise,
                                key="assistant_saisie", accept_file="multiple", file_type=TYPES_FICHIERS)
         fichiers = []
@@ -1332,9 +1398,10 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
                 fichiers = list(saisie.files or [])
                 question = (saisie.text or "").strip() or ("Explique-moi ce fichier." if fichiers else None)
         pied_g, pied_d = st.columns([3, 1.6], vertical_alignment="center")
-        pied_g.toggle("Mode diagnostic", key="assistant_diagnostic", disabled=not cle or epuise,
-                      help="Enquête jusqu'à la ligne fautive : cause prouvée dans les données, objets fautifs, une "
-                           "action par objet. Plus de consultations, donc plus long et plus coûteux.")
+        if profil == "qdd":
+            pied_g.toggle("Mode diagnostic", key="assistant_diagnostic", disabled=not cle or epuise,
+                          help="Enquête jusqu'à la ligne fautive : cause prouvée dans les données, objets fautifs, "
+                               "une action par objet. Plus de consultations, donc plus long et plus coûteux.")
         pied_g.caption(":material/lock: " + AVERTISSEMENT)
         if dev:
             pied_d.markdown(anneau_html(cout_session, BUDGET_VISITE, conv["compteur"]["contexte"]), unsafe_allow_html=True)
@@ -1396,11 +1463,12 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
             html += "".join(f'<div class="qdd-direct-etape"><span>✓</span>{x}</div>' for x in faites)
             etapes.markdown(html, unsafe_allow_html=True)
 
+        diagnostic = profil == "qdd" and bool(st.session_state.get("assistant_diagnostic"))
         try:
             client = anthropic.Anthropic(api_key=cle, timeout=DELAI_APPEL, max_retries=2)
             texte, sources, conv["api"] = repondre(client, conv["api"], contexte, conv["compteur"], trace, rappel,
                                                    budget=max(0.0, BUDGET_VISITE - cout_session),
-                                                   diagnostic=bool(st.session_state.get("assistant_diagnostic")))
+                                                   diagnostic=diagnostic, profil=profil)
         except anthropic.AuthenticationError:
             texte, sources = "Clé d'API refusée : vérifiez le secret `ANTHROPIC_API_KEY`.", []
         except anthropic.RateLimitError:
@@ -1419,5 +1487,6 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
                         "date": maintenant(), "duree": time.perf_counter() - debut, "avis": None,
                         "consultations": trace.get("consultations", []), "reflexion": trace.get("reflexion", []),
                         "jetons": trace.get("jetons", 0), "cout": trace.get("cout", 0.0),
-                        "diagnostic": bool(st.session_state.get("assistant_diagnostic"))})
+                        "diagnostic": profil == "qdd" and bool(st.session_state.get("assistant_diagnostic")),
+                        "orientation": trace.get("orientation")})
     st.rerun()

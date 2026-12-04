@@ -295,9 +295,10 @@ EXTENSIONS = [
                   'plus bas et une mesure de fiabilité par assistant.',
          prerequis='Étape 1 faite (04/12/2026) : deux profils (consignes, outils : 16 pour l’Assistant QDD, 5 pour '
                    'l’Assistant Catalogue), outil « orienter_vers_assistant » limité à l’autre assistant, outil hors '
-                   'profil refusé, orientation transmise à la page ; testé avec un faux client. Étape 2 : sélecteur en '
-                   'haut de la page et bouton qui transmet la question (à publier avec l’étape 1 : sans lui, l’Assistant '
-                   'QDD n’a plus le catalogue). Étape 3 : questions de référence par assistant et questions posées au '
+                   'profil refusé, orientation transmise à la page ; testé avec un faux client. Étape 2 faite '
+                   '(04/12/2026) : sélecteur « Mes assistants » en haut de la page, accueil et exemples propres à '
+                   'chaque assistant, une conversation par assistant, bouton « Poser à l’Assistant … » qui ouvre '
+                   'l’autre assistant et lui pose la question (testé de bout en bout avec un faux client). Étape 3 : questions de référence par assistant et questions posées au '
                    'mauvais assistant, puis évaluation en ligne.', effort='Moyen'),
     dict(id='E45', statut='Plus tard', titre='Revue de la note : points à arbitrer avec le propriétaire',
          pourquoi='Relevés pendant la revue de la note (03/12/2026, étapes 1 à 3), chiffres repris du moteur ; aucune '
