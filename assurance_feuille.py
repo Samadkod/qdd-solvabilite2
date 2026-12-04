@@ -145,6 +145,16 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F61', statut='Fait', titre='Réflexion des assistants réservée à l’espace développement, et en français',
+         pourquoi='Retour d’un bêta-testeur (04/12/2026), jugé pertinent : l’onglet « Réflexion » (résumé du '
+                  'raisonnement fourni par le modèle) et son aperçu pendant la réponse déroutaient un visiteur et '
+                  'arrivaient en anglais. Ils ne s’affichent plus que dans l’espace développement, où ils servent à '
+                  'comprendre une erreur. Les deux assistants sont invités à réfléchir en français : c’est une '
+                  'consigne, non une traduction, donc un résumé peut encore arriver en anglais (à vérifier en ligne). '
+                  'Une traduction par un second appel au modèle doublerait le coût de la réflexion, pour un écran '
+                  'que seul le développeur voit.',
+         prerequis='tests/test_assistant_qdd.py : onglet absent pour un visiteur, présent dans l’espace '
+                   'développement ; consigne présente dans les deux assistants.', effort='—'),
     dict(id='F60', statut='Fait', titre='Catalogue des rapports (démonstration de E44) : la page trouve le rapport et son lien d’export',
          pourquoi='Suite de E44 (03/12/2026). Page « Catalogue des rapports » (Pilotage QDD) et outil de l’assistant '
                   '« chercher_rapport ». 22 rapports fictifs rangés par dossier ; le catalogue est construit en exécutant '

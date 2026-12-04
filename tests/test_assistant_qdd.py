@@ -717,3 +717,32 @@ def test_indicateurs_disent_que_les_sous_totaux_sont_dans_les_ouvertes(contexte)
     graves = next(x for x in r["repartition_ouvertes"] if x["Gravité"] == "Graves")
     assert (total["Total"], graves["Total"], total["Échéance dépassée"]) == (7, 5, 3)
     assert r["anomalies_recurrentes"] <= r["anomalies_ouvertes"]
+
+
+@pytest.mark.parametrize("code_dev, visible", [("secret-de-test", False), (None, True)])
+def test_reflexion_reservee_a_l_espace_developpement(monkeypatch, code_dev, visible):
+    """Retour d'un bêta-testeur (04/12/2026) : l'onglet Réflexion n'est montré que dans l'espace développement ;
+    les deux assistants sont invités à réfléchir en français."""
+    from streamlit.testing.v1 import AppTest
+
+    from assistant_qdd import LANGUE_REFLEXION, _nouvelle
+    assert all(p["systeme"].endswith(LANGUE_REFLEXION) for p in PROFILS.values())
+    conv = _nouvelle("N")
+    conv["titre"] = "q"
+    conv["fil"] = [{"role": "user", "texte": "q", "date": conv["cree"], "pieces": [], "api_index": 1},
+                   {"role": "assistant", "texte": "r", "sources": [], "erreur": False, "date": conv["cree"],
+                    "duree": 1.0, "avis": None, "jetons": 10, "cout": 0.01, "reflexion": ["Je réfléchis."],
+                    "consultations": [{"nom": "Indicateurs", "outil": "indicateurs_campagne", "appel": "x",
+                                       "entree": {}, "resultat": {}, "elements": 1, "duree": 0.1, "erreur": False}]}]
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    if code_dev:
+        monkeypatch.setenv("CODE_DEV", code_dev)
+    else:
+        monkeypatch.delenv("CODE_DEV", raising=False)
+    at = AppTest.from_file(str(RACINE / "streamlit_app.py"), default_timeout=300)
+    at.session_state["page"] = "assistant"
+    at.session_state["assistant_convs"] = [conv]
+    at.run()
+    assert not at.exception
+    libelles = [t.label for t in at.tabs]
+    assert ("Réflexion" in libelles) is visible and "Ce qu'il a consulté (1)" in libelles
