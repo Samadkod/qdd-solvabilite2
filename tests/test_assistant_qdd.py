@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from assistant_qdd import EXEMPLES, OUTILS, SYSTEME, TOURS_OUTILS_MAX, executer_outil, repondre
+from assistant_qdd import EXEMPLES, OUTILS, PROFILS, SYSTEME, SYSTEME_CATALOGUE, TOURS_OUTILS_MAX, executer_outil, repondre
 from qdd_s2.campagne import Config, lancer_campagnes
 from qdd_s2.niveau2 import niveau2_par_campagne
 
@@ -114,7 +114,7 @@ def test_boucle_appelle_l_outil_puis_repond(contexte):
     assert json.loads(resultat["content"])["note_qdd"] == "97,49 %"
     req = client.requetes[0]
     assert req["model"] == "claude-opus-5-5" and req["fallbacks"] == "default" and "temperature" not in req
-    assert req["tools"] == OUTILS and req["cache_control"] == {"type": "ephemeral"}
+    assert req["tools"] == PROFILS["qdd"]["outils"] and req["cache_control"] == {"type": "ephemeral"}
     assert req["thinking"] == {"type": "adaptive", "display": "summarized"}
 
 
@@ -576,7 +576,63 @@ def test_reponse_preparee_reprise_dans_la_conversation(monkeypatch):
 
 def test_consigne_catalogue_avant_tout_autre_outil():
     """Évaluation en ligne du 03/12/2026 : à « où exporter les sinistres déclarés en août en DO ? », l'assistant a
-    répondu « l'application n'a pas d'export » et donné un comptage. La consigne impose chercher_rapport d'abord."""
-    assert "appelle d'abord\n    chercher_rapport, avant toute autre consultation" in SYSTEME
-    assert "jamais à la place" in SYSTEME
-    assert SYSTEME.count("Catalogue des rapports") >= 3
+    répondu « l'application n'a pas d'export » et donné un comptage. Depuis E46, la question va à l'Assistant
+    Catalogue, dont la consigne impose chercher_rapport d'abord."""
+    assert "appelle d'abord chercher_rapport,\n   avant toute autre consultation" in SYSTEME_CATALOGUE
+    assert "Ne donne jamais un nombre de lignes à la place d'un rapport" in SYSTEME_CATALOGUE
+
+
+# ------------------------------------------------------------------ deux assistants spécialisés (E46)
+def test_deux_profils_aux_outils_separes():
+    qdd = {o["name"] for o in PROFILS["qdd"]["outils"]}
+    cat = {o["name"] for o in PROFILS["catalogue"]["outils"]}
+    assert "chercher_rapport" in cat and "chercher_rapport" not in qdd
+    assert cat == {"chercher_rapport", "dictionnaire", "lignage", "glossaire", "orienter_vers_assistant"}
+    assert qdd == {o["name"] for o in OUTILS} - {"chercher_rapport"} | {"orienter_vers_assistant"}
+    for profil, autre in (("qdd", "catalogue"), ("catalogue", "qdd")):
+        o = next(o for o in PROFILS[profil]["outils"] if o["name"] == "orienter_vers_assistant")
+        s = o["input_schema"]
+        assert s["properties"]["assistant"]["enum"] == [autre]  # on ne s'oriente que vers l'autre
+        assert o["strict"] and s["additionalProperties"] is False and set(s["required"]) == set(s["properties"])
+
+
+def test_chacun_connait_la_mission_de_l_autre():
+    for profil, autre in (("qdd", "catalogue"), ("catalogue", "qdd")):
+        systeme = PROFILS[profil]["systeme"]
+        assert f"Tu es l'{PROFILS[profil]['nom']}" in systeme
+        assert PROFILS[autre]["nom"] in systeme and PROFILS[autre]["mission"] in systeme
+        assert "orienter_vers_assistant" in systeme and "ne l'oriente jamais" in systeme
+        assert "{" not in systeme.replace("{ATELIER}", "")  # gabarits remplis
+    assert "chercher_rapport" not in SYSTEME  # l'Assistant QDD n'a plus cet outil
+
+
+def test_orientation_rangee_pour_le_bouton(contexte):
+    """L'Assistant QDD reçoit une question d'export : il oriente, la page reçoit la question à transmettre."""
+    q = "Où exporter les sinistres déclarés en août en dommages-ouvrage ?"
+    outil = _bloc(type="tool_use", id="o1", name="orienter_vers_assistant",
+                  input={"assistant": "catalogue", "question": q, "raison": "Question d'export."})
+    client = FauxClient([SimpleNamespace(stop_reason="tool_use", content=[outil]),
+                         SimpleNamespace(stop_reason="end_turn", content=[_bloc(type="text", text="L'Assistant "
+                                                                                 "Catalogue s'en charge.")])])
+    trace = {}
+    texte, appels, _ = repondre(client, [{"role": "user", "content": q}], contexte, None, trace)
+    assert trace["orientation"] == {"assistant": "catalogue", "nom": "Assistant Catalogue", "question": q,
+                                    "raison": "Question d'export."}
+    assert appels[0].startswith("orienter_vers_assistant(")
+    assert "erreur" in executer_outil("orienter_vers_assistant", {"assistant": "autre", "question": q, "raison": ""},
+                                      contexte)
+
+
+def test_profil_catalogue_envoie_ses_consignes_et_refuse_les_autres_outils(contexte):
+    hors = _bloc(type="tool_use", id="h1", name="points_de_controle",
+                 input={"campagne": "N", "controle": "", "statut": "tous"})
+    rap = _bloc(type="tool_use", id="r1", name="chercher_rapport", input={"question": "sinistres déclarés en août"})
+    client = FauxClient([SimpleNamespace(stop_reason="tool_use", content=[hors, rap]),
+                         SimpleNamespace(stop_reason="end_turn", content=[_bloc(type="text", text="SIN-01.")])])
+    _, _, hist = repondre(client, [{"role": "user", "content": "x"}], contexte, profil="catalogue", diagnostic=True)
+    req = client.requetes[0]
+    assert req["system"] == SYSTEME_CATALOGUE  # le mode diagnostic ne concerne que l'Assistant QDD
+    assert req["tools"] == PROFILS["catalogue"]["outils"]
+    refus, trouve = hist[2]["content"]
+    assert refus["is_error"] and "non disponible" in refus["content"]
+    assert json.loads(trouve["content"])["resultats"][0]["rapport_id"] == "SIN-01"

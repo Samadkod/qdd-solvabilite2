@@ -22,6 +22,7 @@ THEMES = {
     "Contrôles": ["points_de_controle", "regle_controle", "controle_niveau2"],
     "Anomalies et corrections": ["anomalies", "lignes_en_anomalie", "requete_sql"],
     "Lignage": ["lignage", "chercher_rapport"],
+    "Orientation": ["orienter_vers_assistant"],  # question transmise à l'autre assistant (E46)
 }
 THEME_GENERAL = "Général (sans consultation)"
 

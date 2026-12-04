@@ -284,6 +284,21 @@ EXTENSIONS = [
                   'direct reste ouvert tant que la connexion des utilisateurs (E14) n’existe pas. Feuille de route : '
                   'colonnes par statut, détail replié, livraisons dans un tableau.',
          prerequis='Test : faux client qui échoue s’il est appelé en mode démo.', effort='—'),
+    dict(id='E46', statut='En cours', titre='Deux assistants spécialisés : Assistant QDD et Assistant Catalogue',
+         pourquoi='Idée du propriétaire (04/12/2026) : un assistant par spécialité, choisi en haut de la page. '
+                  'L’Assistant QDD traite la campagne (note, contrôles, anomalies, relances, ACPR, diagnostic) ; '
+                  'l’Assistant Catalogue trouve où est une donnée (rapport et lien d’export, table, système, flux). '
+                  'Chacun connaît la mission de l’autre : une question qui relève de l’autre lui est transmise par un '
+                  'bouton, la question déjà posée, sans la retaper. Un seul moteur (garde-fous, budget, historique, '
+                  'export communs), deux profils : moins d’outils et des consignes plus courtes, donc moins de '
+                  'confusions (l’évaluation du 03/12/2026 avait donné un comptage à la place d’un rapport), un coût '
+                  'plus bas et une mesure de fiabilité par assistant.',
+         prerequis='Étape 1 faite (04/12/2026) : deux profils (consignes, outils : 16 pour l’Assistant QDD, 5 pour '
+                   'l’Assistant Catalogue), outil « orienter_vers_assistant » limité à l’autre assistant, outil hors '
+                   'profil refusé, orientation transmise à la page ; testé avec un faux client. Étape 2 : sélecteur en '
+                   'haut de la page et bouton qui transmet la question (à publier avec l’étape 1 : sans lui, l’Assistant '
+                   'QDD n’a plus le catalogue). Étape 3 : questions de référence par assistant et questions posées au '
+                   'mauvais assistant, puis évaluation en ligne.', effort='Moyen'),
     dict(id='E45', statut='Plus tard', titre='Revue de la note : points à arbitrer avec le propriétaire',
          pourquoi='Relevés pendant la revue de la note (03/12/2026, étapes 1 à 3), chiffres repris du moteur ; aucune '
                   'règle changée sans accord. 1) Plancher de tolérance : la formule donne des minimums très bas pour '
