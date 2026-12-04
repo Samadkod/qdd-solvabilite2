@@ -1,7 +1,7 @@
 """Page d'accueil « En 1 minute » : l'application et son auteur présentés à un recruteur, sans jargon.
 
 Forme reprise de la fiche de l'assistant (en-tête, blocs) et de la feuille de route (colonnes de cartes, détail au
-clic) ; chiffres lus dans le moteur ; missions du poste reprises du guide (guide_terrain.MISSIONS) ; ligne SAS
+clic) ; chiffres lus dans le moteur ; missions du métier reprises du guide (guide_terrain.MISSIONS) ; ligne SAS
 affichée seulement si un résultat d'exécution SAS est versionné (verification_sas).
 """
 from __future__ import annotations
