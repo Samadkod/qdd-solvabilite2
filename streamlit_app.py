@@ -50,7 +50,7 @@ from accueil import afficher as afficher_accueil
 from sinistres_graves import afficher as afficher_graves
 from avis_assistant import afficher_statistiques as afficher_stats_assistant
 from ressources import afficher as afficher_ressources
-from acces import PRIVEES, est_dev, visible, zone_dev
+from acces import PRIVEES, au_menu, est_dev, visible, zone_dev
 from operations_qdd.ui import afficher_diagnostic, afficher_impact, afficher_resolution, afficher_dossier
 from lignes_anomalie import afficher_lignes, afficher_regles, lignes as lignes_en_anomalie, referentiel
 from synthese import tuiles
@@ -213,7 +213,7 @@ with st.sidebar:
                   width="stretch", type="secondary", icon=":material/arrow_back:")
     rubrique = None
     for cle, (rub, titre, icone, _) in PAGES.items():
-        if (rub in DOC) != en_doc or not visible(cle):
+        if (rub in DOC) != en_doc or not au_menu(cle):
             continue
         if rub != rubrique:
             st.markdown(f'<div class="qdd-rubrique">{t(rub)}</div>', unsafe_allow_html=True)
@@ -243,7 +243,7 @@ with st.sidebar:
     zone_dev()
     comportement_interface(st.session_state.pop("_fermer_menu", False))
 
-PAGES_VISIBLES = {k: v for k, v in PAGES.items() if visible(k)}
+PAGES_VISIBLES = {k: v for k, v in PAGES.items() if au_menu(k)}
 page = st.session_state["page"]
 st.query_params["page"] = page
 if page != "catalogue":  # paramètres d'un rapport ouvert : inutiles ailleurs
@@ -517,7 +517,7 @@ def page_code() -> None:
     st.code(q.read_text(encoding="utf-8"), language="sql")
 
 
-{
+RENDUS = {
     "resolution": lambda: afficher_resolution(c, base_fictive(), {"methode_ecart": ecart, "ponderation_montant": montant}),
     "dossier": lambda: afficher_comite(c, prev, var if k == len(camps) - 1 else None) or afficher_dossier(c, prev, *_contexte(c, prev), xlsx, base_fictive(), {"methode_ecart": ecart, "ponderation_montant": montant}, ouvert=True),
     "synthese": page_synthese,
@@ -549,9 +549,11 @@ def page_code() -> None:
     "glossaire": lambda: afficher_glossaire(aller, PAGES),
     "entreprise": afficher_passage_entreprise,
     "securite": afficher_securite,
-}[page]()
+}
+RENDUS[page]()
 
-# Pied de page unique : aide, charte et auteur au même endroit (retour d'une bêta-testeuse, 04/12/2026).
+# Pied de page unique : aide, charte et auteur au même endroit (retour d'une bêta-testeuse, 04/12/2026). L'aide
+# s'ouvre dans une fenêtre par-dessus la page : on la referme et l'on retrouve son travail (retour du 06/12/2026).
 if page != "accueil":
     from pied_page import afficher as afficher_pied
-    afficher_pied(_choisir, t, PAGES_VISIBLES)
+    afficher_pied(_choisir, t, PAGES_VISIBLES, page_courante=page, rendus=RENDUS)

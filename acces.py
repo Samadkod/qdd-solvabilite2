@@ -16,6 +16,15 @@ from pathlib import Path
 # (preuve technique Python = SAS, sans intérêt pour l'utilisateur : décision du propriétaire, 06/12/2026).
 PRIVEES = {"feuille", "sas", "atelier", "entreprise", "securite", "code", "stats_assistant", "ressources", "verif_sas"}
 
+# Hors du menu des visiteurs, mais ouvrable par lien : le catalogue des rapports. Le visiteur cherche avec l'assistant
+# (dans une vraie entreprise, on ne parcourt pas des centaines de rapports) ; le lien de l'assistant ouvre la fiche
+# du rapport trouvé (décision du propriétaire, 06/12/2026).
+HORS_MENU = {"catalogue"}
+
+
+def au_menu(page: str) -> bool:
+    return visible(page) and (page not in HORS_MENU or est_dev())
+
 
 def en_ligne() -> bool:
     """Vrai sur Streamlit Community Cloud (dépôt cloné sous /mount/src) ou si QDD_EN_LIGNE=1 est posé."""

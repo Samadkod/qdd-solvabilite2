@@ -186,7 +186,8 @@ Règles absolues :
    conversation. Tu n'inventes rien de mémoire. Si aucun outil ne donne l'information, dis-le simplement.
 3. Toute question « où exporter », « quel rapport », « où trouver la liste de… » appelle d'abord chercher_rapport,
    avant toute autre consultation. Un lien vers un rapport vient uniquement de cet outil, recopié tel quel : n'en
-   fabrique jamais. Si « trouve » est vrai : donne le rapport, son chemin, le lien et les paramètres à saisir. Sinon :
+   fabrique jamais. Si « trouve » est vrai : donne le rapport, son chemin, le lien et les paramètres à saisir ; sa
+   fiche (aperçu, téléchargement) s'affiche sous ta réponse, ne recopie pas ses colonnes. Sinon :
    présente au plus 3 pistes comme « à vérifier », avec leur description, et demande laquelle convient ; si aucune ne
    correspond au sens de la question (voir « mots_non_reconnus »), dis qu'aucun rapport du catalogue ne l'exporte,
    sans donner de lien. Ne donne jamais un nombre de lignes à la place d'un rapport.
@@ -909,6 +910,10 @@ def repondre(client, messages: list, contexte: dict, compteur: dict | None = Non
                        f" · {time.perf_counter() - debut:.1f} s".replace(".", ","))
             if trace is not None and "orientation" in res:
                 trace["orientation"] = res["orientation"]
+            if trace is not None and b.name == "chercher_rapport" and res.get("resultats"):
+                # la fiche du rapport est affichée par l'application sous la réponse, sans jeton de plus
+                trace["rapport"] = {"trouve": bool(res.get("trouve")), "valeurs": res.get("valeurs", {}),
+                                    "pistes": [(x["rapport_id"], x["chemin"]) for x in res["resultats"]]}
             resultats.append({"type": "tool_result", "tool_use_id": b.id, "is_error": "erreur" in res,
                               "content": json.dumps(res, ensure_ascii=False, default=str)})
         messages.append({"role": "user", "content": resultats})
@@ -1211,6 +1216,27 @@ def _detail_consultation(x: dict) -> None:
     st.caption(":material/lock: Lecture seule : cet outil ne peut rien modifier.")
 
 
+def _fiche_dans_la_conversation(c: dict, base, m: dict, cle: str) -> None:
+    """Sous la réponse : la fiche du rapport trouvé (aperçu, téléchargement), ou les pistes à choisir si la recherche
+    n'est pas sûre. Exécutée par l'application : l'assistant n'a rien à recopier."""
+    import streamlit as st
+    from catalogue_rapports import fiche
+    r = m["rapport"]
+    choisi = m.get("rapport_choisi") or (r["pistes"][0][0] if r["trouve"] else None)
+    if choisi is None:
+        st.markdown('<div class="qdd-msg-meta">Pistes à vérifier : ouvrez celle qui correspond.</div>',
+                    unsafe_allow_html=True)
+        for i, (rid, chemin) in enumerate(r["pistes"]):
+            if st.button(chemin, key=f"assistant_piste_{cle}_{i}", icon=":material/description:", type="tertiary"):
+                m["rapport_choisi"] = rid
+                st.rerun()
+        return
+    with st.container(border=True, key=f"assistant_fiche_{cle}"):
+        st.markdown('<div class="qdd-msg-meta">Fiche du rapport · exécuté par l\'application sur la base, '
+                    'paramètres reconnus préremplis</div>', unsafe_allow_html=True)
+        fiche(c, base, choisi, r.get("valeurs"), f"assistant_fiche_{cle}", apercu=10)
+
+
 def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
     import streamlit as st
 
@@ -1366,6 +1392,8 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
                                        "(espace développement).")
                 else:
                     afficher_reponse(m["texte"])
+                if m.get("rapport"):
+                    _fiche_dans_la_conversation(c, base, m, f"{actif}_{n}")
                 if m.get("orientation"):
                     o = m["orientation"]
                     if st.button(f"Poser à l'{o['nom']}", key=f"assistant_orient_{actif}_{n}", type="primary",
@@ -1523,5 +1551,5 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
                         "consultations": trace.get("consultations", []), "reflexion": trace.get("reflexion", []),
                         "jetons": trace.get("jetons", 0), "cout": trace.get("cout", 0.0),
                         "diagnostic": profil == "qdd" and bool(st.session_state.get("assistant_diagnostic")),
-                        "orientation": trace.get("orientation")})
+                        "orientation": trace.get("orientation"), "rapport": trace.get("rapport")})
     st.rerun()

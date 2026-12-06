@@ -136,6 +136,9 @@ EN = {
     "Chaque indicateur de la campagne, avec son évolution depuis la campagne précédente.":
         "Every campaign indicator, with its change since the previous campaign.",
     "Aucun point de contrôle hors seuil.": "No control point out of threshold.",
+    "Ouvrir la page complète": "Open the full page",
+    "S'ouvre par-dessus la page : refermez pour reprendre où vous en étiez.":
+        "Opens over the page: close it to pick up where you were.",
     "Mode d'emploi": "How to use", "Guide sans jargon": "Plain-language guide",
     "Charte d'utilisation": "Terms of use", "Sécurité": "Security", "Politique de confidentialité": "Privacy policy",
     "Projet personnel de Samadou KODON · données 100 % fictives · non commercial.": "Personal project by Samadou KODON · 100% fictitious data · non-commercial.",

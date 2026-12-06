@@ -3,6 +3,9 @@
 Retour d'une bêta-testeuse (04/12/2026) : l'aide revenait à plusieurs endroits ; elle la voulait « tout en bas, avec la
 charte et les mentions ». Les pages d'aide existent déjà (guide, visite, glossaire) : le pied y mène, sans les recopier.
 Chaque phrase de la charte décrit ce que fait réellement le code (voir `tests/test_pied_page.py`).
+Retour du propriétaire (06/12/2026) : un clic sur l'aide changeait de page et l'on perdait le fil. L'aide s'ouvre
+désormais dans une fenêtre par-dessus la page (le contenu est celui de la page d'aide, sans copie) ; on la referme et
+l'on retrouve la page, ses filtres et sa saisie. Un bouton ouvre la page complète pour qui veut s'y installer.
 """
 from __future__ import annotations
 
@@ -33,8 +36,9 @@ CHARTE = (
 AUTEUR = "Projet personnel de Samadou KODON · données 100 % fictives · non commercial."
 
 
-def afficher(aller, tr=lambda x: x, pages_visibles=None) -> None:
-    """Pied de page : liens vers l'aide, charte d'utilisation dans une fenêtre, auteur."""
+def afficher(aller, tr=lambda x: x, pages_visibles=None, page_courante: str | None = None,
+             rendus: dict | None = None) -> None:
+    """Pied de page : aide en fenêtre (ou en changeant de page si `rendus` manque), charte, auteur."""
     import streamlit as st
 
     @st.dialog(tr("Charte d'utilisation"), width="large")
@@ -45,12 +49,25 @@ def afficher(aller, tr=lambda x: x, pages_visibles=None) -> None:
         st.caption(tr("Le détail technique (secrets, accès, limites) est sur la page Sécurité.")
                    + f" · [{tr('Politique de confidentialité')}]({CONFIDENTIALITE})")
 
-    liens = [l for l in LIENS if pages_visibles is None or l[0] in pages_visibles]
+    def fenetre(page: str, libelle: str) -> None:
+        @st.dialog(tr(libelle), width="large")
+        def _ouvrir() -> None:
+            st.button(tr("Ouvrir la page complète"), key=f"pied_plein_{page}", icon=":material/open_in_full:",
+                      type="tertiary", on_click=aller, args=(page,))
+            rendus[page]()
+        _ouvrir()
+
+    # La page où l'on est déjà n'a pas de lien : on y est.
+    liens = [l for l in LIENS if (pages_visibles is None or l[0] in pages_visibles) and l[0] != page_courante]
     with st.container(key="pied_page"):
         st.divider()
         cols = st.columns(len(liens) + 1, gap="small")
         for col, (page, libelle, icone) in zip(cols, liens):
-            col.button(tr(libelle), key=f"pied_{page}", type="tertiary", icon=icone, on_click=aller, args=(page,))
+            if rendus is None:
+                col.button(tr(libelle), key=f"pied_{page}", type="tertiary", icon=icone, on_click=aller, args=(page,))
+            elif col.button(tr(libelle), key=f"pied_{page}", type="tertiary", icon=icone,
+                            help=tr("S'ouvre par-dessus la page : refermez pour reprendre où vous en étiez.")):
+                fenetre(page, libelle)
         if cols[-1].button(tr("Charte d'utilisation"), key="pied_charte", type="tertiary", icon=":material/gavel:"):
             charte()
         st.caption(tr(AUTEUR))

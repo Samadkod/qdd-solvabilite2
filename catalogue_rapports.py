@@ -322,17 +322,84 @@ def _saisie(st, p: dict, defaut, cle: str):
     return st.text_input(etiquette, value=defaut or "", key=cle).strip().upper()
 
 
+LIBELLES_VALEURS = {"segment": "segment", "code_activite": "code activité", "montant": "montant minimum (€)",
+                    "classe": "classe d'actifs"}
+
+
+def fiche(c: dict, base, rapport_id: str, valeurs_initiales: dict | None, cle: str, apercu: int = 200) -> None:
+    """La fiche d'un rapport : nom, chemin, description, paramètres préremplis et modifiables, aperçu, export CSV.
+
+    Le rapport est exécuté par l'application sur la base, pas par l'assistant : l'assistant désigne le rapport et les
+    valeurs reconnues ; la fiche, l'aperçu et le fichier ne coûtent aucun jeton (retour du propriétaire, 06/12/2026).
+    En entreprise, l'équivalent est l'export du serveur de rapports par son adresse (format CSV demandé dans le lien).
+    """
+    import streamlit as st
+    from acces import est_dev
+
+    cat = catalogue(str(base))
+    if rapport_id not in set(cat["rapport_id"]):
+        st.warning(f"Rapport inconnu du catalogue : {rapport_id}.")
+        return
+    r = cat.set_index("rapport_id").loc[rapport_id]
+    st.markdown(f"#### {r['nom']}")
+    st.caption(f"{r['chemin']} · tables lues : {', '.join(r['tables'])}")
+    st.write(r["description"])
+    valeurs = {}
+    params = r["parametres"]
+    cols = st.columns(max(1, len(params)))
+    for col, p in zip(cols, params):
+        defaut = (valeurs_initiales or {}).get(p["nom"]) or (str(c["date"])[:10] if p["nom"] == "arrete" else None)
+        with col:
+            valeurs[p["nom"]] = _saisie(st, p, defaut, f"{cle}_{rapport_id}_{p['nom']}")
+    # Une valeur reconnue dans la question que ce rapport ne sait pas filtrer : on le dit, au lieu de laisser croire
+    # que le fichier est déjà filtré (ex. « dommages-ouvrage » pour un rapport sans paramètre de segment).
+    noms = {p["nom"] for p in params}
+    ignorees = {k: v for k, v in (valeurs_initiales or {}).items() if v and k not in noms and k in LIBELLES_VALEURS}
+    if ignorees:
+        st.warning("Ce rapport ne filtre pas sur : " + ", ".join(f"{LIBELLES_VALEURS[k]} = {v}"
+                                                                for k, v in ignorees.items())
+                   + ". Le fichier contient toutes les valeurs : filtrez-le après téléchargement.",
+                   icon=":material/filter_alt_off:")
+    try:
+        df = executer(base, r["requete"], valeurs)
+    except ValueError as e:
+        st.warning(str(e))
+        df = None
+    if df is not None:
+        st.caption(f"{len(df)} ligne(s) avec ces paramètres" + (f" · aperçu des {apercu} premières" if len(df) > apercu
+                                                                  else ""))
+        st.dataframe(df.head(apercu), hide_index=True, width="stretch")
+        st.download_button(f"Télécharger le fichier complet (CSV, {len(df)} lignes)",
+                           df.to_csv(index=False, sep=";").encode("utf-8-sig"),
+                           file_name=f"{rapport_id}.csv", mime="text/csv", icon=":material/download:",
+                           type="primary", key=f"{cle}_export_{rapport_id}")
+    if est_dev():
+        with st.expander("Requête du rapport (espace dev)", icon=":material/code:"):
+            st.code(r["requete"], language="sql")
+
+
 def afficher(c: dict, base) -> None:
     import streamlit as st
     from acces import est_dev
 
     cat = catalogue(str(base))
+    qp = st.query_params
+    if not est_dev():
+        # Visiteur : pas de liste à parcourir, c'est l'assistant qui trouve (retour du propriétaire, 06/12/2026).
+        # Le lien qu'il donne ouvre ici la fiche du seul rapport trouvé.
+        choisi = qp.get("rapport")
+        st.info("Les rapports se retrouvent avec l'**Assistant Catalogue** : décrivez ce que vous cherchez, il désigne "
+                "le rapport et sa fiche s'affiche dans la conversation, prête à télécharger.",
+                icon=":material/smart_toy:")
+        if choisi in set(cat["rapport_id"]):
+            fiche(c, base, choisi, {k: qp.get(k) for k in qp if k not in ("page", "rapport", "q", "lang")},
+                  "catalogue")
+        return
     st.markdown(
         f"Le serveur de rapports fictif compte **{len(cat)} rapports** rangés par dossier. Ce catalogue est construit "
         "**à partir de leurs requêtes** : les tables lues, les colonnes et les paramètres ne sont pas écrits à la main, "
         "et chaque rapport est exécuté sur la base pour prouver que son lien fonctionne. Décrivez ce que vous cherchez : "
         "la recherche ne propose **que des rapports du catalogue**, et dit « pas sûr » plutôt que de deviner.")
-    qp = st.query_params
     question = st.text_input("Que voulez-vous exporter ?", value=qp.get("q", ""), key="catalogue_q",
                              placeholder="Ex. : les sinistres déclarés en août en dommages-ouvrage")
     choisi = qp.get("rapport")
@@ -363,32 +430,8 @@ def afficher(c: dict, base) -> None:
                     st.rerun()
 
     if choisi in set(cat["rapport_id"]):
-        r = cat.set_index("rapport_id").loc[choisi]
         st.divider()
-        st.markdown(f"#### {r['nom']}")
-        st.caption(f"{r['chemin']} · tables lues : {', '.join(r['tables'])}")
-        st.write(r["description"])
-        valeurs = {}
-        params = r["parametres"]
-        cols = st.columns(max(1, len(params)))
-        for col, p in zip(cols, params):
-            defaut = qp.get(p["nom"]) or (str(c["date"])[:10] if p["nom"] == "arrete" else None)
-            with col:
-                valeurs[p["nom"]] = _saisie(st, p, defaut, f"catalogue_{choisi}_{p['nom']}")
-        try:
-            df = executer(base, r["requete"], valeurs)
-        except ValueError as e:
-            st.warning(str(e))
-            df = None
-        if df is not None:
-            st.caption(f"{len(df)} ligne(s) · lien de ce rapport avec ces paramètres : `{lien(choisi, valeurs)}`")
-            st.dataframe(df.head(200), hide_index=True, width="stretch")
-            st.download_button("Exporter (CSV)", df.to_csv(index=False, sep=";").encode("utf-8-sig"),
-                               file_name=f"{choisi}.csv", mime="text/csv", icon=":material/download:",
-                               type="primary", key=f"catalogue_export_{choisi}")
-        if est_dev():
-            with st.expander("Requête du rapport (espace dev)", icon=":material/code:"):
-                st.code(r["requete"], language="sql")
+        fiche(c, base, choisi, {k: qp.get(k) for k in qp if k not in ("page", "rapport", "q", "lang")}, "catalogue")
 
     with st.expander("Fiabilité mesurée de la recherche", icon=":material/verified:"):
         st.markdown(

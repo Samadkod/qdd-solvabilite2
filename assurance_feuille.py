@@ -145,6 +145,25 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F67', statut='Fait', titre='Aide du pied de page dans une fenêtre, sans quitter la page en cours',
+         pourquoi='Retour du propriétaire (06/12/2026) : un clic sur Mode d’emploi, Guide ou Glossaire en pied de '
+                  'page envoyait sur une autre page, et l’on perdait ce que l’on faisait (filtres, défilement). '
+                  'L’aide s’ouvre maintenant par-dessus la page ; un bouton « Ouvrir la page complète » reste '
+                  'disponible ; le lien vers la page où l’on se trouve n’est plus proposé.',
+         prerequis='tests/test_pied_page.py (fenêtre ouverte, page en cours inchangée, sur trois pages).',
+         effort='—'),
+    dict(id='F66', statut='Fait', titre='Catalogue des rapports retiré du menu des visiteurs ; la fiche du rapport '
+                                        's’affiche dans la conversation',
+         pourquoi='Décision du propriétaire (06/12/2026) : dans une entreprise, on cherche un rapport en le '
+                  'demandant à l’Assistant Catalogue, pas en parcourant une liste. Sous la réponse, la fiche du '
+                  'rapport trouvé : paramètres reconnus préremplis et modifiables, aperçu des 10 premières lignes, '
+                  'fichier complet à télécharger. Le rapport est exécuté par l’application sur la base, sans jeton : '
+                  'l’IA ne recopie pas les lignes, ce qui tient même pour un gros volume. Si la recherche hésite, '
+                  'les pistes sont proposées en boutons. Une valeur de la question que le rapport ne sait pas filtrer '
+                  '(ex. segment pour SIN-01) est signalée au lieu de laisser croire le fichier filtré. Le lien venu '
+                  'de l’assistant ouvre la fiche seule ; la page complète reste dans l’espace développement.',
+         prerequis='tests/test_catalogue_prive.py (menu, lien, fiche dans la conversation, pistes, trace de l’outil, '
+                   'valeur non filtrable).', effort='—'),
     dict(id='F65', statut='Fait', titre='En ligne, un code d’accès absent ferme les pages privées ; Vérification SAS devient privée',
          pourquoi='Incident du 06/12/2026 : les secrets Streamlit ont été vidés (cause non établie : rien dans le '
                   'code ni le dépôt). Sans CODE_DEV, l’application ouvrait toutes les pages privées aux visiteurs '

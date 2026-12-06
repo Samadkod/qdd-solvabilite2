@@ -44,8 +44,9 @@ def test_libelles_traduits():
     assert "Charte d'utilisation" in EN and pied_page.AUTEUR in EN
 
 
-@pytest.mark.parametrize("page", ["synthese", "assistant", "glossaire"])
-def test_pied_present_et_cliquable(page):
+@pytest.mark.parametrize("page", ["synthese", "assistant", "controles"])
+def test_aide_en_fenetre_sans_quitter_la_page(page):
+    """Retour du 06/12/2026 : l'aide s'ouvre par-dessus la page ; la page complète reste à un clic."""
     pytest.importorskip("streamlit")
     from streamlit.testing.v1 import AppTest
     at = AppTest.from_file(str(RACINE / "streamlit_app.py"), default_timeout=300)
@@ -53,8 +54,21 @@ def test_pied_present_et_cliquable(page):
     at.run()
     cles = {b.key for b in at.button}
     assert {"pied_visite", "pied_glossaire", "pied_charte"} <= cles
-    at.button(key="pied_visite").click().run()
-    assert not at.exception and at.session_state["page"] == "visite"
+    at.button(key="pied_glossaire").click().run()
+    assert not at.exception and at.session_state["page"] == page  # on n'a pas quitté la page
+    assert any(t.label == "Chercher un mot" for t in at.text_input)  # le glossaire est ouvert dans la fenêtre
+    at.button(key="pied_plein_glossaire").click().run()
+    assert not at.exception and at.session_state["page"] == "glossaire"
+
+
+def test_pas_de_lien_vers_la_page_ou_l_on_est():
+    pytest.importorskip("streamlit")
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(str(RACINE / "streamlit_app.py"), default_timeout=300)
+    at.session_state["page"] = "glossaire"
+    at.run()
+    cles = {b.key for b in at.button}
+    assert "pied_glossaire" not in cles and "pied_visite" in cles and not at.exception
 
 
 def test_cartes_de_selection_des_assistants():
