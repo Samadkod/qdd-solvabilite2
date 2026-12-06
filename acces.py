@@ -1,16 +1,25 @@
 """Espace développement : les pages et détails propres au développement du projet sont cachés aux visiteurs.
 
 Le propriétaire met CODE_DEV dans les secrets Streamlit ; il le saisit en bas du menu pour tout voir, le temps de la
-visite. Sans CODE_DEV configuré (poste de développement, tests), tout est visible. Limite : le dépôt du code est
-public, ceci cache aux visiteurs, pas à qui lit le code.
+visite. Sans CODE_DEV configuré sur un poste de développement ou dans les tests, tout est visible. En ligne, c'est
+l'inverse (incident du 06/12/2026 : les secrets Streamlit ont été vidés et toutes les pages privées se sont
+ouvertes aux visiteurs) : sans CODE_DEV, les pages privées restent cachées et le menu dit quel secret manque.
+Limite : le dépôt du code est public, ceci cache aux visiteurs, pas à qui lit le code.
 """
 from __future__ import annotations
 
 import hmac
 import os
+from pathlib import Path
 
-# Feuille de route, Se former (SAS pratique, Atelier QDD), Technique (mise en place, sécurité, code).
-PRIVEES = {"feuille", "sas", "atelier", "entreprise", "securite", "code", "stats_assistant", "ressources"}
+# Feuille de route, Se former (SAS pratique, Atelier QDD), Technique (mise en place, sécurité, code), Vérification SAS
+# (preuve technique Python = SAS, sans intérêt pour l'utilisateur : décision du propriétaire, 06/12/2026).
+PRIVEES = {"feuille", "sas", "atelier", "entreprise", "securite", "code", "stats_assistant", "ressources", "verif_sas"}
+
+
+def en_ligne() -> bool:
+    """Vrai sur Streamlit Community Cloud (dépôt cloné sous /mount/src) ou si QDD_EN_LIGNE=1 est posé."""
+    return os.environ.get("QDD_EN_LIGNE") == "1" or Path(__file__).resolve().as_posix().startswith("/mount/src/")
 
 
 def code_dev() -> str | None:
@@ -24,7 +33,9 @@ def code_dev() -> str | None:
 
 def est_dev() -> bool:
     import streamlit as st
-    return code_dev() is None or bool(st.session_state.get("_espace_dev"))
+    if code_dev() is None:
+        return not en_ligne()  # en ligne, un code absent ferme les pages privées au lieu de les ouvrir
+    return bool(st.session_state.get("_espace_dev"))
 
 
 def visible(page: str) -> bool:
@@ -40,6 +51,11 @@ def zone_dev() -> None:
     """En bas du menu : saisie discrète du code, ou sortie de l'espace développement."""
     import streamlit as st
     if code_dev() is None:
+        if en_ligne():
+            with st.popover("Espace développement", icon=":material/lock:", type="tertiary"):
+                st.warning("Code d'accès non configuré sur ce site : les pages privées restent cachées. "
+                           "Ajoutez CODE_DEV dans les secrets Streamlit (Settings → Secrets).",
+                           icon=":material/key_off:")
         return
     if st.session_state.get("_espace_dev"):
         if st.button("Quitter l'espace développement", icon=":material/lock:", type="tertiary", key="dev_quitter"):

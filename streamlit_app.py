@@ -291,7 +291,7 @@ def page_synthese() -> None:
     if prev is not None:
         avant = camps[k - 2] if k >= 2 else None
         precedentes = tuiles(prev, avant, *_contexte(prev, avant))
-    afficher_synthese(c, prev, xlsx, aller, lig, vol, exe, precedentes, base=base_fictive(), methode={"methode_ecart": ecart, "ponderation_montant": montant}, var=var if k == len(camps) - 1 else None)
+    afficher_synthese(c, prev, xlsx, aller, lig, vol, exe, precedentes, base=base_fictive(), methode={"methode_ecart": ecart, "ponderation_montant": montant})
 
 
 def page_chargement() -> None:

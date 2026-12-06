@@ -145,25 +145,30 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
-    dict(id='F64', statut='Fait', titre='Synthèse en trois questions : est-on bon ? qu’est-ce qui ne va pas ? que faire ?',
-         pourquoi='Retour d’une bêta-testeuse (« beaucoup d’infos mais pas clair », « plus aéré ») puis du '
-                  'propriétaire (04/12/2026), qui n’était pas convaincu par une première version AIDA : les mêmes '
-                  'faits y revenaient trois fois (verdict, 4 tuiles, cartes de gain), « 5 contrôles bloquants » et '
-                  '« 5 anomalies graves » se confondaient, chaque carte proposait deux hypothèses. Public visé : '
-                  'l’équipe actuariat et son manager. La page répond maintenant, dans l’ordre, aux questions d’un '
-                  'manager : 1) est-on bon ? la note, l’objectif, une phrase, et pourquoi elle a bougé depuis N-1 '
-                  '(les deux étapes de la variation qui pèsent le plus) ; 2) qu’est-ce qui ne va pas ? les données '
-                  'critiques hors tolérance et les QRT non conformes, chacun avec les points en cause ; 3) que '
-                  'faire, qui, pour quand ? un seul plan, action par action (responsable, échéance du registre, '
-                  'effet sur la note et sur le statut des données), et le résultat une fois tout fait '
-                  '(97,49 % → 99,30 %, 0 donnée hors tolérance). Règle écrite du plan (gain.plan_prioritaire) : '
-                  'pour chaque point en cause, l’action la plus légère qui le rend conforme ; recalcul cumulé par le '
-                  'moteur, sur une copie. Les autres points à suivre sont comptés sur une ligne et renvoient à la '
-                  'page Relances. Tout le reste (indicateurs, points hors seuil, Pareto et diagnostic, exports et '
-                  'dossier de preuves) est rangé dans un seul « Détail » à onglets : rien n’est retiré.',
-         prerequis='tests/test_synthese_aida.py (ordre, verdict, problèmes, plan égal au moteur, hors plan, détail) '
-                   'et tests/test_gain.py (plan prioritaire : 3 actions, gains par étape qui s’additionnent).',
+    dict(id='F65', statut='Fait', titre='En ligne, un code d’accès absent ferme les pages privées ; Vérification SAS devient privée',
+         pourquoi='Incident du 06/12/2026 : les secrets Streamlit ont été vidés (cause non établie : rien dans le '
+                  'code ni le dépôt). Sans CODE_DEV, l’application ouvrait toutes les pages privées aux visiteurs '
+                  '(Feuille de route, Ressources, Statistiques, paramètres de la méthode). Désormais, en ligne '
+                  '(Streamlit Community Cloud), un code absent les garde cachées et le menu « Espace développement » '
+                  'dit quel secret manque ; sur un poste de développement et dans les tests, rien ne change. '
+                  'Vérification SAS rejoint les pages privées (décision du propriétaire : preuve technique, sans '
+                  'intérêt pour l’utilisateur). Sauvegarde des secrets : dans un gestionnaire de mots de passe du '
+                  'propriétaire, jamais dans l’application ni dans le dépôt.',
+         prerequis='tests/test_acces.py (en ligne sans code : pages privées cachées, message dans le menu).',
          effort='—'),
+    dict(id='F64', statut='Fait', titre='Plan d’action prioritaire en haut de la page Relances ; Synthèse inchangée',
+         pourquoi='Retour d’une bêta-testeuse (« beaucoup d’infos mais pas clair ») puis du propriétaire '
+                  '(04-06/12/2026). Deux refontes de la Synthèse ont été essayées puis écartées (ordre AIDA, puis '
+                  '« trois questions » avec un plan d’action) : l’application n’est pas un produit à vendre, une '
+                  'synthèse de pilotage n’a pas à porter autant de texte, et le plan d’action a sa place là où l’on '
+                  'décide qui relancer. La Synthèse reste la version publiée (points critiques hors seuil visibles). '
+                  'La page Relances commence par « Par où commencer » : pour chaque donnée critique hors tolérance, '
+                  'l’action la plus légère qui rend ses contrôles conformes (gain.plan_prioritaire : refaire s’il '
+                  'suffit, sinon corriger ; recalcul cumulé par le moteur sur une copie), son responsable, '
+                  'l’échéance du registre et son effet (97,49 % → 99,30 %, 0 donnée hors tolérance), puis les QRT '
+                  'à rectifier ; les autres points restent listés par responsable.',
+         prerequis='tests/test_plan_action.py et tests/test_gain.py (plan prioritaire : 3 actions, gains par étape '
+                   'qui s’additionnent).', effort='—'),
     dict(id='F63', statut='Fait', titre='Palette B : bleu nuit, fond blanc cassé, accent sarcelle',
          pourquoi='Retour « trop bleu » d’une bêta-testeuse (04/12/2026) : quatre palettes comparées en images, B '
                   'choisie par le propriétaire le 05/12/2026. Bleu nuit gardé pour le menu (confiance, sérieux), '
@@ -190,7 +195,7 @@ EXTENSIONS = [
                    'sélection.', effort='—'),
     dict(id='E48', statut='En attente de décision', titre='Retours bêta-testeuse, suite : mesure d’usage, profil de l’assistant',
          pourquoi='Mêmes retours (04/12/2026), public cible fixé par le propriétaire : équipe actuariat et manager. '
-                  '1) Synthèse : fait, en trois questions (F64). '
+                  '1) Synthèse : gardée ; plan d’action déplacé sur Relances (F64). '
                   '2) « Trop '
                   'bleu » : fait, palette B (F63). 3) '
                   'Mesure d’usage sans cookie ni donnée personnelle : pages vues (nom de page, heure, langue) dans '

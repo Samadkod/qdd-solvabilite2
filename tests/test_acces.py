@@ -73,3 +73,18 @@ def test_requetes_sql_des_regles_reservees_au_developpement(monkeypatch):
     visiteur = titres(_ouvrir(monkeypatch, "secret-test", page="regles"))
     assert not {"Requête SQL du contrôle", "Requête SQL des lignes en anomalie"} & visiteur
     assert "Requête SQL du contrôle" in titres(_ouvrir(monkeypatch, "secret-test", page="regles", dev=True))
+
+
+def test_en_ligne_sans_code_les_pages_privees_restent_cachees(monkeypatch):
+    """Incident du 06/12/2026 : secrets vidés, tout s'était ouvert. En ligne, un code absent ferme au lieu d'ouvrir."""
+    monkeypatch.setenv("QDD_EN_LIGNE", "1")
+    at = _ouvrir(monkeypatch, None)
+    cles = {b.key for b in at.sidebar.button if b.key}
+    assert not any(f"menu_{p}" in cles for p in PRIVEES) and "menu_synthese" in cles
+    assert not any("Paramètres de la méthode" in e.label for e in at.sidebar.expander)
+    assert any("CODE_DEV" in w.value for w in at.sidebar.warning)  # le menu dit quel secret manque
+    assert _ouvrir(monkeypatch, None, page="feuille").session_state["page"] == "synthese"
+
+
+def test_verification_sas_reservee_au_developpement():
+    assert "verif_sas" in PRIVEES

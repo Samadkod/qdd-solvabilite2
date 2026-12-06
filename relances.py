@@ -125,6 +125,9 @@ def afficher(c: dict) -> None:
         st.success("Rien à relancer : aucune anomalie ouverte ni aucun contrôle en retard sur cette campagne.")
         return
     syn = synthese(df)
+    from plan_action import afficher as afficher_plan
+    afficher_plan(c, df)
+    st.markdown("#### Tous les points à relancer, par responsable")
     tuiles = [("Responsables à relancer", syn["responsable"].nunique(), ""),
               ("Échéances dépassées", int((df["urgence"] == DEPASSEE).sum()), "Anomalies, à la date d'arrêté."),
               ("Contrôles à refaire", int((df["urgence"] == RETARD).sum()), "Points de contrôle non refaits dans "
