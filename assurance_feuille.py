@@ -145,6 +145,15 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F68', statut='Fait', titre='Après une mise à jour en ligne, tout le code est relu ensemble',
+         pourquoi='Incident du 06/12/2026, juste après la publication de F66-F67 : le serveur en ligne a relu la page '
+                  'principale mais gardé l’ancien module d’accès en mémoire ; ImportError pour tous les visiteurs '
+                  'jusqu’au « Reboot app ». Désormais, en tête de chaque exécution, si un fichier du projet a changé '
+                  'depuis son chargement (ou depuis le démarrage du serveur), tous les modules du projet sont relus et '
+                  'les caches vidés. Le code publié n’était pas en cause (au_menu était bien dans acces.py).',
+         prerequis='tests/test_rechargement.py ; épreuve sur un vrai serveur Streamlit : incident reproduit sans la '
+                   'protection, page affichée avec. Le premier déploiement qui l’apporte peut encore demander un '
+                   '« Reboot app » (l’ancien serveur ne la connaît pas).', effort='—'),
     dict(id='F67', statut='Fait', titre='Aide du pied de page dans une fenêtre, sans quitter la page en cours',
          pourquoi='Retour du propriétaire (06/12/2026) : un clic sur Mode d’emploi, Guide ou Glossaire en pied de '
                   'page envoyait sur une autre page, et l’on perdait ce que l’on faisait (filtres, défilement). '

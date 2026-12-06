@@ -18,6 +18,12 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+# Après une mise à jour en ligne, recharger tout le code du projet plutôt qu'un mélange ancien / nouveau
+# (incident du 06/12/2026 : ImportError sur au_menu jusqu'au redémarrage de l'application).
+from rechargement import recharger_si_mis_a_jour
+
+recharger_si_mis_a_jour()
+
 from qdd_s2.campagne import Config, lancer_campagnes
 from qdd_s2.document_cadre import document_cadre
 from qdd_s2.niveau2 import niveau2_par_campagne
