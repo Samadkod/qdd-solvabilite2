@@ -15,6 +15,7 @@ import pandas as pd
 import streamlit as st
 
 from explications import ETAPES_EN_CLAIR, afficher_d_ou_sortent
+from noms_clair import segment
 
 DATE_PRISE_DE_POSTE = dt.date(2026, 11, 6)  # valeur par défaut, modifiable dans l'onglet
 
@@ -322,7 +323,7 @@ def _chiffres(c: dict, var: pd.DataFrame | None) -> None:
         "les chiffres des états officiels aux outils internes. Elles sont jugées en oui / non et ne comptent "
         "pas dans la note, pour qu'un bon résultat ici ne masque pas un problème sur une donnée.")
     for r in ko.itertuples():
-        st.markdown(f"- :red[:material/cancel:] « {r.libelle} » ({r.maille}) : {_p(r.resultat)} de concordance pour {_p(r.seuil)} exigé.")
+        st.markdown(f"- :red[:material/cancel:] « {r.libelle} » ({segment(r.maille)}) : {_p(r.resultat)} de concordance pour {_p(r.seuil)} exigé.")
 
     st.subheader("Les problèmes en cours (anomalies)")
     reg = c["registre"]

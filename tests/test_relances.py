@@ -33,7 +33,7 @@ def test_message_complet_et_chiffres_du_moteur(n):
     df = relances(n)
     m = message("Contrôle de gestion", df, "N", n["date"])
     assert m.startswith("Objet : Qualité des données – campagne N (arrêté du 30/09/2026)")
-    assert "R04 · RC_DECENNALE" in m and "94,59 %" in m and "99,32 %" in m and "Bloquant" in m
+    assert "R04 · RC décennale" in m and "94,59 %" in m and "99,32 %" in m and "Bloquant" in m
     assert "ANO-2026-008" in m and "ANO-2026-007" in m and "Contrôles à refaire (3)" in m
     assert "Atelier de résolution" in m and "Direction sinistres" not in m  # uniquement ses points
     tout = tous_les_messages(df, "N", n["date"])

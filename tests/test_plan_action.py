@@ -26,13 +26,13 @@ def test_plan_en_tete_de_relances(at):
     assert not at.exception
     texte = _texte(at)
     assert texte.index("Par où commencer · 4 action(s)") < texte.index("Tous les points à relancer, par responsable")
-    attendus = ["Corriger les lignes, puis refaire le contrôle R03 · RC_DECENNALE",
+    attendus = ["Corriger les lignes, puis refaire le contrôle R03 · RC décennale",
                 "Actuariat dépassée depuis le 30/05/2026 +1,06 pt",
-                "Refaire le contrôle R04 · RC_DECENNALE", "Contrôle de gestion avant le 30/10/2026 +0,44 pt",
+                "Refaire le contrôle R04 · RC décennale", "Contrôle de gestion avant le 30/10/2026 +0,44 pt",
                 "Provisions sinistres RC décennale → Conforme",
                 "Direction sinistres dépassée depuis le 30/07/2026 +0,31 pt",
                 "Date de survenance des sinistres → Conforme",
-                "Rectifier l'état avant son envoi Q02 · DOMMAGES_OUVRAGE", "Équipe QDD avant le 30/10/2026"]
+                "Rectifier l'état avant son envoi Q02 · Dommages-ouvrage", "Équipe QDD avant le 30/10/2026"]
     positions = [texte.index(x) for x in attendus]
     assert positions == sorted(positions)
     assert "note 97,49 % → 99,30 % · 0 donnée critique hors tolérance · QRT 11/11 conformes" in texte

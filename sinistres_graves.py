@@ -18,11 +18,12 @@ import duckdb
 import pandas as pd
 
 from lignes_anomalie import lignes
+from noms_clair import SEGMENTS as SEGMENTS_CLAIRS
 
 SEUIL_DEFAUT = 500_000.0
 CONTROLES = ["C04", "C05", "C06", "C07"]  # contrôles de l'application qui portent sur un sinistre
 ANOMALIE = "Anomalie"
-SEGMENTS = {"RC_DECENNALE": "RC décennale", "DOMMAGES_OUVRAGE": "Dommages-ouvrage", "AUTO_FLOTTE": "Flottes auto"}
+SEGMENTS = {k: v for k, v in SEGMENTS_CLAIRS.items() if k not in ("ACTIONS", "OBLIGATIONS")}  # segments d'assurance
 
 
 def _graves(con, arrete: str, seuil: float) -> pd.DataFrame:

@@ -10,6 +10,7 @@ from html import escape
 
 import pandas as pd
 
+from noms_clair import point
 from synthese import COULEURS
 
 STATUT_TON = {"Conforme": "vert", "À corriger": "orange", "Bloquant": "rouge"}
@@ -82,7 +83,7 @@ def afficher(c: dict, df_relances: pd.DataFrame) -> None:
         rangs.append(
             f'<div class="qdd-plan-ligne"><div class="qdd-plan-n">{n}</div>'
             f'<div class="qdd-plan-quoi"><b>{escape(r["action"])}</b>'
-            f'<span>{escape(r["point"].replace("|", " · "))} · {escape(str(r["libelle"]))}</span></div>'
+            f'<span>{escape(point(r["point"]))} · {escape(str(r["libelle"]))}</span></div>'
             f'<div class="qdd-plan-qui">{escape(str(r["responsable"]))}'
             f'<span style="color:{COULEURS[ton]}">{escape(ech_txt)}</span></div>'
             f'<div class="qdd-plan-effet">{effet}</div></div>')
@@ -94,7 +95,7 @@ def afficher(c: dict, df_relances: pd.DataFrame) -> None:
     st.markdown(f'<div class="qdd-plan">{"".join(rangs)}<div class="qdd-plan-bilan">{resultat}</div></div>',
                 unsafe_allow_html=True)
     # Les points hors plan restent à relancer : ils sont listés juste dessous, par responsable.
-    couverts = {r["point"].replace("|", " · ") for r in lignes}
+    couverts = {point(r["point"]) for r in lignes}
     if len(df_relances):
         cle = df_relances.apply(lambda r: r["objet"] if str(r["nature"]).startswith("Anomalie") else r["reference"],
                                 axis=1)

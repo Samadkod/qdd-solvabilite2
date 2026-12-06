@@ -25,6 +25,8 @@ from urllib.parse import urlencode
 
 import pandas as pd
 
+from noms_clair import segment
+
 RACINE = Path(__file__).resolve().parent
 SOURCE = RACINE / "referentiels" / "rapports_fictifs.csv"
 QUESTIONS = RACINE / "referentiels" / "questions_rapports.csv"
@@ -314,7 +316,7 @@ def _saisie(st, p: dict, defaut, cle: str):
     if t in CHOIX:
         options = CHOIX[t]
         i = options.index(defaut) if defaut in options else 0
-        return st.selectbox(etiquette, options, index=i, key=cle, format_func=lambda x: x or "Tous")
+        return st.selectbox(etiquette, options, index=i, key=cle, format_func=lambda x: segment(x) if x else "Tous")
     if t == "date":
         return str(st.date_input(etiquette, value=pd.Timestamp(defaut or "2026-09-30").date(), key=cle))
     if t == "nombre":
@@ -356,7 +358,7 @@ def fiche(c: dict, base, rapport_id: str, valeurs_initiales: dict | None, cle: s
     noms = {p["nom"] for p in params}
     ignorees = {k: v for k, v in (valeurs_initiales or {}).items() if v and k not in noms and k in LIBELLES_VALEURS}
     if ignorees:
-        st.warning("Ce rapport ne filtre pas sur : " + ", ".join(f"{LIBELLES_VALEURS[k]} = {v}"
+        st.warning("Ce rapport ne filtre pas sur : " + ", ".join(f"{LIBELLES_VALEURS[k]} = {segment(v)}"
                                                                 for k, v in ignorees.items())
                    + ". Le fichier contient toutes les valeurs : filtrez-le après téléchargement.",
                    icon=":material/filter_alt_off:")

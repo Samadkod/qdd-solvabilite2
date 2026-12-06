@@ -31,7 +31,7 @@ def test_dossier_comite_chiffres_du_moteur(camps):
                     "**Note QDD : 97,49 %** pour un objectif de 97,10 %", "Campagne précédente (N-1) : 98,79 %",
                     "hors tolérance : 2 sur 8", "Restitutions QRT conformes : 10 sur 11", "couvertes : 33 sur 33",
                     "Anomalies ouvertes : 7**, dont 5 de gravité haute", "3 à échéance dépassée",
-                    "| Antériorité des contrôles | -0,59 pt |", "Q02 · DOMMAGES_OUVRAGE", "ANO-2026-010",
+                    "| Antériorité des contrôles | -0,59 pt |", "Q02 · Dommages-ouvrage", "ANO-2026-010",
                     "## 9. Décisions du comité", "données fictives"):
         assert attendu in md, attendu
     assert "conforme ACPR" not in md
@@ -44,8 +44,8 @@ def test_points_a_arbitrer_par_regles(camps):
     assert texte.count("Plan de correction") == 2  # les 2 données critiques hors tolérance
     assert pts[0].startswith("Plan de correction pour **Provisions sinistres RC décennale** (Bloquant")
     assert "1 période de retard" in texte and "période(s)" not in texte
-    for attendu in ("Provisions sinistres RC décennale", "Date de survenance", "Q02 · DOMMAGES_OUVRAGE",
-                    "C07 · TOUS", "R04 · RC_DECENNALE", "Placements obligations"):
+    for attendu in ("Provisions sinistres RC décennale", "Date de survenance", "Q02 · Dommages-ouvrage",
+                    "C07 · Transverse", "R04 · RC décennale", "Placements obligations"):
         assert attendu in texte, attendu
     assert "zones de risque" not in texte  # toutes couvertes depuis R07 à C12 : rien à arbitrer
 

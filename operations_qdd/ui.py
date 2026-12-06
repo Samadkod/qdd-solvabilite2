@@ -10,6 +10,7 @@ from .correction import (ESSAIS_VALIDABLES, REGLES, candidats, declarer, fiches_
                          modele_corrections, rejouer, valider)
 from .evidence import completude, dossier_zip, json_bytes
 from explications import MODALITES
+from noms_clair import point
 from statuts import tableau
 from langue import t as tr
 
@@ -37,9 +38,11 @@ def afficher_diagnostic(c, prev, lignes, aller):
         if df.empty:
             st.success('Aucun écart ni contrôle non réalisé dans les résultats retenus.')
             return
-        st.dataframe(df[['Point', 'Donnée', 'Priorité de revue', 'Constat', 'Écart récurrent']],
+        st.dataframe(df[['Point', 'Donnée', 'Priorité de revue', 'Constat', 'Écart récurrent']]
+                     .assign(Point=df.Point.map(point),
+                             Donnée=df['Donnée'].map(c['donnees'].set_index('donnee_id')['libelle'].to_dict()).fillna(df['Donnée'])),
                      hide_index=True, width='stretch')
-        pid = st.selectbox('Point à expliquer', df.Point.tolist(), key='diagnostic_point')
+        pid = st.selectbox('Point à expliquer', df.Point.tolist(), format_func=point, key='diagnostic_point')
         row = df.set_index('Point').loc[pid]
         st.markdown(f'**Constat vérifié** — {row["Constat"]}')
         st.write('Règle :', row['Règle'])
@@ -72,14 +75,17 @@ def afficher_impact(c):
     mode = st.radio('Point de départ', ['Donnée', 'Point de contrôle', 'Flux'], horizontal=True, key='impact_mode')
     ids = c['donnees'].donnee_id.tolist()
     if mode == 'Point de contrôle':
-        pid = st.selectbox('Point de contrôle source', c['controles'].controle_id.tolist(), key='impact_pid')
+        pid = st.selectbox('Point de contrôle source', c['controles'].controle_id.tolist(), format_func=point,
+                           key='impact_pid')
         ids = c['controles'].loc[c['controles'].controle_id == pid, 'donnee_id'].unique().tolist()
     elif mode == 'Flux':
         fid = st.selectbox('Flux source', sorted(c['couverture'].flux_id.unique()), key='impact_flux')
         ids = c['couverture'].loc[c['couverture'].flux_id == fid, 'donnee_id'].unique().tolist()
         st.caption(f'{len(ids)} donnée(s) liée(s) à ce flux dans le référentiel.')
     initial = st.session_state.get('impact_donnee')
-    did = st.selectbox('Donnée à analyser', ids, index=ids.index(initial) if initial in ids else 0, key=f'impact_did_{mode}')
+    noms = c['donnees'].set_index('donnee_id')['libelle'].to_dict()
+    did = st.selectbox('Donnée à analyser', ids, index=ids.index(initial) if initial in ids else 0,
+                       format_func=lambda d: noms.get(d, d), key=f'impact_did_{mode}')
     im = impact(c, did)
     d = im['donnee']
     st.markdown(f'**{d["libelle"]}** · propriétaire : {d["proprietaire"]}')
@@ -91,7 +97,8 @@ def afficher_impact(c):
                  column_config={'ordre': 'Ordre', 'flux_id': 'Flux', 'systeme_source': 'Source', 'systeme_cible': 'Cible',
                                 'traitement': 'Traitement', 'mode': 'Mode', 'couvert': 'Contrôlé', 'controles': 'Contrôles'})
     st.markdown('**Contrôles associés à cette donnée**')
-    tableau(im['controles'][['controle_id', 'etape', 'responsable', 'resultat', 'seuil', 'statut', 'realise_campagne']],
+    tableau(im['controles'][['controle_id', 'etape', 'responsable', 'resultat', 'seuil', 'statut', 'realise_campagne']]
+            .assign(controle_id=lambda d: d['controle_id'].map(point)),
             formats={'resultat': _pct, 'seuil': _pct}, hide_index=True, width='stretch',
             column_config={'controle_id': 'Point de contrôle', 'etape': 'Étape', 'responsable': 'Responsable',
                            'resultat': 'Résultat', 'seuil': 'Seuil', 'realise_campagne': 'Réalisé ce trimestre'})

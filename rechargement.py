@@ -9,16 +9,38 @@ l'ancien et le nouveau code. Les bibliothèques installées ne sont jamais touch
 """
 from __future__ import annotations
 
+import os
 import sys
 import time
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent
 _vus: dict[str, float] = {}
-# Ce module est importé en tout premier : un fichier du projet modifié après cet instant a pu être chargé avant sa
-# modification. Sans ce repère, une mise à jour arrivée entre la 1re et la 2e exécution passait inaperçue (vérifié sur
-# un vrai serveur le 06/12/2026).
-DEPART = time.time()
+
+
+def _demarrage_du_processus() -> float:
+    """Heure de démarrage du serveur : un fichier du projet modifié après elle a pu être chargé avant sa modification.
+    L'heure du premier import de ce module ne suffit pas : sur un serveur lancé avant l'arrivée de ce module, les
+    modules déjà chargés passaient inaperçus (vérifié le 06/12/2026). Linux (Streamlit Cloud) : /proc ; ailleurs,
+    repli sur l'heure d'import."""
+    try:
+        return _depuis_proc()
+    except (OSError, ValueError, IndexError):
+        return time.time()
+
+
+def _depuis_proc() -> float:
+    with open("/proc/stat", encoding="ascii") as f:
+        boot = next(float(l.split()[1]) for l in f if l.startswith("btime "))
+    with open(f"/proc/{os.getpid()}/stat", encoding="ascii") as f:
+        champs = f.read().rsplit(")", 1)[1].split()
+    return boot + int(champs[19]) / os.sysconf("SC_CLK_TCK")
+
+
+# Marge : l'heure de démarrage du système est donnée à la seconde près (arrondie vers le bas) ; sans marge, un fichier
+# écrit juste avant le lancement passait pour modifié après (vu le 06/12/2026 : relecture en plein test).
+MARGE = 2.0
+DEPART = _demarrage_du_processus() + MARGE
 
 
 def _fichier_du_projet(module, racine: Path) -> Path | None:
@@ -71,7 +93,10 @@ def purger(racine: Path = RACINE, vus: dict[str, float] | None = None, depart: f
 
 
 def recharger_si_mis_a_jour() -> bool:
-    """À appeler en tête de l'application, avant les imports du projet."""
+    """À appeler en tête de l'application, avant les imports du projet. Sans effet pendant les tests automatiques :
+    une relecture y effacerait les fonctions remplacées par les tests (monkeypatch)."""
+    if os.environ.get("PYTEST_CURRENT_TEST"):
+        return False
     retires = purger()
     if retires:
         import streamlit as st

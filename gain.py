@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import pandas as pd
 
+from noms_clair import point as point_clair
 from qdd_s2.moteur import evaluer
 
 STATUTS = {"vert": "Conforme", "orange": "À corriger", "rouge": "Bloquant"}
@@ -194,7 +195,7 @@ def afficher(c: dict, params) -> None:
     a.metric("Note actuelle", _pct(sim["note_avant"].iloc[0]), help=f"Objectif {_pct(sim['objectif'].iloc[0])}",
              border=True)
     if meilleur is not None:
-        b.metric("Meilleure correction", meilleur["point"].replace("|", " · "),
+        b.metric("Meilleure correction", point_clair(meilleur["point"]),
                  f"{meilleur['gain_points']:+.2f} pt".replace(".", ","), border=True, help=meilleur["hypothese"])
     d.metric("Corrections sans effet sur la note", int(sans["point"].nunique()), border=True,
              help="Données non critiques ou restitutions QRT (hors note) : à corriger quand même, mais elles ne "
@@ -216,7 +217,7 @@ def afficher(c: dict, params) -> None:
     st.markdown("**Point par point**")
     voir_tout = st.toggle("Afficher aussi les corrections sans effet sur la note", key="gain_tout")
     sim = sim if voir_tout else utiles
-    vue = sim.assign(point=sim["point"].str.replace("|", " · ", regex=False),
+    vue = sim.assign(point=sim["point"].map(point_clair),
                      note_apres=sim["note_apres"].map(_pct),
                      gain=sim["gain_points"].map(lambda g: f"{g:+.2f} pt".replace(".", ",")),
                      donnee_statut=sim["statut_donnee_avant"] + " → " + sim["statut_donnee_apres"],

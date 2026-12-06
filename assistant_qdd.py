@@ -64,8 +64,9 @@ Règles absolues :
    Ne compte jamais toi-même les éléments d'une liste : reprends les totaux donnés par l'outil (« nombre »,
    « totaux »). Un point de contrôle est un contrôle sur un segment : ne confonds pas points et contrôles.
 2. Après les chiffres, indique la page de l'application où les vérifier (Synthèse, Note & données, Contrôles,
-   Anomalies, Lignes en anomalie, Règles de contrôle, Lignage & dictionnaire, Catalogue des rapports, Dossier de
-   campagne).
+   Anomalies, Lignes en anomalie, Règles de contrôle, Lignage & dictionnaire, Dossier de campagne).
+   Écris les segments en clair (RC décennale, Dommages-ouvrage, Flottes auto) ; le code (RC_DECENNALE) ne sert que
+   dans un identifiant ou une requête.
 3. Tu ne déclares jamais le dispositif « conforme ACPR » : c'est un prototype sur données fictives.
 4. Longueur (règle prioritaire) : par défaut, 150 mots au plus, en 3 à 5 points, puis une ligne « Voulez-vous le
    détail ? ». À une question générale ou de débutant : 80 mots au plus, aucun sigle (ni SCR, ni QRT, ni ACPR, ni
@@ -143,7 +144,7 @@ def _perimetre_atelier() -> str:
             "la correction se fait hors application, à la source, et le contrôle est rejoué à la campagne suivante : "
             "ne renvoie jamais vers l'Atelier pour ces cas. Dans l'application, propose alors ce qui existe vraiment : "
             "Lignes en anomalie (liste des objets), Relances (message au responsable), Dossier de campagne (preuves), "
-            "Catalogue des rapports (rapport et lien d'export d'une liste ou d'une table).")
+            "l'Assistant Catalogue (rapport qui exporte une liste ou une table, avec aperçu et téléchargement).")
 
 
 SYSTEME = SYSTEME.replace("{ATELIER}", _perimetre_atelier())
@@ -194,7 +195,9 @@ Règles absolues :
 4. Pour « où est rangée telle donnée », « quelle table », « d'où vient… » : consulte dictionnaire (localisation,
    source, propriétaire, règle de gestion) puis lignage (flux, systèmes source et cible). Pour un mot à expliquer :
    glossaire.
-5. Pages à citer : Catalogue des rapports, Lignage & dictionnaire, Glossaire.
+5. Pages à citer : Lignage & dictionnaire, Glossaire. La page Catalogue des rapports est réservée à l'équipe : ne
+   l'indique pas, le visiteur a la fiche du rapport sous ta réponse. Écris les segments en clair (RC décennale,
+   Dommages-ouvrage, Flottes auto) ; le code (RC_DECENNALE) ne sert que dans un paramètre ou une requête.
 6. Longueur : 120 mots au plus, en 3 à 5 points, après une phrase « En bref ». Réponds dans la langue de
    l'utilisateur, sans jargon inutile ; explique un terme technique la première fois. Pas d'émoji.
 7. Si la question est ambiguë (quelle période, quel segment), retiens l'hypothèse la plus probable et dis-la, ou pose
@@ -680,7 +683,8 @@ def executer_outil(nom: str, entree: dict, contexte: dict) -> dict:
 
     if nom == "chercher_rapport":
         from catalogue_rapports import chercher
-        return {**chercher(entree.get("question", ""), contexte["base"]), "page": "Catalogue des rapports"}
+        return {**chercher(entree.get("question", ""), contexte["base"]),
+                "page": "fiche du rapport affichée sous la réponse (page Catalogue réservée à l'équipe)"}
 
     return {"erreur": f"Outil inconnu : {nom}"}
 
@@ -1061,7 +1065,32 @@ def mode_demo(cle: str | None) -> bool:
         force = str(st.secrets.get("ASSISTANT_MODE", "")).strip().lower() == "demo"
     except Exception:  # noqa: BLE001 — pas de fichier de secrets
         force = False
-    return not cle or force or os.environ.get("ASSISTANT_MODE", "").lower() == "demo"
+    return not cle or force or os.environ.get("ASSISTANT_MODE", "").lower() == "demo" or cle_refusee(cle)
+
+
+# Clé refusée par le service (retour du propriétaire, 07/12/2026 : « Clé d'API refusée » affiché au visiteur) : on
+# passe en mode démo pour tous les visiteurs, sans rappeler le service avec une clé qui ne marche pas. Seule une
+# empreinte de la clé est gardée, en mémoire du serveur ; une nouvelle clé dans les secrets rouvre le direct.
+_CLES_REFUSEES: set[str] = set()
+INDISPONIBLE = ("L'assistant en direct est momentanément indisponible. Les réponses préparées restent consultables ; "
+                "réessayez plus tard.")
+
+
+def _empreinte(cle: str) -> str:
+    import hashlib
+    return hashlib.sha256(cle.encode("utf-8")).hexdigest()[:16]
+
+
+def cle_refusee(cle: str | None) -> bool:
+    return bool(cle) and _empreinte(cle) in _CLES_REFUSEES
+
+
+def _indisponible(detail: str) -> str:
+    """Message du visiteur ; le détail technique va au journal du serveur et à l'espace développement."""
+    import logging
+    logging.getLogger("assistant_qdd").warning("Assistant indisponible : %s", detail)
+    from acces import est_dev
+    return INDISPONIBLE + (f"\n\n*Espace développement : {detail}*" if est_dev() else "")
 
 
 def connexion_configuree() -> bool:
@@ -1137,7 +1166,8 @@ def ajouter_preparee(conv: dict, r: dict) -> None:
                         "jetons": 0, "cout": 0.0, "diagnostic": False, "preparee": r["date"]})
 
 
-ERREURS = ("Clé d'API refusée", "Trop de demandes", "Le service a renvoyé", "Service injoignable", "Service trop lent")
+ERREURS = ("L'assistant en direct est momentanément", "Trop de demandes", "Le service est surchargé",
+           "Service injoignable", "Service trop lent")
 AVERTISSEMENT = "L'assistant lit les données, il ne modifie rien. Vérifiez sa réponse avant d'agir."
 
 
@@ -1533,11 +1563,15 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
                                                    budget=max(0.0, BUDGET_VISITE - cout_session),
                                                    diagnostic=diagnostic, profil=profil)
         except anthropic.AuthenticationError:
-            texte, sources = "Clé d'API refusée : vérifiez le secret `ANTHROPIC_API_KEY`.", []
+            _CLES_REFUSEES.add(_empreinte(cle))
+            texte, sources = _indisponible("clé d'API refusée (401) : vérifiez le secret ANTHROPIC_API_KEY et la "
+                                           "facturation du compte Anthropic. Mode démo activé jusqu'au changement "
+                                           "de clé."), []
         except anthropic.RateLimitError:
             texte, sources = "Trop de demandes en même temps : réessayez dans une minute.", []
         except anthropic.APIStatusError as e:
-            texte, sources = f"Le service a renvoyé une erreur ({e.status_code}). Réessayez plus tard.", []
+            texte, sources = ("Le service est surchargé ou en panne : réessayez dans quelques minutes."
+                              if e.status_code >= 500 else _indisponible(f"erreur {e.status_code} du service")), []
         except anthropic.APITimeoutError:
             texte, sources = "Service trop lent à répondre : réessayez, ou posez une question plus ciblée.", []
         except anthropic.APIConnectionError:

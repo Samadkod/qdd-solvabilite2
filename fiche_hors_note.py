@@ -10,6 +10,7 @@ from __future__ import annotations
 import pandas as pd
 
 from gain import _entrees, _recalcul
+from noms_clair import point
 
 STATUTS = {"vert": "Conforme", "orange": "À corriger", "rouge": "Bloquant"}
 
@@ -87,7 +88,7 @@ def afficher(c: dict) -> None:
             "mais ils surveillent des chiffres qui entrent directement dans le calcul du SCR. Une erreur de "
             "transfert vers l'outil SCR fausse le capital même si la donnée est parfaite à la source."
             + ("" if ko.empty else " Exemple dans cette campagne : "
-               + " ; ".join(f"**{p.controle_id.replace('|', ' · ')}** à {_pct(p.resultat)} ({STATUTS[p.statut]})"
+               + " ; ".join(f"**{point(p.controle_id)}** à {_pct(p.resultat)} ({STATUTS[p.statut]})"
                             for p in ko.itertuples())
                + ", donc une anomalie à traiter, sans effet sur la note."))
         st.caption("Règle de méthode décidée par le propriétaire (états QRT en octobre 2026, flux aval en décembre "

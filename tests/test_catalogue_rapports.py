@@ -72,5 +72,5 @@ def test_outil_de_l_assistant(cat):
     from assistant_qdd import executer_outil
     res = executer_outil("chercher_rapport", {"question": "inventaire des titres chez le dépositaire"},
                          {"camps": [], "var": None, "base": BASE})
-    assert res["page"] == "Catalogue des rapports" and res["trouve"]
+    assert res["page"].startswith("fiche du rapport") and res["trouve"]
     assert res["resultats"][0]["rapport_id"] == "FIN-01" and res["resultats"][0]["lien"].startswith("?page=catalogue")

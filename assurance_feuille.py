@@ -145,6 +145,25 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F70', statut='Fait', titre='Clé d’API refusée : message simple au visiteur et bascule en mode démo',
+         pourquoi='Retour du propriétaire (07/12/2026) : le visiteur lisait « Clé d’API refusée : vérifiez le secret '
+                  'ANTHROPIC_API_KEY », message technique qui ne l’aide pas. Il lit désormais « L’assistant en direct '
+                  'est momentanément indisponible… » ; le détail va au journal du serveur (Manage app) et à l’espace '
+                  'développement. Après un refus, la page passe en mode démo (réponses préparées) pour tous les '
+                  'visiteurs, sans rappeler le service ; une nouvelle clé dans les secrets rouvre le direct (seule une '
+                  'empreinte de la clé est gardée, en mémoire). Erreur 5xx : « service surchargé ou en panne ».',
+         prerequis='tests/test_assistant_qdd.py ; vérifié sur un serveur avec une clé invalide : message simple, '
+                   'mode démo, aucune mention de clé.', effort='—'),
+    dict(id='F69', statut='Fait', titre='Noms en clair des segments à l’écran ; codes gardés dans les identifiants',
+         pourquoi='Décision du propriétaire (06/12/2026) : « RC décennale », « Dommages-ouvrage », « Flottes auto » '
+                  'au lieu de RC_DECENNALE… Une seule source (noms_clair.py) pour la Synthèse, les Relances et leurs '
+                  'messages, le diagnostic, les Lignes en anomalie, les Règles, les Contrôles, les Anomalies, le '
+                  'Guide, le dossier de comité (Markdown et PDF) et la fiche des rapports. Restent en code : '
+                  'identifiants de données (provisions_sinistres_RC_DECENNALE, à côté de leur libellé), fichiers '
+                  'téléchargés, exports Excel, SAS et Qlik, pour rester identiques d’un outil à l’autre. L’assistant '
+                  'écrit aussi les segments en clair et ne renvoie plus vers la page Catalogue, réservée.',
+         prerequis='tests/test_noms_clair.py : aucun code de segment à l’écran sur 7 pages (textes, listes, '
+                   'tableaux hors identifiants).', effort='—'),
     dict(id='F68', statut='Fait', titre='Après une mise à jour en ligne, tout le code est relu ensemble',
          pourquoi='Incident du 06/12/2026, juste après la publication de F66-F67 : le serveur en ligne a relu la page '
                   'principale mais gardé l’ancien module d’accès en mémoire ; ImportError pour tous les visiteurs '
@@ -152,8 +171,9 @@ EXTENSIONS = [
                   'depuis son chargement (ou depuis le démarrage du serveur), tous les modules du projet sont relus et '
                   'les caches vidés. Le code publié n’était pas en cause (au_menu était bien dans acces.py).',
          prerequis='tests/test_rechargement.py ; épreuve sur un vrai serveur Streamlit : incident reproduit sans la '
-                   'protection, page affichée avec. Le premier déploiement qui l’apporte peut encore demander un '
-                   '« Reboot app » (l’ancien serveur ne la connaît pas).', effort='—'),
+                   'protection, page affichée avec ; premier déploiement rejoué (serveur lancé sur l’ancien code '
+                   'publié, puis mise à jour) : nouveau code affiché sans « Reboot app ». Repère : l’heure de '
+                   'démarrage du serveur, pas celle du premier import (qui laissait passer ce cas).', effort='—'),
     dict(id='F67', statut='Fait', titre='Aide du pied de page dans une fenêtre, sans quitter la page en cours',
          pourquoi='Retour du propriétaire (06/12/2026) : un clic sur Mode d’emploi, Guide ou Glossaire en pied de '
                   'page envoyait sur une autre page, et l’on perdait ce que l’on faisait (filtres, défilement). '

@@ -746,3 +746,20 @@ def test_reflexion_reservee_a_l_espace_developpement(monkeypatch, code_dev, visi
     assert not at.exception
     libelles = [t.label for t in at.tabs]
     assert ("Réflexion" in libelles) is visible and "Ce qu'il a consulté (1)" in libelles
+
+
+def test_cle_refusee_message_simple_et_mode_demo(monkeypatch):
+    """Retour du propriétaire (07/12/2026) : le visiteur ne voit pas « Clé d'API refusée » ; la page passe en mode
+    démo pour tous, sans rappeler le service ; une autre clé rouvre le direct."""
+    import assistant_qdd as a
+    monkeypatch.setattr(a, "_CLES_REFUSEES", set())
+    monkeypatch.delenv("ASSISTANT_MODE", raising=False)
+    monkeypatch.setattr("acces.est_dev", lambda: False)
+    visiteur = a._indisponible("clé d'API refusée (401)")
+    assert visiteur == a.INDISPONIBLE and "clé" not in visiteur.lower() and visiteur.startswith(a.ERREURS)
+    monkeypatch.setattr("acces.est_dev", lambda: True)
+    assert "clé d'API refusée (401)" in a._indisponible("clé d'API refusée (401)")
+    assert not a.mode_demo("sk-ancienne")
+    a._CLES_REFUSEES.add(a._empreinte("sk-ancienne"))
+    assert a.mode_demo("sk-ancienne") and not a.mode_demo("sk-nouvelle")
+    assert "sk-ancienne" not in str(a._CLES_REFUSEES)  # seule une empreinte est gardée

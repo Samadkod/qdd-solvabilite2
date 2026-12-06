@@ -52,7 +52,7 @@ def test_dossier_de_comite_avec_les_gains(n):
     md = markdown_comite(dict(c, niveau2=None), None, None, gains=simulations(c, c["params"]),
                          par_donnee=par_donnee(c, c["params"]))
     assert "## 8. Ce que rapporteraient les corrections" in md and "## 10. Décisions du comité" in md
-    assert "| R03 · RC_DECENNALE | Corrigé et refait | +1,06 pt |" in md
+    assert "| R03 · RC décennale | Corrigé et refait | +1,06 pt |" in md
 
 
 def test_plan_prioritaire(n):

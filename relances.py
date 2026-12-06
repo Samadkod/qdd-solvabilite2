@@ -12,6 +12,8 @@ from html import escape
 
 import pandas as pd
 
+from noms_clair import point
+
 DEPASSEE, BIENTOT, RETARD, A_VENIR = ("Échéance dépassée", "Échéance dans les 30 jours", "Contrôle à refaire",
                                       "À venir")
 ORDRE_URGENCE = {DEPASSEE: 0, RETARD: 1, BIENTOT: 2, A_VENIR: 3}
@@ -51,14 +53,14 @@ def relances(camp: dict) -> pd.DataFrame:
         jours = (ech - arrete).days
         urgence = DEPASSEE if jours < 0 else BIENTOT if jours <= JOURS_PROCHE else A_VENIR
         lignes.append({"responsable": a.proprietaire, "urgence": urgence, "reference": a.anomalie_id,
-                       "nature": f"Anomalie · {a.type}", "objet": str(a.objet).replace("|", " · "),
+                       "nature": f"Anomalie · {a.type}", "objet": point(a.objet),
                        "gravite": a.gravite, "echeance": ech, "statut": a.statut,
                        "constat": a.constat, "action": a.action_attendue})
     ct = camp["controles"]
     for p in ct[ct["anteriorite"].fillna(0) > 0].itertuples():
         n = int(p.anteriorite)
         statut = STATUTS.get(p.statut, "Non noté")
-        lignes.append({"responsable": p.responsable, "urgence": RETARD, "reference": p.controle_id.replace("|", " · "),
+        lignes.append({"responsable": p.responsable, "urgence": RETARD, "reference": point(p.controle_id),
                        "nature": "Contrôle à refaire", "objet": p.libelle, "gravite": statut, "echeance": pd.NaT,
                        "statut": f"{n} période{'s' if n > 1 else ''} de retard",
                        "constat": (f"Non refait depuis le {_date(p.date_derniere_real)} ; résultat retenu "

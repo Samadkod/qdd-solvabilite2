@@ -112,4 +112,4 @@ def test_valeur_non_filtrable_signalee(monkeypatch):
     rapport = {"trouve": True, "valeurs": {"debut": "2026-08-01", "fin": "2026-08-31", "segment": "DOMMAGES_OUVRAGE"},
                "pistes": [("SIN-01", "Sinistres / Déclarations")]}
     at = _ouvrir(monkeypatch, "assistant", etat={"assistant_convs": [_conversation(rapport)]})
-    assert any("ne filtre pas sur : segment = DOMMAGES_OUVRAGE" in w.value for w in at.warning)
+    assert any("ne filtre pas sur : segment = Dommages-ouvrage" in w.value for w in at.warning)

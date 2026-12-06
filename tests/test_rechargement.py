@@ -50,3 +50,17 @@ def test_les_bibliotheques_ne_sont_jamais_retirees(tmp_path):
     vus = {}
     purger(tmp_path.resolve(), vus, 0.0)
     assert "pandas" not in vus and "pandas" in sys.modules
+
+
+def test_repere_au_demarrage_du_serveur():
+    """Le repère est l'heure de démarrage du processus, pas celle du premier import : un serveur lancé avant
+    l'arrivée de ce module doit quand même voir les fichiers mis à jour après son démarrage."""
+    import rechargement
+    assert rechargement.DEPART - rechargement.MARGE <= time.time()
+    if os.path.exists("/proc/stat"):
+        assert rechargement._depuis_proc() + rechargement.MARGE == rechargement.DEPART
+
+
+def test_sans_effet_pendant_les_tests():
+    from rechargement import recharger_si_mis_a_jour
+    assert recharger_si_mis_a_jour() is False

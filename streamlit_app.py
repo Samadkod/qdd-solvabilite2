@@ -44,6 +44,7 @@ from passage_entreprise import afficher as afficher_passage_entreprise
 from visite import afficher as afficher_visite
 from qdd_s2.rapport_excel import ecrire_rapport
 from exercices_sas import afficher_exercices
+from noms_clair import point
 from explications import (ETAPES_COURTES, LEGENDE_CONTROLES, LEGENDE_DONNEES, MODALITES, afficher_d_ou_sortent,
                           lire_axe, lire_variation)
 from guide_terrain import afficher_guide
@@ -442,7 +443,7 @@ def _tableau_technique() -> None:
     ctrl = c["controles"]
     cols = ["controle_id", "libelle", "donnee_id", "etape", "responsable", "resultat_brut", "anteriorite",
             "resultat", "seuil", "statut", "detail"]
-    tableau(ctrl[cols], formats={"resultat_brut": pct, "resultat": pct, "seuil": pct}, hide_index=True, width="stretch")
+    tableau(ctrl[cols].assign(controle_id=ctrl["controle_id"].map(point)), formats={"resultat_brut": pct, "resultat": pct, "seuil": pct}, hide_index=True, width="stretch")
     st.caption(LEGENDE_CONTROLES)
 
 
@@ -463,7 +464,7 @@ def page_anomalies() -> None:
         vue = vue[vue["gravite"].isin(gravites)]
     st.caption(f"{len(vue)} anomalie(s) affichée(s) sur {len(reg)}. « Récurrente » : déjà présente à la campagne "
                "précédente. Une anomalie se clôture quand le contrôle est refait à temps et revient au vert.")
-    vue_aff = vue.assign(**{col: pd.to_datetime(vue[col]).dt.strftime("%d/%m/%Y").fillna("")
+    vue_aff = vue.assign(objet=vue["objet"].map(point), **{col: pd.to_datetime(vue[col]).dt.strftime("%d/%m/%Y").fillna("")
                             for col in ("echeance", "date_detection", "date_cloture")})
     tableau(vue_aff, hide_index=True, width="stretch",
             column_order=["anomalie_id", "statut", "gravite", "libelle", "proprietaire", "echeance", "type",

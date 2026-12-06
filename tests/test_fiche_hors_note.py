@@ -41,4 +41,4 @@ def test_page_regles_affiche_la_fiche():
     assert not at.exception
     fiche = next(e for e in at.expander if e.label.startswith("Comprendre : pourquoi certains contrôles"))
     texte = " ".join(m.value for m in fiche.markdown)
-    assert "97,49 %" in texte and "97,95 %" in texte and "R08 · DOMMAGES_OUVRAGE" in texte
+    assert "97,49 %" in texte and "97,95 %" in texte and "R08 · Dommages-ouvrage" in texte

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import pandas as pd
 
+from noms_clair import point
 from relances import DEPASSEE, RETARD, relances, synthese
 
 STATUTS = {"vert": "Conforme", "orange": "À corriger", "rouge": "Bloquant"}
@@ -65,10 +66,10 @@ def points_a_arbitrer(c: dict) -> list[str]:
     ct = c["controles"]
     qrt = ct[ct["seuil_fixe"].notna() & (ct["statut"] == "rouge")]
     for r in qrt.itertuples():
-        points.append(f"Valider la correction de la restitution **{r.controle_id.replace('|', ' · ')}** avant la remise "
+        points.append(f"Valider la correction de la restitution **{point(r.controle_id)}** avant la remise "
                       f"({_pct(r.resultat)} pour un seuil fixe de {_pct(r.seuil)}) — {r.responsable}.")
     for r in ct[(ct["anteriorite"].fillna(0) > 0) & (ct["statut"] == "rouge")].itertuples():
-        points.append(f"Fixer une date de réalisation pour **{r.controle_id.replace('|', ' · ')}**, bloquant faute "
+        points.append(f"Fixer une date de réalisation pour **{point(r.controle_id)}**, bloquant faute "
                       f"d'avoir été refait ({_periodes(r.anteriorite)} de retard) — {r.responsable}.")
     g = c["gouv"]
     if g.get("nb_zones_non_couvertes"):
@@ -94,7 +95,7 @@ def _section_gains(gains: pd.DataFrame | None, par_donnee: pd.DataFrame | None) 
                       _pct(r.note_apres), _pts(r.gain_points / 100)] for r in par_donnee.itertuples()])
     top = gains[gains["gain_points"] > 0.005].head(5)
     l += _table(["Point", "Hypothèse", "Gain", "Responsable"],
-                [[r.point.replace("|", " · "), r.hypothese, _pts(r.gain_points / 100), r.responsable]
+                [[point(r.point), r.hypothese, _pts(r.gain_points / 100), r.responsable]
                  for r in top.itertuples()])
     nuls = gains[(gains["gain_points"] <= 0.005) & (gains["hypothese"] == "Corrigé et refait")]["point"].nunique()
     if nuls:
@@ -141,12 +142,12 @@ def markdown_comite(c: dict, prev: dict | None = None, var: pd.DataFrame | None 
     qrt = ct[ct["seuil_fixe"].notna() & (ct["statut"] != "vert")]
     l += ["## 4. Restitutions QRT non conformes", ""]
     l += _table(["Point", "Contrôle", "Résultat", "Seuil fixe", "Responsable"],
-                [[r.controle_id.replace("|", " · "), r.libelle, _pct(r.resultat), _pct(r.seuil), r.responsable]
+                [[point(r.controle_id), r.libelle, _pct(r.resultat), _pct(r.seuil), r.responsable]
                  for r in qrt.itertuples()]) or ["Aucune.", ""]
     retard = ct[ct["anteriorite"].fillna(0) > 0]
     l += ["## 5. Contrôles non refaits dans leur périodicité", ""]
     l += _table(["Point", "Dernière réalisation", "Retard", "Résultat retenu", "Seuil", "Statut", "Responsable"],
-                [[r.controle_id.replace("|", " · "), _date(r.date_derniere_real), _periodes(r.anteriorite),
+                [[point(r.controle_id), _date(r.date_derniere_real), _periodes(r.anteriorite),
                   _pct(r.resultat), _pct(r.seuil), STATUTS.get(r.statut, "Non noté"), r.responsable]
                  for r in retard.itertuples()]) or ["Aucun.", ""]
     if len(retard):
@@ -161,7 +162,7 @@ def markdown_comite(c: dict, prev: dict | None = None, var: pd.DataFrame | None 
     if len(haute):
         l += ["Anomalies de gravité haute :", ""]
         l += _table(["Anomalie", "Objet", "Propriétaire", "Échéance", "Statut"],
-                    [[r.anomalie_id, str(r.objet).replace("|", " · "), r.proprietaire, _date(r.echeance), r.statut]
+                    [[r.anomalie_id, point(r.objet), r.proprietaire, _date(r.echeance), r.statut]
                      for r in haute.itertuples()])
     n2 = c.get("niveau2")
     if n2 is not None and len(n2):

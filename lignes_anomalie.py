@@ -13,6 +13,8 @@ from pathlib import Path
 import duckdb
 import pandas as pd
 
+from noms_clair import en_clair, point, segment
+
 RACINE = Path(__file__).resolve().parent
 SQL_LIGNES = RACINE / "sql" / "lignes"
 SQL_CONTROLES = RACINE / "sql" / "controles"
@@ -155,7 +157,8 @@ def afficher_lignes(c: dict, base: Path) -> None:
         st.markdown("**Filtres**")
         recherche = st.text_input("Recherche", placeholder="Identifiant, valeur…", label_visibility="collapsed")
         ctrls = st.multiselect("Contrôles", sorted(df["controle"].unique()), placeholder="Tous", key="lignes_controles")
-        mailles = st.multiselect("Segment / classe", sorted(df["maille"].unique()), placeholder="Tous")
+        mailles = st.multiselect("Segment / classe", sorted(df["maille"].unique()), placeholder="Tous",
+                                 format_func=segment)
         seulement = st.toggle("Seulement les contrôles réalisés ce trimestre", value=False,
                               help="Les contrôles non refaits (ex. C07, C08) reprennent un ancien résultat dans la note ; "
                                    "leurs lignes sont montrées à titre indicatif, recalculées sur les données du jour.")
@@ -177,7 +180,7 @@ def afficher_lignes(c: dict, base: Path) -> None:
         with resultats:
             st.caption(f"**{int(vue['poids'].sum())} ligne(s) en anomalie** ({len(vue)} objet(s) affiché(s)) · "
                        f"arrêté du {pd.Timestamp(c['date']):%d/%m/%Y}")
-            st.dataframe(vue.rename(columns={"controle": "Contrôle", "objet": "Objet", "maille": "Segment",
+            st.dataframe(vue.assign(maille=vue["maille"].map(segment)).rename(columns={"controle": "Contrôle", "objet": "Objet", "maille": "Segment",
                                              "valeurs": "Valeurs en cause", "message": "Message",
                                              "responsable": "Responsable", "montant": "Montant (€)"})
                          [["Contrôle", "Objet", "Segment", "Valeurs en cause", "Message", "Montant (€)", "Responsable"]],
@@ -187,7 +190,7 @@ def afficher_lignes(c: dict, base: Path) -> None:
                                file_name=f"lignes_en_anomalie_{c['campagne']}.csv", mime="text/csv")
         with groupes:
             st.caption("Une ligne par message, du plus fréquent au plus rare : par où commencer les corrections.")
-            st.dataframe(regroupements(vue), hide_index=True, width="stretch",
+            st.dataframe(regroupements(vue).pipe(lambda g: g.assign(Mailles=g["Mailles"].map(en_clair))), hide_index=True, width="stretch",
                          column_config={"Montant (€)": st.column_config.NumberColumn(format="%.2f"),
                                         "Part": st.column_config.ProgressColumn(format="%.1f %%", min_value=0,
                                                                                 max_value=100)})
@@ -251,7 +254,7 @@ def afficher_regles(c: dict, base: Path) -> None:
                         f"**Mode opératoire** : {ref['mode_operatoire']}")
             pts = c["controles"][c["controles"]["controle_id"].str.split("|").str[0] == choix]
             from explications import p as pct
-            tableau(pd.DataFrame({"Point de contrôle": pts["controle_id"], "Résultat": pts["resultat"].map(pct),
+            tableau(pd.DataFrame({"Point de contrôle": pts["controle_id"].map(point), "Résultat": pts["resultat"].map(pct),
                                   "Seuil": pts["seuil"].map(pct), "Retard (périodes)": pts["anteriorite"].astype(int),
                                   "Statut": pts["statut"], "Ce qui a été compté": pts["detail"]}),
                     hide_index=True, width="stretch")

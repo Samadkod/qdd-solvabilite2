@@ -3,6 +3,7 @@ from __future__ import annotations
 from html import escape
 import pandas as pd
 from langue import langue, t as tr
+from noms_clair import segment
 from synthese import Tuile, tuiles, croisement_anomalies, evolutions, COULEURS, BLOCS, CHARGEMENT, _liste_anomalies, _liste_controles
 
 def reserves_verdict(hors_tol: int, bloquants: int, lang: str = "fr") -> str:
@@ -177,7 +178,7 @@ def afficher_synthese(c: dict, prev: dict | None, xlsx: bytes, aller, df_lignes:
                 f"{len(ko)} point(s) · result (●) against threshold (|), scale {pct(bas_ko, 0)}–100 %" if langue() == "en"
                 else f"{len(ko)} point(s) · résultat retenu (●) face au seuil (|), échelle {pct(bas_ko, 0)}–100 %")
         lignes_html = "".join(
-            f'<div class="qdd-crit"><div class="qdd-crit-id"><b>{escape(r.controle)}</b> · {escape(str(r.maille))}'
+            f'<div class="qdd-crit"><div class="qdd-crit-id"><b>{escape(r.controle)}</b> · {escape(segment(r.maille))}'
             f'<span>{escape(str(r.libelle))}</span></div>'
             f'<div class="qdd-crit-barre"><span class="qdd-crit-seuil" style="left:{x(r.seuil):.2f}%"></span>'
             f'<span class="qdd-crit-point" style="left:{x(r.resultat):.2f}%;background:{COULEURS[r.statut]}"></span></div>'
