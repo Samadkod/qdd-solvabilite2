@@ -145,6 +145,14 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F72', statut='Fait', titre='Assistant Catalogue : aperçu dès la réponse, même quand il hésite ; plus de liens recopiés',
+         pourquoi='Retour du propriétaire (07/12/2026), sur une vraie question : trois pistes proposées mais aucun '
+                  'aperçu (il fallait cliquer sur une piste, rien ne le disait), et des « Lien : ?page=catalogue… » '
+                  'non cliquables, vers une page désormais réservée. La piste la plus probable s’ouvre d’office, '
+                  'présentée « à vérifier », surlignée ; un clic ouvre une autre piste. L’outil ne donne plus de lien '
+                  'à l’assistant, et ses consignes lui interdisent d’en écrire.',
+         prerequis='tests/test_catalogue_prive.py (aperçu sans clic, changement de piste) ; '
+                   'tests/test_catalogue_rapports.py (pas de lien dans la réponse de l’outil).', effort='—'),
     dict(id='F71', statut='Fait', titre='Une seule adresse publique ; la seconde application est supprimée',
          pourquoi='Décision du propriétaire (07/12/2026) : les deux applications Streamlit affichaient le même code, '
                   'mais demandaient deux jeux de secrets, deux adresses de retour Google et deux redémarrages ; la '

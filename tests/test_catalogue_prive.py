@@ -70,7 +70,9 @@ def test_pistes_a_choisir_si_la_recherche_n_est_pas_sure(monkeypatch):
     monkeypatch.delenv("ASSISTANT_MODE", raising=False)
     rapport = {"trouve": False, "valeurs": {}, "pistes": [("SIN-01", "Sinistres / A"), ("CTR-02", "Contrats / B")]}
     at = _ouvrir(monkeypatch, "assistant", etat={"assistant_convs": [_conversation(rapport)]})
-    assert not any(b.key.startswith("assistant_fiche_") for b in at.get("download_button"))
+    # la piste la plus probable est ouverte d'office (aperçu visible sans clic), les autres en un clic
+    assert any(b.key == "assistant_fiche_0_1_export_SIN-01" for b in at.get("download_button"))
+    assert any("pistes à vérifier" in m.value for m in at.markdown)
     at.button(key="assistant_piste_0_1_1").click().run()
     assert not at.exception
     assert any(b.key == "assistant_fiche_0_1_export_CTR-02" for b in at.get("download_button"))

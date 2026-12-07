@@ -187,9 +187,10 @@ Règles absolues :
    conversation. Tu n'inventes rien de mémoire. Si aucun outil ne donne l'information, dis-le simplement.
 3. Toute question « où exporter », « quel rapport », « où trouver la liste de… » appelle d'abord chercher_rapport,
    avant toute autre consultation. Un lien vers un rapport vient uniquement de cet outil, recopié tel quel : n'en
-   fabrique jamais. Si « trouve » est vrai : donne le rapport, son chemin, le lien et les paramètres à saisir ; sa
-   fiche (aperçu, téléchargement) s'affiche sous ta réponse, ne recopie pas ses colonnes. Sinon :
-   présente au plus 3 pistes comme « à vérifier », avec leur description, et demande laquelle convient ; si aucune ne
+   fabrique jamais. N'écris aucun lien ni adresse (« ?page=… ») : sous ta réponse, l'application affiche la fiche du
+   rapport (aperçu, téléchargement du fichier complet). Si « trouve » est vrai : donne le rapport, son chemin et les
+   paramètres à saisir, ne recopie pas ses colonnes. Sinon : présente au plus 3 pistes comme « à vérifier », avec
+   leur description, dis que la première est ouverte dessous et qu'un clic sur une autre piste l'ouvre ; si aucune ne
    correspond au sens de la question (voir « mots_non_reconnus »), dis qu'aucun rapport du catalogue ne l'exporte,
    sans donner de lien. Ne donne jamais un nombre de lignes à la place d'un rapport.
 4. Pour « où est rangée telle donnée », « quelle table », « d'où vient… » : consulte dictionnaire (localisation,
@@ -683,8 +684,11 @@ def executer_outil(nom: str, entree: dict, contexte: dict) -> dict:
 
     if nom == "chercher_rapport":
         from catalogue_rapports import chercher
-        return {**chercher(entree.get("question", ""), contexte["base"]),
-                "page": "fiche du rapport affichée sous la réponse (page Catalogue réservée à l'équipe)"}
+        # Pas de lien pour l'assistant (retour du propriétaire, 07/12/2026 : « Lien : ?page=catalogue… » recopié, non
+        # cliquable et vers une page réservée) : la fiche du rapport s'affiche sous la réponse.
+        res = chercher(entree.get("question", ""), contexte["base"])
+        res["resultats"] = [{k: v for k, v in x.items() if k != "lien"} for x in res.get("resultats", [])]
+        return {**res, "page": "fiche du rapport affichée sous la réponse (page Catalogue réservée à l'équipe)"}
 
     return {"erreur": f"Outil inconnu : {nom}"}
 
@@ -1252,18 +1256,23 @@ def _fiche_dans_la_conversation(c: dict, base, m: dict, cle: str) -> None:
     import streamlit as st
     from catalogue_rapports import fiche
     r = m["rapport"]
-    choisi = m.get("rapport_choisi") or (r["pistes"][0][0] if r["trouve"] else None)
-    if choisi is None:
-        st.markdown('<div class="qdd-msg-meta">Pistes à vérifier : ouvrez celle qui correspond.</div>',
-                    unsafe_allow_html=True)
+    if not r.get("pistes"):
+        return
+    # Recherche pas sûre : la piste la plus probable est ouverte d'office, présentée comme « à vérifier » (retour du
+    # propriétaire, 07/12/2026 : sans aperçu, on ne voyait pas qu'il fallait cliquer sur une piste).
+    choisi = m.get("rapport_choisi") or r["pistes"][0][0]
+    if not r["trouve"]:
+        st.markdown(f'<div class="qdd-msg-meta">{len(r["pistes"])} pistes à vérifier · la piste ouverte est '
+                    'surlignée ; cliquez sur une autre pour l\'ouvrir</div>', unsafe_allow_html=True)
         for i, (rid, chemin) in enumerate(r["pistes"]):
-            if st.button(chemin, key=f"assistant_piste_{cle}_{i}", icon=":material/description:", type="tertiary"):
+            if st.button(chemin, key=f"assistant_piste_{cle}_{i}", icon=":material/description:",
+                         type="primary" if rid == choisi else "tertiary"):
                 m["rapport_choisi"] = rid
                 st.rerun()
-        return
     with st.container(border=True, key=f"assistant_fiche_{cle}"):
-        st.markdown('<div class="qdd-msg-meta">Fiche du rapport · exécuté par l\'application sur la base, '
-                    'paramètres reconnus préremplis</div>', unsafe_allow_html=True)
+        st.markdown('<div class="qdd-msg-meta">' + ("Fiche du rapport" if r["trouve"] else "Piste à vérifier")
+                    + ' · exécuté par l\'application sur la base, paramètres reconnus préremplis</div>',
+                    unsafe_allow_html=True)
         fiche(c, base, choisi, r.get("valeurs"), f"assistant_fiche_{cle}", apercu=10)
 
 

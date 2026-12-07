@@ -73,4 +73,4 @@ def test_outil_de_l_assistant(cat):
     res = executer_outil("chercher_rapport", {"question": "inventaire des titres chez le dépositaire"},
                          {"camps": [], "var": None, "base": BASE})
     assert res["page"].startswith("fiche du rapport") and res["trouve"]
-    assert res["resultats"][0]["rapport_id"] == "FIN-01" and res["resultats"][0]["lien"].startswith("?page=catalogue")
+    assert res["resultats"][0]["rapport_id"] == "FIN-01" and "lien" not in res["resultats"][0]  # fiche sous la réponse
