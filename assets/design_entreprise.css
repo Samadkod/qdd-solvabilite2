@@ -336,6 +336,39 @@ section[data-testid="stSidebar"] label p, section[data-testid="stSidebar"] [data
   border: 1px solid var(--qdd-ligne); border-radius: 6px; background: var(--qdd-surface); font-variant-numeric: tabular-nums;}
 .qdd-direct-etape span {color: #22744a; font-weight: 700; margin-right: .5rem;}
 
+/* Suivi en direct de l'assistant (suivi_direct.py) */
+.qdd-suivi {border: 1px solid var(--qdd-ligne); border-left: 3px solid var(--qdd-accent); border-radius: 6px;
+  background: var(--qdd-surface); padding: .8rem 1rem .6rem; margin: .2rem 0 .3rem;}
+.qdd-suivi-sur {font-size: .68rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--qdd-gris); font-variant-numeric: tabular-nums;}
+.qdd-suivi-sur::before {content: ""; display: inline-block; width: .5rem; height: .5rem; border-radius: 50%;
+  background: var(--qdd-accent); margin-right: .45rem; animation: qdd-pouls 1.4s ease-in-out infinite;}
+.qdd-suivi-titre {font-size: 1rem; font-weight: 600; color: var(--qdd-encre); margin: .2rem 0 .35rem;}
+.qdd-suivi-reflexion {font-size: .8rem; font-style: italic; color: var(--qdd-gris); line-height: 1.45;
+  border-left: 2px solid var(--qdd-ligne); padding-left: .6rem; margin-bottom: .4rem;}
+.qdd-suivi-puces {display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .35rem;}
+.qdd-suivi-puce {font-size: .72rem; font-weight: 600; color: var(--qdd-encre); background: var(--qdd-fond);
+  border: 1px solid var(--qdd-ligne); border-radius: 999px; padding: .1rem .6rem;}
+.qdd-suivi-lecture {font-size: .74rem; color: var(--qdd-gris);}
+.qdd-suivi-lecture::before {content: "\1F512\FE0E"; margin-right: .3rem; font-size: .7rem;}
+.qdd-suivi-etapes {border-top: 1px solid var(--qdd-ligne); margin-top: .55rem; padding-top: .35rem;}
+.qdd-suivi-etape {display: grid; grid-template-columns: 1.3rem minmax(8rem, auto) 1fr auto; gap: .5rem;
+  align-items: baseline; font-size: .8rem; color: var(--qdd-encre); padding: .25rem 0;}
+.qdd-suivi-etape + .qdd-suivi-etape {border-top: 1px dashed var(--qdd-ligne);}
+.qdd-suivi-detail {color: var(--qdd-gris); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .74rem;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.qdd-suivi-n {color: var(--qdd-gris); font-size: .74rem; font-variant-numeric: tabular-nums; white-space: nowrap;}
+.qdd-suivi-ok {color: #22744a; font-weight: 700;}
+.qdd-suivi-ko {color: #b4561b; font-weight: 700;}
+.qdd-suivi-en_cours b, .qdd-suivi-en_cours .qdd-suivi-n {color: var(--qdd-accent);}
+.qdd-suivi-tourne {display: inline-block; width: .8rem; height: .8rem; border: 2px solid var(--qdd-ligne);
+  border-top-color: var(--qdd-accent); border-radius: 50%; animation: qdd-tourne .8s linear infinite;}
+@keyframes qdd-tourne {to {transform: rotate(360deg);}}
+@keyframes qdd-pouls {50% {opacity: .3;}}
+@media (prefers-reduced-motion: reduce) {.qdd-suivi-tourne, .qdd-suivi-sur::before {animation: none;}}
+@media (max-width: 640px) {.qdd-suivi-etape {grid-template-columns: 1.3rem 1fr auto;}
+  .qdd-suivi-n {grid-column: 3; grid-row: 1;} .qdd-suivi-detail {grid-column: 2 / 4; grid-row: 2;}}
+
 /* Fiche de l'assistant */
 .qdd-fiche-hero {background: var(--qdd-marine); border-radius: 6px; padding: 1.8rem 2rem; margin: .2rem 0 .8rem;}
 .qdd-fiche-tags {display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1rem;}

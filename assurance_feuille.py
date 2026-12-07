@@ -145,6 +145,28 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F74', statut='Fait', titre='Assistant : critère explicite, cas témoins et corrections comparées',
+         pourquoi='Leçons tirées d’un assistant de données utilisé en production (retour du propriétaire, '
+                  '07/12/2026) : il avait pris un indicateur indirect pour la source de vérité, présenté une liste '
+                  'comme sûre sans la confronter aux cas cités par l’utilisateur, puis, sur un seul contre-exemple, '
+                  'changé le critère de toute la liste et aggravé l’erreur. Nos deux assistants ont désormais une '
+                  'consigne commune : écrire l’objet et le critère avant de chercher, prendre la colonne qui porte '
+                  'l’information, vérifier les cas témoins (liste « provisoire » tant qu’un cas échoue), instruire un '
+                  'contre-exemple avant de tout changer, montrer ajoutés / retirés lors d’une correction, séparer '
+                  'prouvé et déduit.',
+         prerequis='tests/test_suivi_direct.py (consigne présente dans les deux profils) ; à évaluer en ligne sur '
+                   'une question de liste avec cas témoins.', effort='—'),
+    dict(id='F73', statut='Fait', titre='Assistant : suivi en direct de son travail, bouton Arrêter',
+         pourquoi='Retour du propriétaire (07/12/2026), d’après l’outil qu’il utilise en entreprise : pendant que '
+                  'l’assistant travaille, on ne voyait qu’une ligne. Le panneau dit maintenant ce qu’il fait '
+                  '(« Je consulte : registre des anomalies. »), compte ses consultations par famille (requêtes SQL, '
+                  'référentiels, moteur), liste chaque étape avec ce qui a été demandé, le nombre d’éléments reçus et '
+                  'la durée, montre l’étape en cours et rappelle que tout est en lecture seule. « Arrêter » coupe la '
+                  'réponse : la question est marquée arrêtée, l’historique envoyé au modèle revient à l’état '
+                  'd’avant, ce qui a déjà été consulté reste visible et le coût engagé reste compté. Dessin propre à '
+                  'l’application.',
+         prerequis='tests/test_suivi_direct.py (phrase du moment, compteurs, échappement, question arrêtée).',
+         effort='—'),
     dict(id='F72', statut='Fait', titre='Assistant Catalogue : aperçu dès la réponse, même quand il hésite ; plus de liens recopiés',
          pourquoi='Retour du propriétaire (07/12/2026), sur une vraie question : trois pistes proposées mais aucun '
                   'aperçu (il fallait cliquer sur une piste, rien ne le disait), et des « Lien : ?page=catalogue… » '

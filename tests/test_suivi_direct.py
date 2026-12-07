@@ -1,0 +1,70 @@
+"""Suivi en direct de l'assistant : phrase du moment, compteurs, étapes, et question arrêtée en plein travail."""
+from __future__ import annotations
+
+import suivi_direct as sd
+
+
+def _etapes():
+    return [
+        {"etat": "fait", "outil": "requete_sql", "nom": "Requête SQL", "detail": "SELECT 1", "n": 1, "duree": 0.42},
+        {"etat": "fait", "outil": "dictionnaire", "nom": "Dictionnaire", "detail": "provisions", "n": 3, "duree": 0.1},
+        {"etat": "erreur", "outil": "glossaire", "nom": "Glossaire", "detail": "", "n": 0, "duree": 0.0},
+        {"etat": "en_cours", "outil": "registre_anomalies", "nom": "Registre des anomalies", "detail": "N"},
+    ]
+
+
+def test_titre_suit_l_etape_en_cours():
+    assert sd.titre([]) == "Je lis votre question."
+    assert sd.titre(_etapes()) == "Je consulte : registre des anomalies."
+    assert sd.titre(_etapes()[:2]) == "Je rédige la réponse."
+    # un sigle garde ses majuscules
+    assert sd.titre([{"etat": "en_cours", "nom": "QRT non conformes"}]) == "Je consulte : QRT non conformes."
+
+
+def test_rendu_compteurs_etapes_et_lecture_seule():
+    html = sd.rendu(_etapes(), 12.7)
+    assert "En cours · 12 s" in html
+    assert "1 requête SQL" in html and "2 référentiels" in html and "1 consultation du moteur" in html
+    assert "1 élément · 0,4 s" in html and "3 éléments · 0,1 s" in html
+    assert "échec" in html and "qdd-suivi-tourne" in html and "en cours" in html
+    assert "lecture seule" in html
+    assert html.count("qdd-suivi-etape ") == 4
+
+
+def test_rendu_echappe_le_html_et_detail_abrege():
+    html = sd.rendu([{"etat": "fait", "outil": "requete_sql", "nom": "<b>x</b>", "detail": "<script>", "n": 0,
+                      "duree": 0}], 0)
+    assert "<script>" not in html and "&lt;script&gt;" in html
+    d = sd.detail({"sql": "SELECT  a,\n b " + "x" * 200, "vide": ""}, largeur=30)
+    assert len(d) == 30 and d.endswith("…") and "\n" not in d and "  " not in d
+    assert sd.detail({}) == ""
+
+
+def test_question_arretee_marquee_et_historique_api_retabli(monkeypatch):
+    import streamlit as st
+    import assistant_qdd as aq
+    etat: dict = {}
+    monkeypatch.setattr(st, "session_state", etat)
+    conv = {"api": [{"role": "user", "content": "a"}, {"role": "assistant", "content": "b"},
+                    {"role": "user", "content": "q"}, {"role": "assistant", "content": "tour entamé"}],
+            "fil": [{"role": "user", "texte": "q", "api_index": 2}]}
+    aq.marquer_arrets([conv])  # rien en cours : rien ne change
+    assert len(conv["fil"]) == 1 and len(conv["api"]) == 4
+    etat["assistant_en_cours"] = {"consultations": [{"nom": "Dictionnaire"}], "cout": 0.01, "jetons": 900}
+    aq.marquer_arrets([conv])
+    assert "assistant_en_cours" not in etat
+    assert conv["api"] == [{"role": "user", "content": "a"}, {"role": "assistant", "content": "b"}]
+    m = conv["fil"][-1]
+    assert m["role"] == "assistant" and m["erreur"] and m["texte"] == aq.ARRET and m["texte"].startswith(aq.ERREURS)
+    assert m["consultations"] == [{"nom": "Dictionnaire"}]
+
+
+def test_consignes_listes_criteres_et_corrections_dans_les_deux_profils():
+    """Leçons d'un assistant de données en production : critère explicite, source de vérité, cas témoins,
+    contre-exemple instruit sans tout changer, correction minimale avec écart, prouvé / déduit."""
+    import assistant_qdd as aq
+    for s in (aq.SYSTEME, aq.SYSTEME_CATALOGUE):
+        bloc = s[s.index("Listes, critères et corrections"):]
+        for attendu in ("critère exact", "source de vérité", "indicateur", "cas témoins", "provisoire",
+                        "contre-exemple", "revérifier les cas déjà validés", "ajoutés, retirés", "prouvé"):
+            assert attendu in bloc, attendu

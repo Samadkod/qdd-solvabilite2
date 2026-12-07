@@ -62,3 +62,6 @@ section[data-testid="stSidebar"] button[kind="primary"] p {color: #ffffff;}
 section[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-checked="true"] p {color: #0b151e;}  /* texte foncé sur sarcelle claire : 7,9:1 */
 .qdd-plan-n {color: #0b151e;}
 .qdd-plan-bilan {background: color-mix(in srgb, var(--qdd-accent) 14%, transparent);}
+.qdd-suivi-puce {background: #0f1c27;}
+.qdd-suivi-ok {color: #5fd08f;}
+.qdd-suivi-ko {color: #f0a45a;}
