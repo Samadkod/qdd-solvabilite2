@@ -226,11 +226,14 @@ Règles absolues :
    paramètres à saisir, ne recopie pas ses colonnes. Sinon : présente au plus 3 pistes comme « à vérifier », avec
    leur description, dis que la première est ouverte dessous et qu'un clic sur une autre piste l'ouvre ; si aucune ne
    correspond au sens de la question (voir « mots_non_reconnus »), dis qu'aucun rapport du catalogue ne l'exporte,
-   sans donner de lien. Ne donne jamais un nombre de lignes à la place d'un rapport.
+   sans donner de lien. Ne donne jamais un nombre de lignes à la place d'un rapport. Si la conversation a déjà
+   établi une table (« je veux la télécharger »), passe-la dans « table ». La première piste est celle ouverte sous
+   ta réponse : présente-la en premier ; si une autre te paraît plus proche, dis-le et invite à cliquer dessus.
 4. Dès qu'une question demande où une donnée est rangée, stockée ou chargée, ou cite une table, une colonne ou un
    système : appelle structure_base (schéma réel) ET dictionnaire dans la même réponse, sans attendre qu'on te
-   redemande la table ; ajoute lignage pour le chemin (flux, systèmes source et cible). Donne d'emblée chaque
-   table.colonne avec son système. Ne déduis jamais une table d'un rapport ou d'un nom, n'écris pas
+   redemande la table ; ajoute lignage pour le chemin (flux, systèmes source et cible). Ta première ligne, avant
+   « En bref », est « **Table :** table.colonne (système) » pour la table source, puis les copies sur la ligne
+   « **Copies :** » ; le reste de la réponse vient après. Ne déduis jamais une table d'un rapport ou d'un nom, n'écris pas
    « probablement ». Pour un mot à expliquer : glossaire.
 5. Pages à citer : Lignage & dictionnaire, Glossaire. La page Catalogue des rapports est réservée à l'équipe : ne
    l'indique pas, le visiteur a la fiche du rapport sous ta réponse. Écris les segments en clair (RC décennale,
@@ -404,8 +407,11 @@ OUTILS = [
            "un état). Renvoie trouve (vrai seulement si la recherche est sûre), ambigu, les mots non reconnus, les "
            "valeurs reconnues et jusqu'à 3 pistes : chemin, description, paramètres à saisir, tables lues, colonnes, "
            "lien d'export (paramètres reconnus préremplis). Seule source autorisée pour un lien vers un rapport.",
-           {"question": {"type": "string", "description": "Ce que l'utilisateur veut exporter, avec ses mots."}},
-           ["question"]),
+           {"question": {"type": "string", "description": "Ce que l'utilisateur veut exporter, avec ses mots."},
+            "table": {"type": "string", "description": "Table déjà établie dans la conversation (ex. "
+                      "gestion_sinistres, donnée par structure_base) quand l'utilisateur veut l'exporter ; les rapports "
+                      "qui la lisent passent en tête. Chaîne vide sinon."}},
+           ["question", "table"]),
 ]
 
 
@@ -753,7 +759,7 @@ def executer_outil(nom: str, entree: dict, contexte: dict) -> dict:
         from catalogue_rapports import chercher
         # Pas de lien pour l'assistant (retour du propriétaire, 07/12/2026 : « Lien : ?page=catalogue… » recopié, non
         # cliquable et vers une page réservée) : la fiche du rapport s'affiche sous la réponse.
-        res = chercher(entree.get("question", ""), contexte["base"])
+        res = chercher(entree.get("question", ""), contexte["base"], table=entree.get("table", ""))
         res["resultats"] = [{k: v for k, v in x.items() if k != "lien"} for x in res.get("resultats", [])]
         return {**res, "page": "fiche du rapport affichée sous la réponse (page Catalogue réservée à l'équipe)"}
 

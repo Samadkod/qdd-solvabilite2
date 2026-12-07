@@ -114,5 +114,6 @@ def test_table_donnee_des_la_premiere_question():
     import assistant_qdd as aq
     assert "structure_base (schéma réel) ET dictionnaire dans la même réponse" in aq.SYSTEME_CATALOGUE
     assert "sans attendre qu'on te\n   redemande la table" in aq.SYSTEME_CATALOGUE
+    assert "« **Table :** table.colonne (système) »" in aq.SYSTEME_CATALOGUE  # la table d'abord, en une ligne
     dico = next(o for o in aq.OUTILS if o["name"] == "dictionnaire")
     assert "structure_base dans la même réponse" in dico["description"]

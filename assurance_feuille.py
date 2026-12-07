@@ -145,6 +145,16 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F76', statut='Fait', titre='Assistant Catalogue : la table en première ligne, et la bonne fiche ouverte pour la télécharger',
+         pourquoi='Retour du propriétaire (07/12/2026), sur la même question rejouée en ligne : la première réponse '
+                  'donnait bien les tables, mais au milieu d’une liste ; il a redemandé « quelle est la table » et ne '
+                  'l’a vue nettement qu’à la 3e question. La réponse commence désormais par « Table : '
+                  'gestion_sinistres.date_survenance (Outil de gestion sinistres) », puis « Copies : ». Puis, à « je '
+                  'veux la télécharger », l’assistant recommandait le rapport qui lit gestion_sinistres alors que la '
+                  'fiche ouverte était celle de l’entrepôt : la recherche de rapport reçoit maintenant la table déjà '
+                  'établie et met en tête les rapports qui la lisent ; sans table, le classement est inchangé.',
+         prerequis='tests/test_catalogue_rapports.py (table établie en tête) ; tests/test_suivi_direct.py (ligne '
+                   '« Table : ») ; à revérifier en ligne.', effort='—'),
     dict(id='F75', statut='Fait', titre='Assistants : « quelle table ? » lu dans le schéma réel de la base',
          pourquoi='Retour du propriétaire (07/12/2026), sur une vraie question : « Dans quelle table est rangée la '
                   'date de survenance ? », puis « je veux la table ». L’Assistant Catalogue n’avait que le '

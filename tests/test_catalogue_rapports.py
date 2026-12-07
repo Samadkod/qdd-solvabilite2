@@ -74,3 +74,15 @@ def test_outil_de_l_assistant(cat):
                          {"camps": [], "var": None, "base": BASE})
     assert res["page"].startswith("fiche du rapport") and res["trouve"]
     assert res["resultats"][0]["rapport_id"] == "FIN-01" and "lien" not in res["resultats"][0]  # fiche sous la réponse
+
+
+def test_table_etablie_dans_la_conversation_passe_en_tete():
+    """« je veux la télécharger » après « gestion_sinistres » (propriétaire, 07/12/2026) : la piste ouverte doit lire
+    cette table, et non la copie de l'entrepôt ; sans table, le classement par mots est inchangé."""
+    q = "je veux télécharger la table avec la date de survenance"
+    chercher = cr.chercher
+    sans = [x["rapport_id"] for x in chercher(q, BASE)["resultats"]]
+    avec = chercher(q, BASE, table="gestion_sinistres")["resultats"]
+    assert sans[0] == "DWH-01"
+    assert avec[0]["tables"] == ["gestion_sinistres"] and avec[0]["rapport_id"] == "PROV-01"
+    assert [x["rapport_id"] for x in chercher("je veux la telecharger", BASE, table="gestion_sinistres")["resultats"]]

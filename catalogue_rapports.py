@@ -223,8 +223,12 @@ def _index(cat: pd.DataFrame) -> tuple[list[dict], dict]:
     return docs, idf
 
 
-def chercher(question: str, base, n: int = 3) -> dict:
+def chercher(question: str, base, n: int = 3, table: str = "") -> dict:
     """Rapports du catalogue qui répondent à la question, du plus pertinent au moins pertinent.
+
+    table : table déjà établie dans la conversation (« je veux la télécharger » après « gestion_sinistres ») ; les
+    rapports qui la lisent passent devant, ceux qui ne lisent qu'elle d'abord (retour du propriétaire, 07/12/2026 :
+    la fiche ouverte n'était pas celle que l'assistant recommandait).
 
     « trouve » n'est vrai que si les mots importants de la question sont reconnus (confiance ≥ 60 %) : sinon on
     renvoie les candidats comme pistes à vérifier, et les mots non reconnus, jamais un lien présenté comme sûr."""
@@ -232,7 +236,8 @@ def chercher(question: str, base, n: int = 3) -> dict:
     docs, idf = _index(cat)
     texte, valeurs = valeurs_reconnues(question)
     q = list(dict.fromkeys(mots(texte)))
-    if not q and not valeurs:
+    table = (table or "").strip().lower()
+    if not q and not valeurs and not table:
         return {"question": question, "trouve": False, "confiance": 0.0, "mots_non_reconnus": [], "valeurs": valeurs,
                 "resultats": []}
     # Un mot de la question est rapproché d'un mot du catalogue de la même famille (même début sur 6 lettres :
@@ -250,7 +255,10 @@ def chercher(question: str, base, n: int = 3) -> dict:
         # Une valeur citée (« obligations », « 4120A ») désigne les rapports qui ont ce paramètre.
         noms_params = {p["nom"] for p in cat.iloc[i].parametres} - {"arrete"}
         bonus = sum(1.0 for k in valeurs if k in noms_params)
-        scores.append((s + bonus * idf_max, (couverts / total) if total else (1.0 if bonus else 0.0), i))
+        tables_r = list(cat.iloc[i].tables)
+        bonus_table = (2.0 + (0.5 if tables_r == [table] else 0.0)) if table and table in tables_r else 0.0
+        scores.append((s + (bonus + bonus_table) * idf_max,
+                       (couverts / total) if total else (1.0 if bonus else 0.0), i))
     scores.sort(key=lambda x: (-x[0], x[2]))
     meilleurs = [x for x in scores if x[0] > 0][:n]
     confiance = meilleurs[0][1] if meilleurs else 0.0
