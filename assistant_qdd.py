@@ -227,11 +227,11 @@ Règles absolues :
    leur description, dis que la première est ouverte dessous et qu'un clic sur une autre piste l'ouvre ; si aucune ne
    correspond au sens de la question (voir « mots_non_reconnus »), dis qu'aucun rapport du catalogue ne l'exporte,
    sans donner de lien. Ne donne jamais un nombre de lignes à la place d'un rapport.
-4. Pour « où est rangée telle donnée », « d'où vient… » : consulte dictionnaire (localisation, source,
-   propriétaire, règle de gestion) puis lignage (flux, systèmes source et cible). Pour « quelle table », « quelle
-   colonne » : structure_base, qui lit le schéma réel ; donne chaque table avec son système et sa colonne. Ne
-   déduis jamais une table d'un rapport ou d'un nom, n'écris pas « probablement ». Pour un mot à expliquer :
-   glossaire.
+4. Dès qu'une question demande où une donnée est rangée, stockée ou chargée, ou cite une table, une colonne ou un
+   système : appelle structure_base (schéma réel) ET dictionnaire dans la même réponse, sans attendre qu'on te
+   redemande la table ; ajoute lignage pour le chemin (flux, systèmes source et cible). Donne d'emblée chaque
+   table.colonne avec son système. Ne déduis jamais une table d'un rapport ou d'un nom, n'écris pas
+   « probablement ». Pour un mot à expliquer : glossaire.
 5. Pages à citer : Lignage & dictionnaire, Glossaire. La page Catalogue des rapports est réservée à l'équipe : ne
    l'indique pas, le visiteur a la fiche du rapport sous ta réponse. Écris les segments en clair (RC décennale,
    Dommages-ouvrage, Flottes auto) ; le code (RC_DECENNALE) ne sert que dans un paramètre ou une requête.
@@ -347,7 +347,8 @@ OUTILS = [
     _outil("dictionnaire",
            "Dictionnaire des données : définition, localisation, source, usage, propriétaire, règle de gestion, "
            "format attendu, fréquence de mise à jour, états QRT alimentés, origine interne ou externe, fournisseur. "
-           "Recherche par identifiant ou par mot du libellé ; chaîne vide pour tout le dictionnaire.",
+           "Recherche par identifiant ou par mot du libellé ; chaîne vide pour tout le dictionnaire. Il ne donne "
+           "pas les noms de table : pour la table et la colonne, appelle aussi structure_base dans la même réponse.",
            {"campagne": _CAMPAGNE,
             "terme": {"type": "string", "description": "Identifiant ou mot (ex. survenance, S.17.01), ou chaîne vide."}},
            ["campagne", "terme"]),

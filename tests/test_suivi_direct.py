@@ -106,3 +106,13 @@ def test_structure_base_lit_le_schema_reel():
     flux = pd.read_csv(Path(__file__).resolve().parents[1] / "referentiels" / "lignage_flux.csv")
     systemes = set(flux["systeme_source"]) | set(flux["systeme_cible"])
     assert {s for s in aq.SYSTEME_TABLE.values() if s} <= systemes
+
+
+def test_table_donnee_des_la_premiere_question():
+    """« il devrait me fournir la table d'un coup » (propriétaire, 07/12/2026) : où est rangée une donnée → schéma
+    et dictionnaire dans la même réponse, sans attendre qu'on redemande la table."""
+    import assistant_qdd as aq
+    assert "structure_base (schéma réel) ET dictionnaire dans la même réponse" in aq.SYSTEME_CATALOGUE
+    assert "sans attendre qu'on te\n   redemande la table" in aq.SYSTEME_CATALOGUE
+    dico = next(o for o in aq.OUTILS if o["name"] == "dictionnaire")
+    assert "structure_base dans la même réponse" in dico["description"]

@@ -151,7 +151,7 @@ EXTENSIONS = [
                   'dictionnaire (sans nom de table) et les rapports : il a deviné (« probablement », « je ne sais pas '
                   'laquelle des deux tables »). Le schéma de la base donne la réponse exacte : gestion_sinistres '
                   '(outil de gestion sinistres) et dwh_sinistres_survenance (entrepôt), pas dwh_sinistres. Nouvelle '
-                  'consultation commune aux deux assistants, « Schéma de la base » : tables et colonnes lues dans le '
+                  'consultation commune aux deux assistants, appelée dès la première question avec le dictionnaire, « Schéma de la base » : tables et colonnes lues dans le '
                   'schéma réel, avec le système qui porte chaque table (noms du lignage). Consigne : ne jamais déduire '
                   'une table d’un rapport. Sous chaque réponse, « N consultations » remplace « N consultations du '
                   'moteur », inexact pour l’Assistant Catalogue.',
