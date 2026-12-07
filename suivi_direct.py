@@ -14,6 +14,7 @@ FAMILLES = {"requete_sql": ("requête SQL", "requêtes SQL"),
             "dictionnaire": ("référentiel", "référentiels"), "glossaire": ("référentiel", "référentiels"),
             "notice_acpr": ("référentiel", "référentiels"), "constats_acpr": ("référentiel", "référentiels"),
             "lignage": ("référentiel", "référentiels"),
+            "structure_base": ("lecture du schéma", "lectures du schéma"),
             "orienter_vers_assistant": ("orientation", "orientations")}
 MOTEUR = ("consultation du moteur", "consultations du moteur")
 

@@ -51,6 +51,21 @@ SCHEMA_BASE = (
     "annee_survenance, paiements_cumules) ; dwh_sinistres_survenance(arrete, sinistre_id, segment, date_survenance) ; "
     "provisionnement_triangles(arrete, segment, annee_survenance, reglements_cumules) ; scr_volumes(arrete, segment, "
     "primes_acquises, be_sinistres) ; scr_placements(arrete, classe, valeur_marche)")
+# Système qui porte chaque table de la base, avec les noms du lignage (referentiels/lignage_flux.csv) : un test
+# vérifie que chaque table est rangée et que chaque nom existe dans le lignage. ref_activites_btp : référentiel des
+# codes d'activité, hors lignage.
+SYSTEME_TABLE = {
+    "gestion_contrats": "Outil de gestion contrats", "gestion_sinistres": "Outil de gestion sinistres",
+    "dwh_contrats": "Entrepôt de données", "dwh_sinistres": "Entrepôt de données",
+    "dwh_sinistres_survenance": "Entrepôt de données", "compta_primes": "Comptabilité",
+    "compta_reglements": "Comptabilité", "actuariat_inputs": "Outil de provisionnement",
+    "actuariat_be": "Outil de provisionnement", "provisionnement_triangles": "Outil de provisionnement",
+    "scr_volumes": "Outil SCR", "scr_placements": "Outil SCR", "modele_parametres": "Paramètres du modèle SCR",
+    "reassurance_traites": "Traités de réassurance", "placements_depositaire": "Relevé dépositaire",
+    "placements_compta": "Comptabilité placements", "qrt_s0201": "États S.02.01 / S.06.02",
+    "qrt_s0602": "États S.02.01 / S.06.02", "qrt_s0501": "État S.05.01", "qrt_s1701": "États S.17.01 / S.19.01",
+    "qrt_s1901_diagonale": "États S.17.01 / S.19.01", "ref_activites_btp": None,
+}
 CAMPAGNES = ["N-2", "N-1", "N"]
 
 SYSTEME = """Tu es l'assistant de l'Atelier QDD, une application de pilotage de la qualité des données Solvabilité II.
@@ -212,8 +227,10 @@ Règles absolues :
    leur description, dis que la première est ouverte dessous et qu'un clic sur une autre piste l'ouvre ; si aucune ne
    correspond au sens de la question (voir « mots_non_reconnus »), dis qu'aucun rapport du catalogue ne l'exporte,
    sans donner de lien. Ne donne jamais un nombre de lignes à la place d'un rapport.
-4. Pour « où est rangée telle donnée », « quelle table », « d'où vient… » : consulte dictionnaire (localisation,
-   source, propriétaire, règle de gestion) puis lignage (flux, systèmes source et cible). Pour un mot à expliquer :
+4. Pour « où est rangée telle donnée », « d'où vient… » : consulte dictionnaire (localisation, source,
+   propriétaire, règle de gestion) puis lignage (flux, systèmes source et cible). Pour « quelle table », « quelle
+   colonne » : structure_base, qui lit le schéma réel ; donne chaque table avec son système et sa colonne. Ne
+   déduis jamais une table d'un rapport ou d'un nom, n'écris pas « probablement ». Pour un mot à expliquer :
    glossaire.
 5. Pages à citer : Lignage & dictionnaire, Glossaire. La page Catalogue des rapports est réservée à l'équipe : ne
    l'indique pas, le visiteur a la fiche du rapport sous ta réponse. Écris les segments en clair (RC décennale,
@@ -362,6 +379,13 @@ OUTILS = [
            "agrégats et les colonnes utiles. Colonne arrete : '2026-09-30' = N, '2026-06-30' = N-1, '2026-03-31' = N-2. "
            "Tables : " + SCHEMA_BASE,
            {"sql": {"type": "string", "description": "Requête SELECT (DuckDB)."}}, ["sql"]),
+    _outil("structure_base",
+           "Schéma réel de la base (source de vérité) : tables et colonnes dont le nom contient le mot (ex. "
+           "survenance, provision, isin), avec leur type et le système qui porte la table. À appeler pour toute "
+           "question « quelle table », « quelle colonne », « où est stockée… » : ne déduis jamais une table d'un "
+           "rapport ou d'un nom.",
+           {"mot": {"type": "string", "description": "Mot du nom de colonne ou de table (ex. survenance)."}},
+           ["mot"]),
     _outil("variation_note",
            "Décomposition de la variation de la note entre N-1 et N, facteur par facteur.", {}, []),
     _outil("controle_niveau2",
@@ -396,7 +420,7 @@ def _outil_orientation(profil: str) -> dict:
                   ["assistant", "question", "raison"])
 
 
-OUTILS_CATALOGUE = ("chercher_rapport", "dictionnaire", "lignage", "glossaire")
+OUTILS_CATALOGUE = ("chercher_rapport", "dictionnaire", "structure_base", "lignage", "glossaire")
 PROFILS = {
     "qdd": {"nom": MISSIONS["qdd"][0], "mission": MISSIONS["qdd"][1], "systeme": None,
             "outils": [o for o in OUTILS if o["name"] != "chercher_rapport"] + [_outil_orientation("qdd")]},
@@ -431,6 +455,26 @@ def _lignes(df: pd.DataFrame) -> list[dict]:
 _SQL_INTERDIT = re.compile(
     r"\b(attach|detach|copy|export|import|install|load|pragma|set|reset|call|create|insert|update|delete|drop|alter|"
     r"truncate|vacuum|checkpoint|use|begin|commit|rollback|grant|read_\w+|glob)\b", re.IGNORECASE)
+
+
+def structure_base(mot: str, base) -> dict:
+    """Où est rangée une colonne : tables et colonnes de la base dont le nom contient le mot, lues dans le schéma
+    réel (information_schema), avec le système qui porte la table. Retour du propriétaire (07/12/2026) : à « je veux
+    la table », l'Assistant Catalogue devinait depuis les rapports au lieu de lire le schéma."""
+    import duckdb
+    m = " ".join((mot or "").lower().split()).replace(" ", "_")
+    con = duckdb.connect(str(base), read_only=True, config={"enable_external_access": False})
+    try:
+        rangs = con.execute("SELECT table_name, column_name, data_type FROM information_schema.columns "
+                            "WHERE table_schema = 'main' AND (? = '' OR lower(column_name) LIKE '%' || ? || '%' "
+                            "OR lower(table_name) LIKE '%' || ? || '%') ORDER BY table_name, ordinal_position",
+                            [m, m, m]).fetchall()
+    finally:
+        con.close()
+    emplacements = [{"table": t, "colonne": c, "type": ty,
+                     "systeme": SYSTEME_TABLE.get(t) or "référentiel hors lignage"} for t, c, ty in rangs]
+    return {"mot": m, "nombre": len(emplacements), "emplacements": emplacements[:200],
+            "source": "schéma de la base (information_schema), source de vérité", "page": "Lignage & dictionnaire"}
 
 
 def requete_sql(sql: str, base) -> dict:
@@ -666,6 +710,9 @@ def executer_outil(nom: str, entree: dict, contexte: dict) -> dict:
     if nom == "requete_sql":
         return requete_sql(entree.get("sql", ""), contexte["base"])
 
+    if nom == "structure_base":
+        return structure_base(entree.get("mot", ""), contexte["base"])
+
     if nom == "variation_note":
         v = contexte["var"]
         if v is None or v.empty:
@@ -842,14 +889,14 @@ NOMS_OUTILS = {
     "controle_niveau2": "Contrôle de niveau 2", "lignage": "Lignage", "notes_par_axe": "Note par axe",
     "requete_sql": "Requête SQL (lecture seule)", "dictionnaire": "Dictionnaire des données",
     "glossaire": "Glossaire", "constats_acpr": "Constats de l'ACPR", "notice_acpr": "Notice ACPR",
-    "chercher_rapport": "Catalogue des rapports", "orienter_vers_assistant": "Orientation vers l'autre assistant",
+    "chercher_rapport": "Catalogue des rapports", "structure_base": "Schéma de la base", "orienter_vers_assistant": "Orientation vers l'autre assistant",
 }
 
 
 # Liste principale de chaque outil, par ordre de priorité. Avant le 07/12/2026, on prenait la première liste venue :
 # « 0 élément » pour les indicateurs (liste vide des flux non couverts), pour la recherche de rapport (mots non
 # reconnus au lieu des pistes) et le nombre de colonnes d'une requête SQL au lieu de ses lignes.
-LISTES_PRINCIPALES = ("lignes", "resultats", "points", "anomalies", "donnees", "etapes", "constats", "passages",
+LISTES_PRINCIPALES = ("lignes", "emplacements", "resultats", "points", "anomalies", "donnees", "etapes", "constats", "passages",
                       "modalites", "termes")
 
 
@@ -1457,7 +1504,7 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
                 if m.get("duree"):
                     meta += f" en {_duree(m['duree'])}"
                 if cons:
-                    meta += f" · {len(cons)} consultation{'s' if len(cons) > 1 else ''} du moteur"
+                    meta += f" · {len(cons)} consultation{'s' if len(cons) > 1 else ''}"
                 st.markdown(f'<div class="qdd-msg-meta">{meta}</div>', unsafe_allow_html=True)
                 # réflexion du modèle : espace développement seulement (retour d'un bêta-testeur, 04/12/2026)
                 voir_reflexion = dev and bool(m.get("reflexion"))

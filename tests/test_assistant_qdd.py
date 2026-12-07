@@ -33,7 +33,7 @@ def contexte():
 
 def test_schemas_stricts_et_complets():
     noms = [o["name"] for o in OUTILS]
-    assert len(noms) == len(set(noms)) == 16
+    assert len(noms) == len(set(noms)) == 17
     for o in OUTILS:
         s = o["input_schema"]
         assert o["strict"] is True and s["additionalProperties"] is False
@@ -587,7 +587,7 @@ def test_deux_profils_aux_outils_separes():
     qdd = {o["name"] for o in PROFILS["qdd"]["outils"]}
     cat = {o["name"] for o in PROFILS["catalogue"]["outils"]}
     assert "chercher_rapport" in cat and "chercher_rapport" not in qdd
-    assert cat == {"chercher_rapport", "dictionnaire", "lignage", "glossaire", "orienter_vers_assistant"}
+    assert cat == {"chercher_rapport", "dictionnaire", "structure_base", "lignage", "glossaire", "orienter_vers_assistant"}
     assert qdd == {o["name"] for o in OUTILS} - {"chercher_rapport"} | {"orienter_vers_assistant"}
     for profil, autre in (("qdd", "catalogue"), ("catalogue", "qdd")):
         o = next(o for o in PROFILS[profil]["outils"] if o["name"] == "orienter_vers_assistant")

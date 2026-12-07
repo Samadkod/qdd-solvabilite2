@@ -78,3 +78,31 @@ def test_nombre_d_elements_lit_la_liste_principale():
     assert _nb_lignes({"colonnes": ["a", "b", "c"], "lignes": [[1, 2, 3]] * 10}) == 10
     assert _nb_lignes({"points": [1] * 4, "constats_lies": [1]}) == 4
     assert _nb_lignes({"anomalies": []}) == 0
+
+
+def test_structure_base_lit_le_schema_reel():
+    """« je veux la table » (retour du propriétaire, 07/12/2026) : la date de survenance est dans gestion_sinistres
+    et dwh_sinistres_survenance, pas dans dwh_sinistres ; le système vient du lignage."""
+    from pathlib import Path
+
+    import duckdb
+    import pandas as pd
+
+    import assistant_qdd as aq
+    base = Path(__file__).resolve().parents[1] / "data" / "btp_fictif.duckdb"
+    res = aq.structure_base("survenance", base)
+    paires = {(e["table"], e["colonne"]): e["systeme"] for e in res["emplacements"]}
+    assert paires[("gestion_sinistres", "date_survenance")] == "Outil de gestion sinistres"
+    assert paires[("dwh_sinistres_survenance", "date_survenance")] == "Entrepôt de données"
+    assert ("dwh_sinistres", "date_survenance") not in paires
+    assert res["nombre"] == len(res["emplacements"]) and aq._nb_lignes(res) == res["nombre"]
+    assert "structure_base" in aq.OUTILS_CATALOGUE
+    assert any(o["name"] == "structure_base" for o in aq.PROFILS["qdd"]["outils"])
+    # chaque table de la base a son système, et chaque système existe dans le lignage
+    con = duckdb.connect(str(base), read_only=True)
+    tables = {t for (t,) in con.execute("SELECT table_name FROM information_schema.tables").fetchall()}
+    con.close()
+    assert tables == set(aq.SYSTEME_TABLE)
+    flux = pd.read_csv(Path(__file__).resolve().parents[1] / "referentiels" / "lignage_flux.csv")
+    systemes = set(flux["systeme_source"]) | set(flux["systeme_cible"])
+    assert {s for s in aq.SYSTEME_TABLE.values() if s} <= systemes

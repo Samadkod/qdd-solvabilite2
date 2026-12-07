@@ -145,6 +145,18 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F75', statut='Fait', titre='Assistants : « quelle table ? » lu dans le schéma réel de la base',
+         pourquoi='Retour du propriétaire (07/12/2026), sur une vraie question : « Dans quelle table est rangée la '
+                  'date de survenance ? », puis « je veux la table ». L’Assistant Catalogue n’avait que le '
+                  'dictionnaire (sans nom de table) et les rapports : il a deviné (« probablement », « je ne sais pas '
+                  'laquelle des deux tables »). Le schéma de la base donne la réponse exacte : gestion_sinistres '
+                  '(outil de gestion sinistres) et dwh_sinistres_survenance (entrepôt), pas dwh_sinistres. Nouvelle '
+                  'consultation commune aux deux assistants, « Schéma de la base » : tables et colonnes lues dans le '
+                  'schéma réel, avec le système qui porte chaque table (noms du lignage). Consigne : ne jamais déduire '
+                  'une table d’un rapport. Sous chaque réponse, « N consultations » remplace « N consultations du '
+                  'moteur », inexact pour l’Assistant Catalogue.',
+         prerequis='tests/test_suivi_direct.py (date de survenance, chaque table rangée dans un système du '
+                   'lignage) ; à revérifier en ligne avec la même question.', effort='—'),
     dict(id='F74', statut='Fait', titre='Assistant : critère explicite, cas témoins et corrections comparées',
          pourquoi='Leçons tirées d’un assistant de données utilisé en production (retour du propriétaire, '
                   '07/12/2026) : il avait pris un indicateur indirect pour la source de vérité, présenté une liste '
