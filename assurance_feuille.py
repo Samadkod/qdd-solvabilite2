@@ -152,7 +152,7 @@ EXTENSIONS = [
                   'gestion_sinistres.date_survenance (Outil de gestion sinistres) », puis « Copies : ». Puis, à « je '
                   'veux la télécharger », l’assistant recommandait le rapport qui lit gestion_sinistres alors que la '
                   'fiche ouverte était celle de l’entrepôt : la recherche de rapport reçoit maintenant la table déjà '
-                  'établie et met en tête les rapports qui la lisent ; sans table, le classement est inchangé.',
+                  'établie et met en tête les rapports qui la lisent ; sans table, le classement est inchangé. Vérifié en ligne le 07/12/2026 : table dès la 1re réponse, bonne fiche ouverte ; « Table : » et « Copies : », fusionnés en une ligne par le Markdown, sont remis sur deux lignes à l’affichage et dans les exports.',
          prerequis='tests/test_catalogue_rapports.py (table établie en tête) ; tests/test_suivi_direct.py (ligne '
                    '« Table : ») ; à revérifier en ligne.', effort='—'),
     dict(id='F75', statut='Fait', titre='Assistants : « quelle table ? » lu dans le schéma réel de la base',

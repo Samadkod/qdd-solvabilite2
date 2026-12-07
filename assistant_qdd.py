@@ -809,7 +809,7 @@ def export_markdown(conv: dict) -> str:
         qui = "Vous" if m["role"] == "user" else "Assistant QDD"
         lignes += [f"## {qui} · {m['date']:%d/%m/%Y %H:%M}", ""]
         lignes += [f"Fichier joint : {x}" for x in m.get("pieces", [])] + ([""] if m.get("pieces") else [])
-        lignes += [m["texte"], ""]
+        lignes += [lignes_de_tete(m["texte"]), ""]
         if m.get("sources"):
             lignes += ["Sources : " + " ; ".join(f"`{x}`" for x in m["sources"]), ""]
         if m.get("avis"):
@@ -1052,9 +1052,15 @@ def decouper_reponse(texte: str) -> list[tuple[str, object]]:
     return morceaux
 
 
+def lignes_de_tete(texte: str) -> str:
+    """« **Table :** … » puis « **Copies :** … » écrits sur deux lignes collées : le Markdown les fusionnait en une
+    seule (retour du propriétaire, 07/12/2026). Chaque ligne de tête en gras devient un paragraphe."""
+    return re.sub(r"(?<!\n)\n(?=\*\*(?:Copies?|Table|Verdict|Colonne)\s*:)", "\n\n", texte)
+
+
 def afficher_reponse(texte: str) -> None:
     import streamlit as st
-    for genre, contenu in decouper_reponse(texte):
+    for genre, contenu in decouper_reponse(lignes_de_tete(texte)):
         if genre == "tableau":
             st.dataframe(contenu, hide_index=True, width="stretch")
         else:
@@ -1087,7 +1093,7 @@ def _telechargements(md: str, titre: str, nom: str, cle: str) -> None:
 def export_reponse(m: dict, question: str) -> str:
     """Une réponse seule en Markdown : la question, la réponse, sa date et ses sources."""
     lignes = [f"# {question}", "", f"*Assistant QDD · {m['date']:%d/%m/%Y %H:%M} · modèle {MODELE} · données fictives*",
-              "", m["texte"], ""]
+              "", lignes_de_tete(m["texte"]), ""]
     if m.get("consultations"):
         lignes += ["## Ce qu'il a consulté", ""] + [f"- {x['nom']} : `{x['appel']}` ({x['elements']} élément(s))"
                                                     for x in m["consultations"]]

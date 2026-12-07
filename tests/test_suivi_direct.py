@@ -117,3 +117,11 @@ def test_table_donnee_des_la_premiere_question():
     assert "« **Table :** table.colonne (système) »" in aq.SYSTEME_CATALOGUE  # la table d'abord, en une ligne
     dico = next(o for o in aq.OUTILS if o["name"] == "dictionnaire")
     assert "structure_base dans la même réponse" in dico["description"]
+
+
+def test_table_et_copies_sur_deux_lignes():
+    from assistant_qdd import lignes_de_tete
+    t = "**Table :** gestion_sinistres.date_survenance (Outil)\n**Copies :** dwh_sinistres_survenance.date_survenance"
+    assert lignes_de_tete(t) == t.replace("\n", "\n\n")
+    assert lignes_de_tete("a\n\n**Copies :** b") == "a\n\n**Copies :** b"  # déjà séparé : inchangé
+    assert lignes_de_tete("x\n**Gras** y") == "x\n**Gras** y"  # seules les lignes de tête connues
