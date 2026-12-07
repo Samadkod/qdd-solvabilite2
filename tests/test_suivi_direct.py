@@ -68,3 +68,13 @@ def test_consignes_listes_criteres_et_corrections_dans_les_deux_profils():
         for attendu in ("critère exact", "source de vérité", "indicateur", "cas témoins", "provisoire",
                         "contre-exemple", "revérifier les cas déjà validés", "ajoutés, retirés", "prouvé"):
             assert attendu in bloc, attendu
+
+
+def test_nombre_d_elements_lit_la_liste_principale():
+    """« 0 élément » affiché pour les indicateurs (retour du propriétaire, 07/12/2026)."""
+    from assistant_qdd import _nb_lignes
+    assert _nb_lignes({"note_qdd": "97,49 %", "flux_non_couverts": []}) == 1
+    assert _nb_lignes({"mots_non_reconnus": [], "resultats": [1, 2, 3]}) == 3
+    assert _nb_lignes({"colonnes": ["a", "b", "c"], "lignes": [[1, 2, 3]] * 10}) == 10
+    assert _nb_lignes({"points": [1] * 4, "constats_lies": [1]}) == 4
+    assert _nb_lignes({"anomalies": []}) == 0

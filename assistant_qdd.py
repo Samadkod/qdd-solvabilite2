@@ -846,10 +846,18 @@ NOMS_OUTILS = {
 }
 
 
+# Liste principale de chaque outil, par ordre de priorité. Avant le 07/12/2026, on prenait la première liste venue :
+# « 0 élément » pour les indicateurs (liste vide des flux non couverts), pour la recherche de rapport (mots non
+# reconnus au lieu des pistes) et le nombre de colonnes d'une requête SQL au lieu de ses lignes.
+LISTES_PRINCIPALES = ("lignes", "resultats", "points", "anomalies", "donnees", "etapes", "constats", "passages",
+                      "modalites", "termes")
+
+
 def _nb_lignes(res: dict) -> int:
-    """Nombre d'éléments renvoyés par un outil : longueur de sa première liste, sinon 1."""
-    listes = [v for v in res.values() if isinstance(v, list)]
-    return len(listes[0]) if listes else 1
+    """Nombre d'éléments renvoyés par un outil : longueur de sa liste principale ; un résultat sans liste principale
+    (indicateurs, fiche d'un contrôle) compte pour un élément."""
+    cle = next((k for k in LISTES_PRINCIPALES if isinstance(res.get(k), list)), None)
+    return len(res[cle]) if cle else 1
 
 
 def repondre(client, messages: list, contexte: dict, compteur: dict | None = None, trace: dict | None = None,

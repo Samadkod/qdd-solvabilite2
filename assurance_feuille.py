@@ -164,8 +164,8 @@ EXTENSIONS = [
                   'la durée, montre l’étape en cours et rappelle que tout est en lecture seule. « Arrêter » coupe la '
                   'réponse : la question est marquée arrêtée, l’historique envoyé au modèle revient à l’état '
                   'd’avant, ce qui a déjà été consulté reste visible et le coût engagé reste compté. Dessin propre à '
-                  'l’application.',
-         prerequis='tests/test_suivi_direct.py (phrase du moment, compteurs, échappement, question arrêtée).',
+                  'l’application. Le nombre d’éléments reçus lit la liste principale de chaque outil (il affichait « 0 élément » pour les indicateurs et la recherche de rapport, et comptait les colonnes d’une requête SQL).',
+         prerequis='tests/test_suivi_direct.py (phrase du moment, compteurs, échappement, question arrêtée, nombre d’éléments).',
          effort='—'),
     dict(id='F72', statut='Fait', titre='Assistant Catalogue : aperçu dès la réponse, même quand il hésite ; plus de liens recopiés',
          pourquoi='Retour du propriétaire (07/12/2026), sur une vraie question : trois pistes proposées mais aucun '
