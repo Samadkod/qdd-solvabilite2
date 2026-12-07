@@ -145,6 +145,15 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F71', statut='Fait', titre='Une seule adresse publique ; la seconde application est supprimée',
+         pourquoi='Décision du propriétaire (07/12/2026) : les deux applications Streamlit affichaient le même code, '
+                  'mais demandaient deux jeux de secrets, deux adresses de retour Google et deux redémarrages ; la '
+                  'plupart des incidents des 06 et 07/12 (secrets, clé refusée, redirect_uri_mismatch) venaient de ce '
+                  'doublon. On garde l’adresse connue des visiteurs (appassurancepy-…, point d’entrée '
+                  'streamlit_assurance.py) ; la vérification horaire ne surveille plus que celle-ci. Connexion Google '
+                  'vérifiée sur cette adresse : page de connexion Google sans erreur.',
+         prerequis='À faire par le propriétaire : supprimer l’application qdd-solvabilite2-… sur Streamlit, retirer '
+                   'son adresse de retour dans la console Google.', effort='—'),
     dict(id='F70', statut='Fait', titre='Clé d’API refusée : message simple au visiteur et bascule en mode démo',
          pourquoi='Retour du propriétaire (07/12/2026) : le visiteur lisait « Clé d’API refusée : vérifiez le secret '
                   'ANTHROPIC_API_KEY », message technique qui ne l’aide pas. Il lit désormais « L’assistant en direct '

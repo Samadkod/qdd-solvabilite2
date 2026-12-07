@@ -1,11 +1,11 @@
-// Vérification horaire du site public (ses deux adresses) (GitHub Actions) : ouvre l'application, la réveille si elle est en veille,
+// Vérification horaire du site public (GitHub Actions) : ouvre l'application, la réveille si elle est en veille,
 // et échoue si elle affiche une erreur ou si la Synthèse n'apparaît pas. Un échec déclenche un e-mail de GitHub.
 import { chromium } from "playwright";
 
-// Les deux adresses publiques de l'application (l'ancienne reste en ligne pour les liens déjà partagés).
+// Adresse publique unique de l'application (celle que connaissent les visiteurs ; elle lance streamlit_assurance.py).
+// La seconde adresse (qdd-solvabilite2-…) est supprimée par le propriétaire le 07/12/2026 : même code, réglages en double.
 const URLS = process.env.URL_SITE ? [process.env.URL_SITE] : [
   "https://appassurancepy-c8qx6jv2si6vydsyodtnwo.streamlit.app/?page=synthese",
-  "https://qdd-solvabilite2-camb3dzjydjwnkquxajg49.streamlit.app/?page=synthese",
 ];
 
 async function texte(page) {
