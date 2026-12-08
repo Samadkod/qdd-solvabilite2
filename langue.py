@@ -39,7 +39,7 @@ EN = {
     "Atelier de résolution": "Resolution workshop", "Dossier de campagne": "Campaign evidence file",
     "Vérification SAS": "SAS verification", "Feuille de route": "Roadmap",
     "D'où sortent les chiffres": "Where the figures come from", "Guide terre à terre": "Plain-language guide",
-    "Visite de l'application": "App tour", "SAS pratique": "SAS practice", "Atelier QDD": "DQ workshop",
+    "Visite de l'application": "App tour", "SAS pratique": "SAS practice", "Atelier QDD": "DQ workshop", "Révision : fiches, QCM, vrai ou faux": "Revision: sheets, quizzes, true or false",
     "Mise en place en entreprise": "Rolling out in a company", "Code SAS / SQL": "SAS / SQL code",
     # pages : descriptions
     "Tout l'état de la campagne en un écran. Cliquez sur ↗ pour le détail.":
@@ -72,6 +72,8 @@ EN = {
     "Chaque page en une ligne : à quoi elle sert, quand l'ouvrir.": "Each page in one line: what it is for, when to use it.",
     "13 exercices progressifs, corrigés, avec le résultat attendu.": "13 progressive exercises with solutions and expected results.",
     "Résolution fictive et atelier de révision conservé.": "Fictitious resolution and the revision workshop.",
+    "Fiches résumées, QCM et vrai ou faux, dont une partie sur la clôture annuelle et la remise des états.":
+        "Summary sheets, multiple-choice and true-or-false questions, including year-end closing and reporting.",
     "Ce qu'il faut changer une fois, puis faire chaque trimestre, pour faire tourner la chaîne SAS sur les vraies données.":
         "What to change once, then do each quarter, to run the SAS chain on real data.",
     "La version production en SAS / PROC SQL et les 25 contrôles SQL.": "The production version in SAS / PROC SQL and the 25 SQL controls.",

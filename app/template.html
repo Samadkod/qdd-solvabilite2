@@ -392,21 +392,21 @@ impact « qualité mesurée par les contrôles » = −1,05 point</div>
 
 <!-- FICHES -->
 <section class="panel" id="p-fiches" data-panel="fiches" hidden>
-  <div class="intro"><span class="eyebrow">17 fiches · mémoire + offre</span><h2>Fiches de révision</h2>
+  <div class="intro"><span class="eyebrow"><span data-compte="fiches">18</span> fiches · mémoire, offre et clôture</span><h2>Fiches de révision</h2>
   <p class="muted">Chaque fiche reprend une section du mémoire : l'essentiel, la formule, ce qu'il faut retenir et le piège à éviter. Coche « Révisée » pour suivre ta progression (enregistrée dans ce navigateur).</p></div>
   <div class="fiches"><nav class="toc" id="toc"></nav><div id="fiches" style="display:grid;gap:14px"></div></div>
 </section>
 
 <!-- QCM -->
 <section class="panel" id="p-qcm" data-panel="qcm" hidden>
-  <div class="intro"><span class="eyebrow">32 questions</span><h2>QCM</h2><p class="muted">Une seule bonne réponse par question. L'explication s'affiche après chaque réponse.</p></div>
+  <div class="intro"><span class="eyebrow"><span data-compte="qcm">40</span> questions</span><h2>QCM</h2><p class="muted">Une seule bonne réponse par question. L'explication s'affiche après chaque réponse.</p></div>
   <div class="row" id="qcm-ctrl"></div>
   <div class="card quiz" id="qcm-box"></div>
 </section>
 
 <!-- VRAI / FAUX -->
 <section class="panel" id="p-vf" data-panel="vf" hidden>
-  <div class="intro"><span class="eyebrow">QCB · 30 affirmations</span><h2>Vrai ou faux ?</h2><p class="muted">Questions à choix binaire, pour vérifier vite les réflexes réglementaires et les formules.</p></div>
+  <div class="intro"><span class="eyebrow">QCB · <span data-compte="vf">37</span> affirmations</span><h2>Vrai ou faux ?</h2><p class="muted">Questions à choix binaire, pour vérifier vite les réflexes réglementaires et les formules.</p></div>
   <div class="row" id="vf-ctrl"></div>
   <div class="card quiz" id="vf-box"></div>
 </section>
@@ -568,6 +568,7 @@ impact « qualité mesurée par les contrôles » = −1,05 point</div>
 <script>
 (function(){
 const C = window.CONTENU, Q = window.QDD, DATA = window.CAMPAGNES;
+document.querySelectorAll("[data-compte]").forEach(e=>e.textContent=C[e.dataset.compte].length);
 const $ = (s, el=document) => el.querySelector(s);
 const pct = (x, d=2) => (x==null || !isFinite(x)) ? "—" : (x*100).toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d})+" %";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -615,7 +616,7 @@ function quiz(kind){
   const bank = kind==="qcm" ? C.qcm : C.vf.map(x=>({p:x.p,q:x.q,o:["Vrai","Faux"],a:x.a?0:1,e:x.e}));
   const box = $(`#${kind}-box`), ctrl = $(`#${kind}-ctrl`);
   let st = {partie:0, n:10};
-  ctrl.innerHTML = `<div class="seg" data-k="partie"><button data-v="0">Toutes parties</button><button data-v="1">Partie 1</button><button data-v="2">Partie 2</button><button data-v="3">Partie 3</button></div>
+  ctrl.innerHTML = `<div class="seg" data-k="partie"><button data-v="0">Toutes parties</button><button data-v="1">Partie 1</button><button data-v="2">Partie 2</button><button data-v="3">Partie 3</button><button data-v="4">Clôture annuelle</button></div>
     <div class="seg" data-k="n"><button data-v="10">10 questions</button><button data-v="999">Toutes</button></div>
     <button class="btn primary" data-start>Nouvelle série</button><span class="muted" style="font-size:13px" data-best></span>`;
   const sync = () => { ctrl.querySelectorAll(".seg").forEach(s=>s.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", String(st[s.dataset.k])===b.dataset.v)));

@@ -4,7 +4,7 @@ Navigation par menu latéral, en quatre rubriques :
   Pilotage QDD : Synthèse (tuiles cliquables + actions), Note & données, Contrôles, Anomalies, Lignes en anomalie,
                  Règles de contrôle, Lignage & dictionnaire
   Comprendre   : D'où sortent les chiffres, Guide terre à terre
-  Se former    : SAS pratique, Atelier (révision)
+  Se former    : SAS pratique, Révision (fiches, QCM, vrai ou faux), Atelier QDD
   Technique    : Code SAS / SQL
 Le moteur Python tourne en direct sur le SI fictif ; la campagne et les paramètres se choisissent dans le menu.
 Données 100 % fictives (assureur dommages BTP simulé).
@@ -165,7 +165,9 @@ PAGES = {
              "Ce que l'ACPR relève le plus souvent, sources à l'appui, et ce que l'application couvre."),
     "visite": ("Comprendre", "Visite de l'application", ":material/map:", "Chaque page en une ligne : à quoi elle sert, quand l'ouvrir."),
     "sas": ("Se former", "SAS pratique", ":material/school:", "13 exercices progressifs, corrigés, avec le résultat attendu."),
-    "atelier": ("Se former", "Atelier QDD", ":material/quiz:", "Résolution fictive et atelier de révision conservé."),
+    "revision": ("Se former", "Révision : fiches, QCM, vrai ou faux", ":material/quiz:",
+                 "Fiches résumées, QCM et vrai ou faux, dont une partie sur la clôture annuelle et la remise des états."),
+    "atelier": ("Se former", "Atelier QDD", ":material/science:", "Résolution fictive et atelier de révision conservé."),
     "entreprise": ("Technique", "Mise en place en entreprise", ":material/business_center:",
                    "Ce qu'il faut changer une fois, puis faire chaque trimestre, pour faire tourner la chaîne SAS sur les vraies données."),
     "securite": ("Technique", "Sécurité et passage en entreprise", ":material/shield_lock:",
@@ -500,16 +502,28 @@ def page_lignage() -> None:
     st.json(c["journal"], expanded=False)
 
 
-def page_atelier() -> None:
-    mode = st.radio("Espace de travail", ["Résolution QDD", "Révision historique"], horizontal=True)
-    if mode == "Résolution QDD":
-        afficher_resolution(c, base_fictive(), {"methode_ecart": ecart, "ponderation_montant": montant})
-        return
+def _page_revision_html() -> None:
     html = (RACINE / "app" / "atelier_qdd_s2.html").read_text(encoding="utf-8")
     page_html = ('<!doctype html><html lang="fr"><head><meta charset="utf-8">'
                  '<meta name="viewport" content="width=device-width,initial-scale=1">'
                  '<style>[hidden]{display:none!important}</style></head><body>' + html + "</body></html>")
     st.iframe(page_html, height=1500)
+
+
+def page_revision() -> None:
+    """Fiches, QCM et vrai ou faux, en page à part et visible de tous (retour du propriétaire, 08/12/2026 : rangée
+    depuis le 30/11 derrière l'Atelier QDD de l'espace développement, il ne la retrouvait plus)."""
+    st.caption("Ouvrez l'onglet Fiches, QCM ou Vrai / faux en haut de l'atelier ; la partie « Clôture annuelle » "
+               "prépare l'arrêté du 31/12 et la remise des états.")
+    _page_revision_html()
+
+
+def page_atelier() -> None:
+    mode = st.radio("Espace de travail", ["Résolution QDD", "Révision historique"], horizontal=True)
+    if mode == "Résolution QDD":
+        afficher_resolution(c, base_fictive(), {"methode_ecart": ecart, "ponderation_montant": montant})
+        return
+    _page_revision_html()
 
 
 def page_code() -> None:
@@ -549,6 +563,7 @@ RENDUS = {
     "comprendre": lambda: afficher_d_ou_sortent(c),
     "guide": lambda: afficher_guide(c, var),
     "sas": afficher_exercices,
+    "revision": page_revision,
     "atelier": page_atelier,
     "code": page_code,
     "visite": lambda: afficher_visite(PAGES_VISIBLES, aller),

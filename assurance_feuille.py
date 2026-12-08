@@ -145,6 +145,16 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F77', statut='Fait', titre='Révision : page à part, visible de tous, et partie « Clôture annuelle »',
+         pourquoi='Retour du propriétaire (08/12/2026), à une semaine de sa prise de poste : la fiche de révision '
+                  '(résumés, QCM, vrai ou faux) avait disparu de son menu. Rien n’avait été effacé : depuis le 30/11 '
+                  '(F48), elle était rangée derrière l’Atelier QDD de l’espace développement. Elle devient une page à '
+                  'part de « Se former », visible sans code. Ajout d’une fiche et de 15 questions sur la clôture '
+                  'annuelle : délais de remise (14 semaines aujourd’hui ; 16 et 18 semaines avec la directive (UE) '
+                  '2025/2, premier exercice concerné à vérifier), ordre des contrôles, états clés, écart de '
+                  'rapprochement.',
+         prerequis='tests/test_revision.py ; délais vérifiés dans des sources secondaires (cabinets), texte officiel '
+                   'à relire.', effort='—'),
     dict(id='F76', statut='Fait', titre='Assistant Catalogue : la table en première ligne, et la bonne fiche ouverte pour la télécharger',
          pourquoi='Retour du propriétaire (07/12/2026), sur la même question rejouée en ligne : la première réponse '
                   'donnait bien les tables, mais au milieu d’une liste ; il a redemandé « quelle est la table » et ne '

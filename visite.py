@@ -69,6 +69,8 @@ USAGES = {
     "visite": ("Cette page.", "Pour s'y retrouver."),
     "sas": ("13 exercices SAS progressifs, avec indice, corrigé et résultat attendu.", "Pour s'entraîner sur "
             "SAS OnDemand."),
+    "revision": ("18 fiches résumées, 40 QCM et 37 vrai ou faux, dont une partie sur la clôture annuelle et la "
+                 "remise des états.", "Pour réviser avant un entretien, une prise de poste ou une clôture."),
     "atelier": ("La résolution guidée et l'atelier de révision : fiches, QCM, vrai ou faux, simulateur, plan à "
                 "90 jours.", "Pour s'entraîner et réviser la méthode."),
     "entreprise": ("Ce qu'il faut changer une fois, puis faire chaque trimestre, pour faire tourner la chaîne "

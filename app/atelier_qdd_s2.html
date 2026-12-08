@@ -392,21 +392,21 @@ impact « qualité mesurée par les contrôles » = −1,05 point</div>
 
 <!-- FICHES -->
 <section class="panel" id="p-fiches" data-panel="fiches" hidden>
-  <div class="intro"><span class="eyebrow">17 fiches · mémoire + offre</span><h2>Fiches de révision</h2>
+  <div class="intro"><span class="eyebrow"><span data-compte="fiches">18</span> fiches · mémoire, offre et clôture</span><h2>Fiches de révision</h2>
   <p class="muted">Chaque fiche reprend une section du mémoire : l'essentiel, la formule, ce qu'il faut retenir et le piège à éviter. Coche « Révisée » pour suivre ta progression (enregistrée dans ce navigateur).</p></div>
   <div class="fiches"><nav class="toc" id="toc"></nav><div id="fiches" style="display:grid;gap:14px"></div></div>
 </section>
 
 <!-- QCM -->
 <section class="panel" id="p-qcm" data-panel="qcm" hidden>
-  <div class="intro"><span class="eyebrow">32 questions</span><h2>QCM</h2><p class="muted">Une seule bonne réponse par question. L'explication s'affiche après chaque réponse.</p></div>
+  <div class="intro"><span class="eyebrow"><span data-compte="qcm">40</span> questions</span><h2>QCM</h2><p class="muted">Une seule bonne réponse par question. L'explication s'affiche après chaque réponse.</p></div>
   <div class="row" id="qcm-ctrl"></div>
   <div class="card quiz" id="qcm-box"></div>
 </section>
 
 <!-- VRAI / FAUX -->
 <section class="panel" id="p-vf" data-panel="vf" hidden>
-  <div class="intro"><span class="eyebrow">QCB · 30 affirmations</span><h2>Vrai ou faux ?</h2><p class="muted">Questions à choix binaire, pour vérifier vite les réflexes réglementaires et les formules.</p></div>
+  <div class="intro"><span class="eyebrow">QCB · <span data-compte="vf">37</span> affirmations</span><h2>Vrai ou faux ?</h2><p class="muted">Questions à choix binaire, pour vérifier vite les réflexes réglementaires et les formules.</p></div>
   <div class="row" id="vf-ctrl"></div>
   <div class="card quiz" id="vf-box"></div>
 </section>
@@ -847,10 +847,28 @@ fiches: [
    "Le journal d'exécution enregistre, pour chaque campagne, qui l'a lancée, quand, avec quels paramètres, quelle version du code, l'empreinte des référentiels et la volumétrie de chaque table source. C'est ce que demandent l'ACPR et les commissaires aux comptes.",
    "Le registre transforme un indicateur en plan d'action : c'est le support naturel d'un comité opérationnel."],
   retenir:"Coordonner la résolution des anomalies, c'est suivre leur cycle de vie (ouverte, récurrente, clôturée) et relancer les propriétaires à l'échéance. Ce n'est pas corriger soi-même.",
-  piege:"Clôturer une anomalie parce que le contrôle n'a pas été refait et qu'aucune alerte ne remonte." }
+  piege:"Clôturer une anomalie parce que le contrôle n'a pas été refait et qu'aucune alerte ne remonte." },
+{ id:"cloture", partie:"Prise de poste · clôture annuelle", titre:"La clôture annuelle et la remise des états",
+  points:[
+   "Délais actuels pour un organisme seul (règlement délégué 2015/35) : états trimestriels 5 semaines après la fin du trimestre ; états annuels et SFCR 14 semaines après la clôture. Pour l'arrêté du 31/12/2026 : vers le 8 avril 2027, date exacte à confirmer avec l'équipe.",
+   "Révision (directive (UE) 2025/2, applicable au 30/01/2027) : états annuels à 16 semaines, RSR et SFCR à 18 semaines, trimestriels inchangés ; selon les cabinets, à partir de l'exercice 2027. À vérifier dans le texte et auprès de l'équipe.",
+   "Ordre d'une clôture : données de gestion figées à l'arrêté → contrôles de chargement (volumétrie, tables vides) → contrôles de cohérence et rapprochements avec la comptabilité → calcul du best estimate et du SCR → production des QRT → contrôles de restitution et règles de validation de la taxonomie → validation, puis remise au superviseur.",
+   "États clés en non-vie : S.02.01 (bilan prudentiel), S.05.01 (primes, sinistres, dépenses), S.06.02 (placements ligne à ligne), S.17.01 (provisions techniques non-vie), S.19.01 (triangles de sinistres non-vie, annuel), S.23.01 (fonds propres), S.25.01 (SCR en formule standard), S.28.01 (MCR).",
+   "Les états se remettent au format XBRL selon la taxonomie de l'EIOPA ; le RSR va au superviseur, le SFCR est public."],
+  formule:"Remise annuelle actuelle = clôture + 14 semaines\nÉcart de rapprochement = montant de l'état − montant de la source",
+  retenir:"Un écart se corrige à la source et se documente (constat, montant, cause, correction, validation) ; on ne retouche pas un état à la main sans trace.",
+  piege:"Ne pas confondre la date d'application de la révision (30/01/2027) avec le premier exercice qui suit ses nouveaux délais." }
 ],
 
 qcm: [
+{p:4,q:"Pour l'arrêté annuel du 31/12/2026, dans quel délai un organisme seul remet-il ses états annuels Solvabilité 2 ?",o:["5 semaines","14 semaines","20 semaines","6 mois"],a:1,e:"Règlement délégué 2015/35 : 14 semaines, soit vers le 8 avril 2027. 5 semaines = trimestriels ; 20 semaines = groupes."},
+{p:4,q:"Quel délai la directive (UE) 2025/2 prévoit-elle pour les états annuels d'un organisme seul ?",o:["14 semaines","16 semaines","18 semaines","22 semaines"],a:1,e:"16 semaines ; 18 pour le RSR et le SFCR ; 22 pour les états annuels des groupes. Applicable au 30/01/2027, à vérifier pour le premier exercice concerné."},
+{p:4,q:"Quel état présente les triangles de sinistres non-vie ?",o:["S.17.01","S.05.01","S.19.01","S.25.01"],a:2,e:"S.19.01, état annuel ; l'année de survenance y donne l'année d'origine."},
+{p:4,q:"Quel état donne le SCR calculé en formule standard ?",o:["S.23.01","S.25.01","S.28.01","S.02.01"],a:1,e:"S.25.01. S.23.01 : fonds propres ; S.28.01 : MCR ; S.02.01 : bilan."},
+{p:4,q:"Quel état présente les provisions techniques non-vie ?",o:["S.17.01","S.06.02","S.12.01","S.19.01"],a:0,e:"S.17.01. S.12.01 concerne les provisions vie ; S.06.02 les placements."},
+{p:4,q:"Les données de la clôture arrivent. Quel contrôle passe en premier ?",o:["Le calcul du SCR","Les contrôles de chargement : volumétrie, tables vides, requêtes qui tournent","Les contrôles de restitution QRT","La relecture du SFCR"],a:1,e:"Niveau 0 : inutile de contrôler la cohérence de données mal chargées (page Chargement & exécution de l'application)."},
+{p:4,q:"S.05.01 diffère de la comptabilité de 1,5 % sur les primes d'un segment. Que faites-vous ?",o:["Corriger le montant dans l'état pour qu'il colle à la comptabilité","Ignorer : l'écart est sous 2 %","Documenter l'écart, en chercher la cause (extraction, périmètre, date), le corriger à la source et faire valider","Supprimer le contrôle qui le détecte"],a:2,e:"Traçabilité (notice ACPR) : constat, cause, correction à la source, validation. C'est le cas Q04 de N-2 dans l'application."},
+{p:4,q:"Sous quel format les états quantitatifs sont-ils remis au superviseur ?",o:["Fichiers Excel libres","PDF signés","XBRL selon la taxonomie de l'EIOPA","CSV au format de l'organisme"],a:2,e:"XBRL, avec les règles de validation de la taxonomie EIOPA, à passer avant la remise."},
 {p:1,q:"Quels sont les trois critères principaux de qualité des données sous Solvabilité 2 ?",o:["Fiabilité, lisibilité, pérennité","Exhaustivité, exactitude, caractère approprié","Exactitude, traçabilité, disponibilité","Cohérence, crédibilité, actualité"],a:1,e:"Directive art. 82, 104, 121, définis aux art. 19, 219 et 231 du règlement délégué. Fiabilité, lisibilité et pérennité sont des objectifs du dispositif."},
 {p:1,q:"Qui a publié fin 2023 la notice « Exigences en matière de qualité des données pour les organismes et groupes d'assurance soumis à la directive Solvabilité 2 » ?",o:["L'EIOPA","La Commission européenne","L'ACPR","L'Institut des actuaires"],a:2,e:"Notice QDD de l'ACPR, datée de novembre 2023 et mise en ligne en décembre 2023."},
 {p:1,q:"Quelle fonction clé la directive charge-t-elle explicitement d'apprécier la qualité des données des provisions techniques ?",o:["Fonction conformité","Fonction audit interne","Fonction gestion des risques","Fonction actuarielle"],a:3,e:"Article 48 de la directive. Les autres fonctions ne sont impliquées qu'indirectement."},
@@ -887,6 +905,13 @@ qcm: [
 ],
 
 vf: [
+{p:4,q:"Le SFCR est public ; le RSR est destiné au superviseur.",a:true,e:"Pilier 3 : SFCR = rapport sur la solvabilité et la situation financière (public) ; RSR = rapport régulier au contrôleur."},
+{p:4,q:"S.19.01 fait partie des états trimestriels.",a:false,e:"S.19.01 (triangles non-vie) est un état annuel."},
+{p:4,q:"En clôture, corriger un montant directement dans l'état, sans corriger la source, est acceptable si l'écart est faible.",a:false,e:"Correction à la source, documentée et validée ; sinon l'écart revient à l'arrêté suivant et rien ne le trace."},
+{p:4,q:"Les états trimestriels d'un organisme seul restent à 5 semaines après la révision de 2025.",a:true,e:"La directive (UE) 2025/2 allonge les délais annuels, pas les trimestriels."},
+{p:4,q:"Dans l'application, un contrôle de restitution QRT compte dans la note QDD.",a:false,e:"Règle 1 : les contrôles de restitution (seuil fixe 99,9 %) sont suivis à part, hors note, pour éviter la dilution."},
+{p:4,q:"Une anomalie se clôture dès que la donnée est corrigée à la source, même si le contrôle n'a pas été refait.",a:false,e:"Règle 2 : il faut que le contrôle soit refait dans la campagne et ne soit plus en anomalie."},
+{p:4,q:"La date de survenance détermine l'année d'origine des triangles de S.19.01.",a:true,e:"Dictionnaire des données de l'application : date_survenance → S.19.01 (année d'origine)."},
 {p:1,q:"Solvabilité 2 est entrée en vigueur le 1er janvier 2016.",a:true,e:"Elle a succédé à Solvabilité 1, jugée insuffisante après la crise de 2008."},
 {p:1,q:"Les données fournies par un tiers sont exemptées des exigences de QDD.",a:false,e:"Art. 126 de la directive : recourir à un tiers n'est un motif d'exemption d'aucune exigence."},
 {p:1,q:"La notice ACPR étend en bonne pratique les exigences QDD à toutes les données S2, y compris le SCR et le MCR.",a:true,e:"Notice, point 11. Le minimum légal reste provisions techniques, paramètres internes et modèle interne."},
@@ -924,6 +949,7 @@ vf: [
 <script>
 (function(){
 const C = window.CONTENU, Q = window.QDD, DATA = window.CAMPAGNES;
+document.querySelectorAll("[data-compte]").forEach(e=>e.textContent=C[e.dataset.compte].length);
 const $ = (s, el=document) => el.querySelector(s);
 const pct = (x, d=2) => (x==null || !isFinite(x)) ? "—" : (x*100).toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d})+" %";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -971,7 +997,7 @@ function quiz(kind){
   const bank = kind==="qcm" ? C.qcm : C.vf.map(x=>({p:x.p,q:x.q,o:["Vrai","Faux"],a:x.a?0:1,e:x.e}));
   const box = $(`#${kind}-box`), ctrl = $(`#${kind}-ctrl`);
   let st = {partie:0, n:10};
-  ctrl.innerHTML = `<div class="seg" data-k="partie"><button data-v="0">Toutes parties</button><button data-v="1">Partie 1</button><button data-v="2">Partie 2</button><button data-v="3">Partie 3</button></div>
+  ctrl.innerHTML = `<div class="seg" data-k="partie"><button data-v="0">Toutes parties</button><button data-v="1">Partie 1</button><button data-v="2">Partie 2</button><button data-v="3">Partie 3</button><button data-v="4">Clôture annuelle</button></div>
     <div class="seg" data-k="n"><button data-v="10">10 questions</button><button data-v="999">Toutes</button></div>
     <button class="btn primary" data-start>Nouvelle série</button><span class="muted" style="font-size:13px" data-best></span>`;
   const sync = () => { ctrl.querySelectorAll(".seg").forEach(s=>s.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", String(st[s.dataset.k])===b.dataset.v)));
