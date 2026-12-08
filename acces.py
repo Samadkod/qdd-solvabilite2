@@ -12,9 +12,10 @@ import hmac
 import os
 from pathlib import Path
 
-# Feuille de route, Se former (SAS pratique, Atelier QDD), Technique (mise en place, sécurité, code), Vérification SAS
+# Feuille de route, Se former (SAS pratique, Révision, Atelier QDD ; Révision en page à part mais réservée, décision du
+# propriétaire, 08/12/2026), Technique (mise en place, sécurité, code), Vérification SAS
 # (preuve technique Python = SAS, sans intérêt pour l'utilisateur : décision du propriétaire, 06/12/2026).
-PRIVEES = {"feuille", "sas", "atelier", "entreprise", "securite", "code", "stats_assistant", "ressources", "verif_sas"}
+PRIVEES = {"feuille", "sas", "revision", "atelier", "entreprise", "securite", "code", "stats_assistant", "ressources", "verif_sas"}
 
 # Hors du menu des visiteurs, mais ouvrable par lien : le catalogue des rapports. Le visiteur cherche avec l'assistant
 # (dans une vraie entreprise, on ne parcourt pas des centaines de rapports) ; le lien de l'assistant ouvre la fiche

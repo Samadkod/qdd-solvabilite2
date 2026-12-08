@@ -511,8 +511,8 @@ def _page_revision_html() -> None:
 
 
 def page_revision() -> None:
-    """Fiches, QCM et vrai ou faux, en page à part et visible de tous (retour du propriétaire, 08/12/2026 : rangée
-    depuis le 30/11 derrière l'Atelier QDD de l'espace développement, il ne la retrouvait plus)."""
+    """Fiches, QCM et vrai ou faux, en page à part de « Se former » (retour du propriétaire, 08/12/2026 : rangée depuis
+    le 30/11 derrière un bouton de l'Atelier QDD, il ne la retrouvait plus). Espace développement seulement."""
     st.caption("Ouvrez l'onglet Fiches, QCM ou Vrai / faux en haut de l'atelier ; la partie « Clôture annuelle » "
                "prépare l'arrêté du 31/12 et la remise des états.")
     _page_revision_html()

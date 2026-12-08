@@ -145,11 +145,11 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
-    dict(id='F77', statut='Fait', titre='Révision : page à part, visible de tous, et partie « Clôture annuelle »',
+    dict(id='F77', statut='Fait', titre='Révision : page à part dans l’espace développement, et partie « Clôture annuelle »',
          pourquoi='Retour du propriétaire (08/12/2026), à une semaine de sa prise de poste : la fiche de révision '
                   '(résumés, QCM, vrai ou faux) avait disparu de son menu. Rien n’avait été effacé : depuis le 30/11 '
                   '(F48), elle était rangée derrière l’Atelier QDD de l’espace développement. Elle devient une page à '
-                  'part de « Se former », visible sans code. Ajout d’une fiche et de 15 questions sur la clôture '
+                  'part de « Se former », réservée à l’espace développement (décision du propriétaire). Ajout d’une fiche et de 15 questions sur la clôture '
                   'annuelle : délais de remise (14 semaines aujourd’hui ; 16 et 18 semaines avec la directive (UE) '
                   '2025/2, premier exercice concerné à vérifier), ordre des contrôles, états clés, écart de '
                   'rapprochement.',

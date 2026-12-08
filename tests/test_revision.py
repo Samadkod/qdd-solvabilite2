@@ -1,4 +1,4 @@
-"""Révision (fiches, QCM, vrai ou faux) : page à part, visible de tous, avec la partie « Clôture annuelle »
+"""Révision (fiches, QCM, vrai ou faux) : page à part de l'espace développement, avec la partie « Clôture annuelle »
 (retour du propriétaire, 08/12/2026 : la fiche, rangée dans l'espace développement, avait disparu de son menu)."""
 from __future__ import annotations
 
@@ -15,8 +15,9 @@ import acces
 RACINE = Path(__file__).resolve().parents[1]
 
 
-def test_page_revision_visible_sans_code():
-    assert "revision" not in acces.PRIVEES and "revision" not in acces.HORS_MENU
+def test_page_revision_a_part_et_reservee_a_l_espace_developpement():
+    """Page à part, pour la retrouver ; réservée à l'espace développement (décision du propriétaire, 08/12/2026)."""
+    assert "revision" in acces.PRIVEES and "revision" not in acces.HORS_MENU
     source = (RACINE / "streamlit_app.py").read_text(encoding="utf-8")
     assert '"revision": ("Se former"' in source and '"revision": page_revision' in source
 
