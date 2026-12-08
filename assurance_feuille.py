@@ -319,6 +319,28 @@ EXTENSIONS = [
          prerequis='tests/test_pied_page.py : liens vers des pages existantes, charte fidèle au code (avis sans nom '
                    'ni adresse), traductions, pied présent et cliquable ; tests/test_assistant_qdd.py : cartes de '
                    'sélection.', effort='—'),
+    dict(id='E49', statut='En cours', titre='Prise de poste : partir du métier, pas de l’outil (rappel, à alimenter)',
+         pourquoi='Note du propriétaire (08/12/2026), à relire en cas d’égarement. '
+                  'A. Questions à poser au responsable dès l’arrivée : '
+                  '1) Quelles anomalies remontent aujourd’hui, que fait-on mal ou que peut-on améliorer dans le '
+                  'service ? 2) Quels contrôles et retours de l’ACPR, sur quels points l’organisme est-il le plus '
+                  'souvent pénalisé ? 3) Une autre question, oubliée : à compléter. Pistes : quelles échéances '
+                  'comptent (clôture, remise des QRT), qui sont les interlocuteurs métier, quels outils et accès, '
+                  'qu’attend-il de moi dans les premiers mois ? '
+                  'B. Principes : 1) S’assurer d’abord que le métier est partant ; un outil construit seul dans son '
+                  'coin, sans adhésion, ne sert pas. 2) S’asseoir avec le métier, demander ce qu’il cherche '
+                  'concrètement et comment l’aider, puis construire à partir de là. 3) Lui montrer souvent ce qui '
+                  'avance et recueillir ses retours : il garde un regard permanent sur le travail. 4) La '
+                  'communication est primordiale. 5) L’humain compte autant que la technique, y compris pour '
+                  'évoluer plus tard. '
+                  'C. Ajouts proposés : commencer par un irritant concret et le régler vite, plutôt qu’un grand '
+                  'projet ; comprendre pourquoi l’existant est fait ainsi avant de proposer un changement ; '
+                  'présenter l’Atelier QDD comme un support de discussion, pas comme la solution ; un compte rendu '
+                  'court après chaque échange (décisions, prochaines étapes) ; aucun chiffre avancé sans vérification ; '
+                  'les données réelles restent dans le système de l’entreprise, jamais dans ce dépôt ni cette '
+                  'application publique.',
+         prerequis='À alimenter au fil des premières semaines (réponses obtenues, besoins exprimés par le métier). '
+                   'Ne jamais y nommer l’employeur ni y recopier une donnée interne.', effort='—'),
     dict(id='E48', statut='En attente de décision', titre='Retours bêta-testeuse, suite : mesure d’usage, profil de l’assistant',
          pourquoi='Mêmes retours (04/12/2026), public cible fixé par le propriétaire : équipe actuariat et manager. '
                   '1) Synthèse : gardée ; plan d’action déplacé sur Relances (F64). '
