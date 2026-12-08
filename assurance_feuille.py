@@ -145,6 +145,13 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F78', statut='Fait', titre='Téléphone : bouton « Menu » lisible quand le menu de gauche est replié',
+         pourquoi='Retour du propriétaire (08/12/2026), sur téléphone : rien ne laissait deviner qu’il existe des '
+                  'rubriques à gauche ; seul un petit « » » gris, sur un bandeau transparent sous lequel le contenu '
+                  'défilait. Le bouton devient une pastille pleine « » Menu » (couleur d’accent, texte blanc ; en '
+                  'sombre, texte foncé sur fond clair) et le bandeau du haut devient opaque. Le clic ouvre toujours le '
+                  'menu (vérifié en capture iPhone 13, clair et sombre).',
+         prerequis='tests/test_menu_mobile.py', effort='—'),
     dict(id='F77', statut='Fait', titre='Révision : page à part dans l’espace développement, et partie « Clôture annuelle »',
          pourquoi='Retour du propriétaire (08/12/2026), à une semaine de sa prise de poste : la fiche de révision '
                   '(résumés, QCM, vrai ou faux) avait disparu de son menu. Rien n’avait été effacé : depuis le 30/11 '

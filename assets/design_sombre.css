@@ -65,3 +65,7 @@ section[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-check
 .qdd-suivi-puce {background: #0f1c27;}
 .qdd-suivi-ok {color: #5fd08f;}
 .qdd-suivi-ko {color: #f0a45a;}
+header[data-testid="stHeader"] {background: #0E1A24;}
+[data-testid="stExpandSidebarButton"], [data-testid="stExpandSidebarButton"]::after,
+[data-testid="stExpandSidebarButton"] span {color: #0b151e !important;}
+[data-testid="stExpandSidebarButton"] svg {fill: #0b151e !important; color: #0b151e !important;}

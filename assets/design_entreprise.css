@@ -485,3 +485,17 @@ section[data-testid="stSidebar"] label p, section[data-testid="stSidebar"] [data
   .qdd-plan-ligne {grid-template-columns: 2.2rem 1fr; row-gap: .35rem;}
   .qdd-plan-qui, .qdd-plan-effet {grid-column: 2;}
 }
+
+/* Bouton d'ouverture du menu, menu replié (retour du propriétaire, 09/12/2026 : sur téléphone, le petit « » » gris
+   ne laissait pas deviner qu'il existe des rubriques à gauche, et le contenu défilait dessous). Bouton plein, avec le
+   mot « Menu », et bandeau du haut opaque pour que rien ne passe sous lui. */
+header[data-testid="stHeader"] {background: #F6F4EF; border-bottom: 1px solid var(--qdd-ligne);}
+[data-testid="stExpandSidebarButton"] {width: auto !important; height: 2.3rem !important; padding: 0 .9rem 0 .6rem !important;
+  gap: .35rem; border-radius: 999px !important; background: var(--qdd-accent) !important;
+  box-shadow: 0 2px 8px -2px #0f274066;}
+[data-testid="stExpandSidebarButton"] span {color: #ffffff !important;}
+[data-testid="stExpandSidebarButton"] svg {fill: #ffffff !important; color: #ffffff !important;}
+[data-testid="stExpandSidebarButton"]::after {content: "Menu"; color: #ffffff; font-weight: 600; font-size: .92rem;
+  letter-spacing: .02em;}
+[data-testid="stExpandSidebarButton"]:hover {filter: brightness(1.12);}
+[data-testid="stExpandSidebarButton"]:focus-visible {outline: 3px solid var(--qdd-accent); outline-offset: 2px;}
