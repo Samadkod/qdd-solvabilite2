@@ -3,7 +3,7 @@
 Ce fichier est lu automatiquement par Claude Code. Il donne le contexte, les règles et les vérifications obligatoires.
 
 ## Contexte
-- Propriétaire : Samadou Kodon (GitHub `Samadkod`). Il prend un poste d'analyste qualité des données / Solvabilité 2 (SAS, SQL) au service actuariat d'un assureur dommages.
+- Propriétaire : Samadou Kodon (GitHub `Samadkod`). Il prend un poste d'analyste qualité des données / Solvabilité 2 (SAS, SQL) au service actuariat d'un assureur dommages (prise de fonction la semaine du 14/12/2026).
 - Objectif : un dispositif QDD **réel et concret**, pas une démonstration. Rigueur absolue : aucun chiffre non vérifié, aucune affirmation non sourcée.
 - Langue : **français** (code, commentaires, documentation, messages de commit).
 - Données : **100 % fictives** (assureur BTP simulé, graine fixe). Ne jamais nommer l'employeur réel dans le code, les données ou la documentation publique.
