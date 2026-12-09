@@ -60,5 +60,6 @@ def test_assistants_presentes_avec_chiffres_lus(page):
     from assistant_qdd import QUESTIONS_SANS_COMPTE
     assert f"Assistants : {QUESTIONS_SANS_COMPTE} questions en direct par visite" in html  # dans les limites
     assert "Version SAS à relancer" not in html  # retiré à la demande du propriétaire
+    assert "Motard" not in html and "ISFA" not in html  # mention du mémoire retirée (propriétaire, 09/12/2026)
     assert d["nb_rapports"] == 22 and "parmi 22 rapports fictifs" in html
     assert "Ses limites" in html and "déclarative" in html

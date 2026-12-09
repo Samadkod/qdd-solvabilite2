@@ -209,7 +209,7 @@ dernière campagne ; l'application complète permet de vérifier chaque chiffre.
 <p>De l'arrêté au comité : chaque étape laisse une trace vérifiable.</p></div>
 <div class="cartes">
 <div class="carte"><h3>Contrôler</h3><p>{d["nb_regles"]} contrôles SQL rejoués à chaque arrêté, sur trois campagnes. Chaque contrôle a son responsable, sa périodicité et son mode opératoire.</p></div>
-<div class="carte"><h3>Noter</h3><p>Une note de qualité par donnée critique et une tolérance tirée de son effet sur le SCR (méthode C. Motard). L'application calcule ce qu'une correction ferait gagner avant de la faire.</p></div>
+<div class="carte"><h3>Noter</h3><p>Une note de qualité par donnée critique et une tolérance tirée de son effet sur le SCR. L'application calcule ce qu'une correction ferait gagner avant de la faire.</p></div>
 <div class="carte"><h3>Suivre les anomalies</h3><p>Registre avec gravité, responsable et échéance. Une anomalie n'est close que si le contrôle a été refait et ne la détecte plus. Relances prêtes par responsable.</p></div>
 <div class="carte"><h3>Corriger sans risque</h3><p>Correction sur une copie de la base, recontrôle réel des {d["nb_regles"]} règles, validation par une autre personne. La base de référence n'est jamais modifiée.</p></div>
 <div class="carte"><h3>Prouver</h3><p>Dossier de comité en PDF, lignes en défaut conservées par campagne, empreintes SHA-256 : on peut montrer d'où vient chaque chiffre.</p></div>
@@ -231,6 +231,6 @@ dernière campagne ; l'application complète permet de vérifier chaque chiffre.
 <li>Validation des corrections déclarative : les noms sont saisis, pas vérifiés (pas de connexion d'entreprise).</li>
 <li>Ne vaut ni attestation de conformité ni description d'un assureur réel ; les décisions restent au comité.</li></ul></div>
 <p class="note-bas">Restitutions QRT : {escape(d["qrt"])} non conforme ; {d["clos"]} anomalie{_s(d["clos"])} clôturée{_s(d["clos"])} au registre.</p></section>
-<footer><span>Projet personnel, non commercial · méthode C. Motard (ISFA / Grant Thornton, 2024)</span>
+<footer><span>Projet personnel, non commercial</span>
 <a class="cta" href="{URL_APPLI}">Ouvrir l'application complète</a></footer>
 </div></body></html>"""
