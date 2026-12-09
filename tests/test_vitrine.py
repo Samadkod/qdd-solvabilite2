@@ -23,7 +23,7 @@ def test_valeurs_de_reference(page):
     import re
     d, html = page
     texte = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))  # texte visible, balises retirées
-    for attendu in ("97,49", "97,10 %", "98,79 %", "(−1,29 pt)", "+0,39 pt", "Objectif global atteint, avec réserves",
+    for attendu in ("97,49", "97,10 %", "Depuis N-1 (98,79 %) −1,29 pt", "Écart à l'objectif (97,10 %) +0,39 pt", "Objectif global atteint, avec réserves",
                     "2 données critiques hors tolérance", "5 contrôles bloquants", "5 anomalies graves sur 7 ouvertes",
                     "6 contrôles en retard", "1 sur 11 non conforme", "3 anomalies clôturées au registre",
                     "Sur 307 lignes", "25 contrôles SQL"):
@@ -45,3 +45,21 @@ def test_affirmations_ecartees_de_la_maquette(page):
         assert faux not in html, faux
     assert "ne mesure ni la gravité métier ni l'effet sur la note" in html
     assert "http" not in html.replace("https://appassurancepy-", "")  # aucune ressource externe
+
+
+def test_anneau_sur_echelle_zoomee_avec_objectif(page):
+    from vitrine import anneau
+    d, html = page
+    assert "Échelle 90 – 100 %" in html and 'class="obj"' in html
+    assert 'class="arc reserve"' in html  # couleur du verdict (réserves), pas un vert trompeur
+    svg = anneau(0.95, 0.97, "ok")
+    assert 'stroke-dasharray="169.6 ' in svg  # 0,95 sur [0,90 ; 1] = moitié de l'anneau (2πr = 339,3)
+
+
+def test_assistants_presentes_avec_chiffres_lus(page):
+    from assistant_qdd import QUESTIONS_SANS_COMPTE
+    d, html = page
+    assert "Assistant QDD" in html and "Assistant Catalogue" in html
+    assert f"{QUESTIONS_SANS_COMPTE} questions en direct par visite" in html
+    assert d["nb_rapports"] == 22 and "parmi 22 rapports fictifs" in html
+    assert "Ses limites" in html and "déclarative" in html

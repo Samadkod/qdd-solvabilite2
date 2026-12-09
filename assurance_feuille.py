@@ -152,7 +152,7 @@ EXTENSIONS = [
                   'comme chantier du Pareto, cause inventée de la baisse, libellés inventés). Seules les idées sont '
                   'reprises : scripts/construire_vitrine.py écrit output/vitrine.html depuis le moteur (verdict, '
                   'vigilance, points critiques, Pareto, limites), sans ressource externe, avec un bouton vers '
-                  'l’application. But : montrer l’essentiel en une seconde pendant le réveil de l’application.',
+                  'l’application. But : montrer l’essentiel en une seconde pendant le réveil de l’application. Deuxième version : anneau de la note repris de la maquette, mais sur une échelle 90-100 % écrite, avec le repère de l’objectif et la couleur du verdict (sur 0-100, 97 % paraît toujours plein) ; section « Ce que fait l’application » en six cartes, les deux assistants présentés avec un exemple de question vérifié, nombre de questions gratuites et de rapports lus dans le code, limites dans une carte à part.',
          prerequis='tests/test_vitrine.py (chiffres = moteur, affirmations écartées absentes). Hébergement à décider.',
          effort='—'),
     dict(id='F81', statut='Fait', titre='Assistant : 4 questions sans compte, et la raison du plafond dite',
