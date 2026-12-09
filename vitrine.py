@@ -40,31 +40,20 @@ def nb_rapports() -> int:
     return len(pd.read_csv(Path(__file__).parent / "referentiels" / "rapports_fictifs.csv", sep=";"))
 
 
-def questions_gratuites() -> int:
-    """Questions en direct sans compte : la constante de l'assistant, pas un chiffre recopié."""
-    from assistant_qdd import QUESTIONS_SANS_COMPTE
-    return QUESTIONS_SANS_COMPTE
+def anneau(note: float) -> str:
+    """Anneau de la note sur 100, couleur d'accent (celle du Pareto).
 
-
-def anneau(note: float, objectif: float, ton: str, bas: float = 0.90) -> str:
-    """Anneau de la note sur une échelle zoomée [bas ; 100 %], avec le repère de l'objectif.
-
-    Sur 0-100, 97 % paraît toujours plein et l'objectif est invisible : l'échelle est donc écrite sous l'anneau."""
-    r, ep = 54, 11
+    Choix du propriétaire (09/12/2026) : échelle 0-100, « / 100 » au centre, sans repère d'objectif. L'anneau
+    reste neutre (pas de vert « tout va bien ») : le verdict et les écarts à côté portent l'information."""
+    r, ep = 54, 10
     tour = 2 * 3.141592653589793 * r
-    f = max(0.0, min(1.0, (note - bas) / (1 - bas)))
-    a = max(0.0, min(1.0, (objectif - bas) / (1 - bas))) * 360 - 90
-    import math
-    x1, y1 = 70 + (r - ep) * math.cos(math.radians(a)), 70 + (r - ep) * math.sin(math.radians(a))
-    x2, y2 = 70 + (r + ep) * math.cos(math.radians(a)), 70 + (r + ep) * math.sin(math.radians(a))
-    return (f'<svg class="anneau" viewBox="0 0 140 140" role="img" aria-label="Note {_p(note)} % sur une échelle de '
-            f'{_p(bas, 0)} à 100 %, objectif {_p(objectif)} %">'
+    f = max(0.0, min(1.0, note))
+    return (f'<svg class="anneau" viewBox="0 0 140 140" role="img" aria-label="Note {_p(note)} sur 100">'
             f'<circle cx="70" cy="70" r="{r}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="{ep}"/>'
-            f'<circle class="arc {ton}" cx="70" cy="70" r="{r}" fill="none" stroke-width="{ep}" stroke-linecap="round" '
+            f'<circle class="arc" cx="70" cy="70" r="{r}" fill="none" stroke-width="{ep}" '
             f'stroke-dasharray="{f * tour:.1f} {tour:.1f}" transform="rotate(-90 70 70)"/>'
-            f'<line class="obj" x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke-width="3"/>'
-            f'<text x="70" y="70" text-anchor="middle" class="v">{_p(note)}</text>'
-            f'<text x="70" y="90" text-anchor="middle" class="u">%</text></svg>')
+            f'<text x="70" y="72" text-anchor="middle" class="v">{_p(note)}</text>'
+            f'<text x="70" y="92" text-anchor="middle" class="u">/ 100</text></svg>')
 
 
 def donnees(c: dict, prev: dict | None, df_lignes: pd.DataFrame) -> dict:
@@ -98,7 +87,7 @@ def donnees(c: dict, prev: dict | None, df_lignes: pd.DataFrame) -> dict:
         "critiques": [dict(code=r.controle, maille=segment(r.maille), libelle=str(r.libelle), resultat=r.resultat,
                            seuil=r.seuil, ecart=r.ecart, statut=r.statut) for r in ko.itertuples()],
         "pareto": reg.head(5).to_dict("records"), "lignes": int(reg["Lignes en anomalie"].sum()),
-        "nb_regles": nb_regles(), "nb_rapports": nb_rapports(), "questions": questions_gratuites(),
+        "nb_regles": nb_regles(), "nb_rapports": nb_rapports(),
     }
 
 
@@ -155,9 +144,8 @@ h1{{font-size:clamp(28px,4.6vw,44px);line-height:1.08;margin:0 0 10px;letter-spa
 @media (prefers-color-scheme:dark){{.verdict{{background:#15283a;border:1px solid #26384a}}}}
 .etat{{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#f0b45a;margin-bottom:6px}}
 .verdict.ok .etat{{color:#6fcf97}} .verdict.ko .etat{{color:#f2827b}}
-.anneau{{width:150px;height:150px;grid-row:span 2}} .anneau .v{{font:700 27px system-ui,sans-serif;fill:#fff;font-variant-numeric:tabular-nums}}
-.anneau .u{{font:600 13px system-ui,sans-serif;fill:#9fb0bf}} .arc.reserve{{stroke:#f0b45a}} .arc.ok{{stroke:#6fcf97}} .arc.ko{{stroke:#f2827b}} .obj{{stroke:#fff}}
-.echelle{{font-size:11px;color:#9fb0bf;text-align:center;margin-top:-4px}}
+.anneau{{width:150px;height:150px;display:block}} .anneau .v{{font:700 27px system-ui,sans-serif;fill:#fff;font-variant-numeric:tabular-nums}}
+.anneau .u{{font:600 13px system-ui,sans-serif;fill:#9fb0bf}} .arc{{stroke:#5fc4d0}}
 .verdict .phrase{{margin:0 0 12px;color:#c9d4de;max-width:560px}}
 .deltas{{display:flex;flex-wrap:wrap;gap:10px}} .delta{{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:9px 13px;min-width:190px}}
 .delta span{{display:block;font-size:12px;color:#9fb0bf}} .delta b{{font-size:20px;font-variant-numeric:tabular-nums}} .delta.pos b{{color:#6fcf97}} .delta.neg b{{color:#f2827b}}
@@ -189,7 +177,6 @@ section{{padding:30px 0 4px}} .tete{{border-bottom:2px solid var(--encre);paddin
 .ia{{background:var(--carte);border:1px solid var(--ligne);border-radius:8px;padding:16px}} .ia .tag{{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}}
 .ia h3{{margin:2px 0 6px;font-size:18px}} .ia p{{margin:0 0 8px;font-size:14px;color:var(--gris)}} .ia ul{{margin:0;padding-left:18px;font-size:14px}} .ia li{{margin:3px 0}}
 .ia .ex{{font-style:italic;color:var(--encre);border-left:3px solid var(--ligne);padding-left:10px;margin:10px 0 0}}
-.gratuit{{margin:10px 0 0;font-size:14px;background:var(--carte);border:1px dashed var(--ligne);border-radius:6px;padding:10px 14px}}
 .limites{{border-left:4px solid var(--orange)}}
 .boite h3{{margin:0 0 6px;font-size:15px}} .boite p,.boite li{{margin:0;font-size:14px;color:var(--gris)}} .boite ul{{margin:0;padding-left:18px}}
 footer{{margin:30px 0 0;padding:20px 0 34px;border-top:1px solid var(--ligne);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--gris)}}
@@ -201,8 +188,7 @@ footer{{margin:30px 0 0;padding:20px 0 34px;border-top:1px solid var(--ligne);di
 <h1>Piloter la qualité des données qui servent au calcul de la solvabilité</h1>
 <p class="chapo">Contrôles, note de qualité, anomalies suivies jusqu'à leur clôture, preuves pour l'audit. Voici l'essentiel de la
 dernière campagne ; l'application complète permet de vérifier chaque chiffre.</p>
-<div class="verdict {ton}"><div class="gauche">{anneau(d["note"], d["objectif"], ton)}
-<div class="echelle">Échelle 90 – 100 % · trait blanc : objectif</div></div>
+<div class="verdict {ton}"><div class="gauche">{anneau(d["note"])}</div>
 <div><div class="etat">{escape(d["etat"])}</div><p class="phrase">{phrase}</p><div class="deltas">{deltas}</div></div>
 <div class="lecture">{escape(d["lecture"])}</div></div>
 <div class="vigs">{vig}</div>
@@ -231,11 +217,9 @@ dernière campagne ; l'application complète permet de vérifier chaque chiffre.
 <li>Passe la main à l'Assistant QDD quand la question porte sur la qualité, et inversement.</li></ul>
 <p class="ex">« Où trouver les sinistres déclarés en septembre 2026 ? »</p></div>
 </div>
-<p class="gratuit"><b>Sans compte :</b> {d["questions"]} questions en direct par visite. Les réponses préparées, elles, se lisent sans limite et sans coût.</p>
 <div class="boite limites" style="margin-top:14px"><h3>Ses limites, dites franchement</h3><ul>
 <li>Assureur et données fictifs ; SCR simplifié, non réglementaire ; QRT simplifiés.</li>
 <li>Validation des corrections déclarative : les noms sont saisis, pas vérifiés (pas de connexion d'entreprise).</li>
-<li>Version SAS à relancer après les derniers ajouts de décembre 2026.</li>
 <li>Ne vaut ni attestation de conformité ni description d'un assureur réel ; les décisions restent au comité.</li></ul></div>
 <p class="note-bas">Restitutions QRT : {escape(d["qrt"])} non conforme ; {d["clos"]} anomalie{_s(d["clos"])} clôturée{_s(d["clos"])} au registre.</p></section>
 <footer><span>Projet personnel, non commercial · méthode C. Motard (ISFA / Grant Thornton, 2024)</span>

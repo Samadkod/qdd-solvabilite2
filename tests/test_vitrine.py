@@ -47,19 +47,16 @@ def test_affirmations_ecartees_de_la_maquette(page):
     assert "http" not in html.replace("https://appassurancepy-", "")  # aucune ressource externe
 
 
-def test_anneau_sur_echelle_zoomee_avec_objectif(page):
+def test_anneau_sur_100_couleur_neutre(page):
     from vitrine import anneau
-    d, html = page
-    assert "Échelle 90 – 100 %" in html and 'class="obj"' in html
-    assert 'class="arc reserve"' in html  # couleur du verdict (réserves), pas un vert trompeur
-    svg = anneau(0.95, 0.97, "ok")
-    assert 'stroke-dasharray="169.6 ' in svg  # 0,95 sur [0,90 ; 1] = moitié de l'anneau (2πr = 339,3)
+    _, html = page
+    assert "/ 100" in html and 'class="arc"' in html and 'class="obj"' not in html and "Échelle 90" not in html
+    assert 'stroke-dasharray="169.6 ' in anneau(0.5)  # moitié de l'anneau (2πr = 339,3)
 
 
 def test_assistants_presentes_avec_chiffres_lus(page):
-    from assistant_qdd import QUESTIONS_SANS_COMPTE
     d, html = page
     assert "Assistant QDD" in html and "Assistant Catalogue" in html
-    assert f"{QUESTIONS_SANS_COMPTE} questions en direct par visite" in html
+    assert "questions en direct" not in html and "Version SAS à relancer" not in html  # retirés à la demande du propriétaire
     assert d["nb_rapports"] == 22 and "parmi 22 rapports fictifs" in html
     assert "Ses limites" in html and "déclarative" in html
