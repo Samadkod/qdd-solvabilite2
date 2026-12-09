@@ -145,6 +145,16 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F82', statut='À vérifier', titre='Page vitrine légère, générée par le moteur (prototype)',
+         pourquoi='Maquettes soumises par le propriétaire (09/12/2026) : bonnes idées (carte de verdict, sections '
+                  'numérotées, carte des limites), mais plusieurs affirmations fausses ou non vérifiées (« les contrôles '
+                  'non exécutés ne dégradent pas la note », clôtures datées de la mauvaise campagne, R04 présenté '
+                  'comme chantier du Pareto, cause inventée de la baisse, libellés inventés). Seules les idées sont '
+                  'reprises : scripts/construire_vitrine.py écrit output/vitrine.html depuis le moteur (verdict, '
+                  'vigilance, points critiques, Pareto, limites), sans ressource externe, avec un bouton vers '
+                  'l’application. But : montrer l’essentiel en une seconde pendant le réveil de l’application.',
+         prerequis='tests/test_vitrine.py (chiffres = moteur, affirmations écartées absentes). Hébergement à décider.',
+         effort='—'),
     dict(id='F81', statut='Fait', titre='Assistant : 4 questions sans compte, et la raison du plafond dite',
          pourquoi='Retour d’un visiteur (09/12/2026) : 3 questions puis connexion Google, frustrant quand on veut juste '
                   'comprendre. Décision du propriétaire : 4 questions en direct par visite. Le plafond reste, car '
