@@ -342,6 +342,18 @@ EXTENSIONS = [
          prerequis='tests/test_pied_page.py : liens vers des pages existantes, charte fidèle au code (avis sans nom '
                    'ni adresse), traductions, pied présent et cliquable ; tests/test_assistant_qdd.py : cartes de '
                    'sélection.', effort='—'),
+    dict(id='E50', statut='En attente de décision', titre='Garder le site public éveillé : changer de déclencheur',
+         pourquoi='Constat du 09/12/2026 : la vérification horaire (verification_site.yml) réussit, mais GitHub ne lance '
+                  'ses tâches programmées qu’environ deux fois par jour (écarts relevés de 9 h 18 à 14 h 36, dont '
+                  '12 h 19 le 08/12), au-delà des 12 heures de veille de Streamlit. Le script n’est pas en cause, le '
+                  'déclencheur si. Essai en cours (propriétaire) : un assistant tiers chargé de visiter le site de '
+                  'temps en temps ; on juge sur pièces. Sinon, solution proposée : un service de tâches planifiées '
+                  '(cron-job.org) lance la vérification « à la demande » toutes les 4 heures, avec une clé GitHub '
+                  'limitée à ce dépôt, au seul droit Actions, avec date d’expiration, jamais dans le dépôt ni le chat '
+                  '(environ 540 minutes d’Actions par mois). Option incertaine : simple appel de l’adresse sans '
+                  'navigateur (UptimeRobot), dont on ignore s’il compte comme une visite. Dans tous les cas, chaque '
+                  'publication redémarre l’application : lancer la vérification juste après une mise en ligne.',
+         prerequis='Bilan de l’essai du propriétaire (le site s’est-il endormi ?), puis décision.', effort='Faible'),
     dict(id='E49', statut='En cours', titre='Prise de poste : partir du métier, pas de l’outil (rappel, à alimenter)',
          pourquoi='Note du propriétaire (08/12/2026), à relire en cas d’égarement. '
                   'A. Questions à poser au responsable dès l’arrivée : '
