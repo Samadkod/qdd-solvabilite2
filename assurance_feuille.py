@@ -346,7 +346,7 @@ EXTENSIONS = [
          pourquoi='Constat du 09/12/2026 : la vérification horaire (verification_site.yml) réussit, mais GitHub ne lance '
                   'ses tâches programmées qu’environ deux fois par jour (écarts relevés de 9 h 18 à 14 h 36, dont '
                   '12 h 19 le 08/12), au-delà des 12 heures de veille de Streamlit. Le script n’est pas en cause, le '
-                  'déclencheur si. Essai en cours (propriétaire) : un assistant tiers chargé de visiter le site de '
+                  'déclencheur si. Essai en cours (propriétaire) : l’assistant Muse de Meta, chargé de visiter le site de '
                   'temps en temps ; on juge sur pièces. Sinon, solution proposée : un service de tâches planifiées '
                   '(cron-job.org) lance la vérification « à la demande » toutes les 4 heures, avec une clé GitHub '
                   'limitée à ce dépôt, au seul droit Actions, avec date d’expiration, jamais dans le dépôt ni le chat '
