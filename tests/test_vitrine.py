@@ -57,6 +57,8 @@ def test_anneau_sur_100_couleur_neutre(page):
 def test_assistants_presentes_avec_chiffres_lus(page):
     d, html = page
     assert "Assistant QDD" in html and "Assistant Catalogue" in html
-    assert "questions en direct" not in html and "Version SAS à relancer" not in html  # retirés à la demande du propriétaire
+    from assistant_qdd import QUESTIONS_SANS_COMPTE
+    assert f"Assistants : {QUESTIONS_SANS_COMPTE} questions en direct par visite" in html  # dans les limites
+    assert "Version SAS à relancer" not in html  # retiré à la demande du propriétaire
     assert d["nb_rapports"] == 22 and "parmi 22 rapports fictifs" in html
     assert "Ses limites" in html and "déclarative" in html

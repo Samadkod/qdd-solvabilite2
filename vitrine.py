@@ -40,6 +40,12 @@ def nb_rapports() -> int:
     return len(pd.read_csv(Path(__file__).parent / "referentiels" / "rapports_fictifs.csv", sep=";"))
 
 
+def questions_gratuites() -> int:
+    """Questions en direct sans compte : la constante de l'assistant, pas un chiffre recopié."""
+    from assistant_qdd import QUESTIONS_SANS_COMPTE
+    return QUESTIONS_SANS_COMPTE
+
+
 def anneau(note: float) -> str:
     """Anneau de la note sur 100, couleur d'accent (celle du Pareto).
 
@@ -87,7 +93,7 @@ def donnees(c: dict, prev: dict | None, df_lignes: pd.DataFrame) -> dict:
         "critiques": [dict(code=r.controle, maille=segment(r.maille), libelle=str(r.libelle), resultat=r.resultat,
                            seuil=r.seuil, ecart=r.ecart, statut=r.statut) for r in ko.itertuples()],
         "pareto": reg.head(5).to_dict("records"), "lignes": int(reg["Lignes en anomalie"].sum()),
-        "nb_regles": nb_regles(), "nb_rapports": nb_rapports(),
+        "nb_regles": nb_regles(), "nb_rapports": nb_rapports(), "questions": questions_gratuites(),
     }
 
 
@@ -125,23 +131,25 @@ def construire(d: dict) -> str:
     return f"""<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atelier QDD</title>
+<meta name="claude:search" content="Page de présentation d'un outil de pilotage de la qualité des données Solvabilité II, sur un assureur fictif. On y lit le verdict de la campagne avec la note dans un anneau, les points de contrôle hors seuil, les corrections prioritaires, ce que fait l'application et ses deux assistants. Carte sombre, barres bleu-vert, sections numérotées ; une sorte de page d'accueil ou de vitrine produit.">
 <meta name="description" content="Pilotage de la qualité des données Solvabilité II sur un assureur fictif : verdict de la campagne, points de vigilance, corrections prioritaires.">
 <style>
 :root{{--fond:#f6f4ef;--carte:#fff;--encre:#14202e;--gris:#5a6878;--ligne:#d9dee5;--accent:#0e5a69;--marine:#0f2740;
---rouge:#b3261e;--orange:#9c6400;--vert:#22744a;--piste:#e6eaef}}
-@media (prefers-color-scheme:dark){{:root{{--fond:#0e1a24;--carte:#15232f;--encre:#e3eaf0;--gris:#9fb0bf;--ligne:#26384a;
---accent:#5fc4d0;--marine:#16304a;--rouge:#f2827b;--orange:#f0b45a;--vert:#6fcf97;--piste:#22323f}}}}
+--rouge:#b3261e;--orange:#9c6400;--vert:#22744a;--piste:#e6eaef;--cta-encre:#fff;--verdict:#0f2740;--verdict-bord:transparent}}
+@media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{--fond:#0e1a24;--carte:#15232f;--encre:#e3eaf0;--gris:#9fb0bf;--ligne:#26384a;
+--accent:#5fc4d0;--marine:#16304a;--rouge:#f2827b;--orange:#f0b45a;--vert:#6fcf97;--piste:#22323f;--cta-encre:#0b151e;--verdict:#15283a;--verdict-bord:#26384a}}}}
+:root[data-theme="dark"]{{--fond:#0e1a24;--carte:#15232f;--encre:#e3eaf0;--gris:#9fb0bf;--ligne:#26384a;
+--accent:#5fc4d0;--marine:#16304a;--rouge:#f2827b;--orange:#f0b45a;--vert:#6fcf97;--piste:#22323f;--cta-encre:#0b151e;--verdict:#15283a;--verdict-bord:#26384a}}
 *{{box-sizing:border-box}} body{{margin:0;background:var(--fond);color:var(--encre);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}}
-.wrap{{max-width:1040px;margin:0 auto;padding:0 16px}}
+.wrap{{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
 header{{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--ligne)}}
 .marque b{{font-size:17px}} .marque span{{display:block;font-size:12px;color:var(--gris);letter-spacing:.06em;text-transform:uppercase}}
-.cta{{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--accent);color:#fff;
-font-weight:600;text-decoration:none;white-space:nowrap}} @media (prefers-color-scheme:dark){{.cta{{color:#0b151e}}}}
+.cta{{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--accent);
+font-weight:600;text-decoration:none;white-space:nowrap;color:var(--cta-encre)}}
 .badges{{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 14px}} .badge{{font-size:12px;font-weight:600;padding:5px 10px;border:1px solid var(--ligne);border-radius:999px;color:var(--gris)}}
 h1{{font-size:clamp(28px,4.6vw,44px);line-height:1.08;margin:0 0 10px;letter-spacing:-.02em}}
 .chapo{{color:var(--gris);max-width:640px;margin:0}}
-.verdict{{margin:22px 0 0;background:#0f2740;color:#e9eef3;border-radius:10px;padding:22px;display:grid;grid-template-columns:auto 1fr;gap:6px 28px;align-items:center}}
-@media (prefers-color-scheme:dark){{.verdict{{background:#15283a;border:1px solid #26384a}}}}
+.verdict{{margin:22px 0 0;background:var(--verdict);border:1px solid var(--verdict-bord);color:#e9eef3;border-radius:10px;padding:22px;display:grid;grid-template-columns:auto 1fr;gap:6px 28px;align-items:center}}
 .etat{{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#f0b45a;margin-bottom:6px}}
 .verdict.ok .etat{{color:#6fcf97}} .verdict.ko .etat{{color:#f2827b}}
 .anneau{{width:150px;height:150px;display:block}} .anneau .v{{font:700 27px system-ui,sans-serif;fill:#fff;font-variant-numeric:tabular-nums}}
@@ -219,6 +227,7 @@ dernière campagne ; l'application complète permet de vérifier chaque chiffre.
 </div>
 <div class="boite limites" style="margin-top:14px"><h3>Ses limites, dites franchement</h3><ul>
 <li>Assureur et données fictifs ; SCR simplifié, non réglementaire ; QRT simplifiés.</li>
+<li>Assistants : {d["questions"]} questions en direct par visite sans compte, car chaque question a un coût réel ; réponses préparées sans limite.</li>
 <li>Validation des corrections déclarative : les noms sont saisis, pas vérifiés (pas de connexion d'entreprise).</li>
 <li>Ne vaut ni attestation de conformité ni description d'un assureur réel ; les décisions restent au comité.</li></ul></div>
 <p class="note-bas">Restitutions QRT : {escape(d["qrt"])} non conforme ; {d["clos"]} anomalie{_s(d["clos"])} clôturée{_s(d["clos"])} au registre.</p></section>
