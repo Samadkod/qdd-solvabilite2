@@ -69,3 +69,4 @@ header[data-testid="stHeader"] {background: #0E1A24;}
 [data-testid="stExpandSidebarButton"], [data-testid="stExpandSidebarButton"]::after,
 [data-testid="stExpandSidebarButton"] span {color: #0b151e !important;}
 [data-testid="stExpandSidebarButton"] svg {fill: #0b151e !important; color: #0b151e !important;}
+.qdd-pareto {border-bottom-color: #22323f;}

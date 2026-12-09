@@ -24,7 +24,7 @@ EFFORT = "medium"
 MAX_JETONS_REPONSE = 8000      # réflexion comprise ; une réponse ne coûte jamais plus de 0,16 $ en sortie par tour
 DELAI_APPEL = 120              # secondes par appel à l'API : une réponse lente ne bloque pas la page
 ARRET_BUDGET = "Budget de la visite atteint pendant l'enquête : je m'arrête avant de dépenser davantage."
-QUESTIONS_SANS_COMPTE = 3      # questions en direct par visite sans connexion (décision du 29/11/2026, E14)
+QUESTIONS_SANS_COMPTE = 4      # questions en direct par visite sans connexion (3 le 29/11/2026, E14 ; 4 le 09/12/2026, F81)
 BUDGET_VISITE = 0.50            # $ par visite (session de navigateur) : protège le crédit sur le lien public
 TYPES_FICHIERS = ["csv", "xlsx", "pdf", "txt", "md"]
 TAILLE_MAX = 5 * 1024 * 1024    # octets par fichier joint
@@ -1139,8 +1139,9 @@ def _bandeau_compte(qui: dict | None, posees: int, cout_session: float = 0.0) ->
         return
     reste = max(QUESTIONS_SANS_COMPTE - posees, 0)
     g.caption(f":material/chat: Sans compte : {reste} question{'s' if reste > 1 else ''} en direct sur "
-              f"{QUESTIONS_SANS_COMPTE} pour cette visite ; réponses préparées sans limite."
-              + (f" Connexion Google facultative pour continuer · [Confidentialité]({CONFIDENTIALITE})"
+              f"{QUESTIONS_SANS_COMPTE} pour cette visite ; réponses préparées sans limite et sans coût."
+              + (" Chaque question en direct a un coût réel : la connexion Google, facultative, permet de continuer "
+                 f"sans ouvrir la porte aux abus · [Confidentialité]({CONFIDENTIALITE})"
                  if connexion_configuree() else ""))
     if connexion_configuree():
         d.button("Se connecter avec Google", icon=":material/login:", key="assistant_login", type="secondary",
@@ -1620,7 +1621,8 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
             pied_d.markdown(anneau_html(cout_session, BUDGET_VISITE, conv["compteur"]["contexte"]), unsafe_allow_html=True)
         if cle and limite:
             st.info(f"Vous avez posé vos {QUESTIONS_SANS_COMPTE} questions gratuites de la visite. "
-                    + ("Connectez-vous avec Google pour continuer, ou lisez les réponses préparées (sans coût)."
+                    + ("Chaque question en direct a un coût réel ; pour continuer, connectez-vous avec Google "
+                       "(aucune donnée de compte n'est conservée), ou lisez les réponses préparées, sans limite."
                        if connexion_configuree() else "Les réponses préparées restent consultables, sans coût."),
                     icon=":material/lock:")
             if connexion_configuree():

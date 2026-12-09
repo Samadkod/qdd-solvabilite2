@@ -119,6 +119,12 @@ def afficher_resolution(c, base, methode):
                     f'<h2>{escape(titre)}</h2></div>', unsafe_allow_html=True)
 
     st.caption('Bac à sable · données fictives · campagne historique inchangée')
+    # Limite dite d'entrée (retour d'un visiteur, 09/12/2026 : validation déclarative, nom tapé sans connexion =
+    # traçabilité faible). Assumée comme démonstration ; la version entreprise passe par les habilitations (E13).
+    st.info('**Démonstration de traçabilité.** Le recontrôle des 25 règles et les empreintes SHA-256 des preuves '
+            'sont réels ; les noms du correcteur et du validateur, eux, sont saisis et non vérifiés (pas de '
+            'connexion). En entreprise, la validation passerait par les comptes et les droits du système de '
+            'l’organisation, et serait conservée dans son registre.', icon=':material/badge:')
     from fiche_atelier import afficher as afficher_fiche
     afficher_fiche(c, base)
     scenarios = scenarios_contexte(c, methode)

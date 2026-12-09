@@ -19,3 +19,10 @@ def test_bouton_menu_en_sombre():
     css = _css("design_sombre.css")
     assert 'header[data-testid="stHeader"] {background: #0E1A24;}' in css
     assert '[data-testid="stExpandSidebarButton"]::after' in css
+
+
+def test_tableaux_sur_telephone():
+    css = _css("design_entreprise.css")
+    assert "content: var(--qdd-glisser)" in css and ".qdd-pareto-msg" in css
+    statuts = (RACINE / "statuts.py").read_text(encoding="utf-8")
+    assert "pinned=True" in statuts

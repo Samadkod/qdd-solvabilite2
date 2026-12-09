@@ -79,7 +79,7 @@ def base_fictive() -> Path:
     return chemin
 
 
-@st.cache_data(show_spinner="Exécution des contrôles et calcul des notes…")
+@st.cache_data(show_spinner=False)
 def campagnes(seuil, dscr, coef, degradation, ecart, montant):
     p = Parametres(seuil_significativite=seuil, delta_scr_max=dscr, coef_degradation=coef,
                    methode_degradation=degradation)
@@ -268,7 +268,12 @@ if dscr >= seuil:
              f"({pct(seuil)}) — éq. 12.")
     st.stop()
 
-camps, var, xlsx = campagnes(seuil, dscr, coef, degradation, ecart, montant)
+# Message d'attente explicite (retour d'un visiteur, 09/12/2026 : environ 30 s à la première ouverture, sans
+# savoir pourquoi). Au premier passage, la base fictive est créée puis les 3 campagnes calculées ; ensuite, le
+# résultat est gardé en mémoire et les pages s'ouvrent en quelques secondes.
+with st.spinner(t("Calcul des 3 campagnes (et, à la première ouverture, création des données fictives). Cela peut "
+                  "prendre une demi-minute ; les pages suivantes s'ouvrent ensuite en quelques secondes."), show_time=True):
+    camps, var, xlsx = campagnes(seuil, dscr, coef, degradation, ecart, montant)
 noms = [f"{c['campagne']} · {pd.Timestamp(c['date']):%d/%m/%Y}" for c in camps]
 with campagne_slot:
     choix = st.selectbox(t("Campagne affichée"), noms, index=len(noms) - 1, key="campagne")

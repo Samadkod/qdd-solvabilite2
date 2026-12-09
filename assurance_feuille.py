@@ -145,6 +145,29 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F81', statut='Fait', titre='Assistant : 4 questions sans compte, et la raison du plafond dite',
+         pourquoi='Retour d’un visiteur (09/12/2026) : 3 questions puis connexion Google, frustrant quand on veut juste '
+                  'comprendre. Décision du propriétaire : 4 questions en direct par visite. Le plafond reste, car '
+                  'chaque question a un coût réel et le lien circule publiquement ; la page dit maintenant pourquoi, '
+                  'et rappelle que les réponses préparées sont sans limite et sans coût.',
+         prerequis='tests/test_assistant_qdd.py (limite lue dans QUESTIONS_SANS_COMPTE).', effort='—'),
+    dict(id='F80', statut='Fait', titre='Retours d’un visiteur : tableaux sur téléphone, attente expliquée, traçabilité assumée',
+         pourquoi='Retour d’un visiteur (09/12/2026), vérifié sur captures iPhone 13. 1) « Où concentrer les '
+                  'corrections ? » devient une liste (message à la ligne, part, lignes, cumul) au lieu d’un tableau '
+                  'coupé. 2) Tableaux à pastilles : la première colonne (contrôle, donnée…) reste épinglée quand on '
+                  'fait glisser, et une ligne « ↔ Faites glisser pour tout voir » apparaît sur écran étroit. 3) Attente '
+                  'du premier calcul expliquée, avec le temps écoulé (mesuré : 10 s sur un poste, 1,8 s ensuite ; '
+                  'environ 30 s en ligne au réveil du serveur, part non mesurable d’ici). 4) Atelier de résolution : '
+                  'bandeau visible « Démonstration de traçabilité » (preuves réelles, identités saisies non vérifiées ; '
+                  'en entreprise, comptes et droits du SI, voir E13).',
+         prerequis='Garder le serveur éveillé (visite automatique) : non fait, à décider.', effort='—'),
+    dict(id='F79', statut='Fait', titre='Visite guidée en 5 étapes et phrase de lecture sous la note',
+         pourquoi='Retour d’un visiteur (09/12/2026) : un non-spécialiste voit « 97,49 % » sans savoir ce que cela '
+                  'veut dire. Sous la note, une phrase dit ce qu’elle mesure et ce qu’est l’objectif ; le bouton '
+                  '« Première visite ? » ouvre une visite en 5 étapes (note et objectif, défauts cachés par la '
+                  'moyenne, contrôles bloquants, anomalies et responsables, preuves et assistant), chacune avec un '
+                  'bouton vers la page où vérifier. Chiffres lus dans le moteur et les tuiles. Réalise E36.',
+         prerequis='visite_guidee.py ; tests/test_visite_guidee.py.', effort='—'),
     dict(id='F78', statut='Fait', titre='Téléphone : bouton « Menu » lisible quand le menu de gauche est replié',
          pourquoi='Retour du propriétaire (08/12/2026), sur téléphone : rien ne laissait deviner qu’il existe des '
                   'rubriques à gauche ; seul un petit « » » gris, sur un bandeau transparent sous lequel le contenu '
@@ -575,8 +598,8 @@ EXTENSIONS = [
                    'accord de la DSI, accès en lecture au catalogue, et décision sur l’envoi des métadonnées à un '
                    'modèle externe ou non.', effort='Moyen'),
     dict(id='E43', statut='Plus tard', titre='Limiter le direct d’une visite à l’autre (délai minimum, plafond du jour)',
-         pourquoi='Idée du 02/12/2026 : aujourd’hui les 3 questions gratuites se comptent par session du navigateur ; '
-                  'recharger la page, ouvrir un onglet privé ou effacer les cookies redonne 3 questions. Un délai '
+         pourquoi='Idée du 02/12/2026 : aujourd’hui les 4 questions gratuites (3 jusqu’au 09/12/2026) se comptent par session du navigateur ; '
+                  'recharger la page, ouvrir un onglet privé ou effacer les cookies redonne 4 questions. Un délai '
                   'minimum entre deux visites suppose de reconnaître le visiteur : un cookie s’efface, et l’adresse IP '
                   'est une donnée personnelle (à conserver hachée, à déclarer dans la page de confidentialité). '
                   'Recommandé : un plafond de dépense du direct par jour, commun à tous les visiteurs et tenu dans la '
@@ -605,7 +628,7 @@ EXTENSIONS = [
                   'l’espace développement. Écartée pour l’instant par le propriétaire : le bouton visible montre le '
                   'sérieux du projet et qu’un travail se poursuit en coulisses ; le code reste exigé dans tous les cas.',
          prerequis='Décision du propriétaire.', effort='Faible'),
-    dict(id='E36', statut='Plus tard', titre='Visite guidée en 2 minutes sur la Synthèse',
+    dict(id='E36', statut='Fait', titre='Visite guidée en 2 minutes sur la Synthèse (réalisée : F79)',
          pourquoi='Étape 1c de la refonte : cinq étapes (verdict, vigilance, contrôle bloquant, anomalie et '
                   'responsable, réponse préparée de l’assistant) avec « Passer » et « Suivant ».',
          prerequis='Réutiliser visite.py ; aucun calcul nouveau.', effort='Faible'),

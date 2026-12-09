@@ -95,6 +95,15 @@ def tableau(df: pd.DataFrame, formats: dict | None = None, column_config: dict |
         if col in out and out[col].isna().any():
             out[col] = out[col].map(lambda v, f=f: "—" if v is None or pd.isna(v) else f(v))
             del formats[col]
+    # Première colonne épinglée (l'identifiant : contrôle, donnée, anomalie) : sur téléphone, elle reste visible
+    # quand on fait glisser le tableau (retour d'un visiteur, 09/12/2026).
+    if len(out.columns) > 2:
+        premiere = out.columns[0]
+        actuel = config.get(premiere)
+        if actuel is None or isinstance(actuel, str):
+            config[premiere] = st.column_config.Column(actuel, pinned=True)
+        elif isinstance(actuel, dict) and "pinned" not in actuel:
+            config[premiere] = {**actuel, "pinned": True}
     donnees = out.style.format(formats, na_rep="—") if formats else out
     return st.dataframe(donnees, column_config=config, **kw)
 

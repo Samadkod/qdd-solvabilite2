@@ -11,6 +11,10 @@ import re
 LANGUES = {"fr": "Français", "en": "English"}
 
 EN = {
+    "Calcul des 3 campagnes (et, à la première ouverture, création des données fictives). Cela peut prendre une "
+    "demi-minute ; les pages suivantes s'ouvrent ensuite en quelques secondes.":
+        "Computing the 3 campaigns (and, on first opening, creating the fictitious data). This can take half a "
+        "minute; the next pages then open in a few seconds.",
     # rubriques et menu
     "Pilotage QDD": "Data quality steering", "Exploitation": "Operations", "Évolutions": "Roadmap",
     "Comprendre": "Understand", "Se former": "Learn", "Technique": "Technical",

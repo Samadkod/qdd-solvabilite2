@@ -110,6 +110,13 @@ def afficher_synthese(c: dict, prev: dict | None, xlsx: bytes, aller, df_lignes:
   </div>
 </div>''',
         unsafe_allow_html=True)
+    # Lecture de la note et visite guidée, pour un visiteur non spécialiste (E36, retour du 09/12/2026).
+    from visite_guidee import afficher_visite, lecture_note
+    nombres = {k: par_cle[k].nombre or 0 for k in ("ctrl_notes", "hors_tol", "ctrl_rouges", "ouvertes", "haute")}
+    with gauche:
+        st.markdown(f'<div class="qdd-lecture-note">{escape(lecture_note(ind, nombres["ctrl_notes"], c.get("params"), langue()))}</div>',
+                    unsafe_allow_html=True)
+        afficher_visite(ind, nombres, c.get("params"), aller, langue())
 
     # ---------- 2. Points de vigilance : une liste d'actions ----------
     vigilance = [
@@ -199,14 +206,17 @@ def afficher_synthese(c: dict, prev: dict | None, xlsx: bytes, aller, df_lignes:
                 (f"Top 5 messages · {int(reg_l['Lignes en anomalie'].sum())} rows · 3 messages cover {n3:.1f} %"
                  if langue() == "en" else f"Top 5 messages · {int(reg_l['Lignes en anomalie'].sum())} lignes · "
                  f"3 messages couvrent {n3:.1f} %".replace(".", ",")))
-        st.dataframe(top[["Contrôle", "Message", "Lignes en anomalie", "Part", "Cumul"]], hide_index=True, width="stretch",
-                     column_config={"Contrôle": st.column_config.TextColumn(width="small"),
-                                    "Message": st.column_config.TextColumn(width="large"),
-                                    "Lignes en anomalie": st.column_config.NumberColumn("Lignes", width="small"),
-                                    "Part": st.column_config.ProgressColumn(format="%.1f %%", min_value=0,
-                                                                             max_value=100, width="small"),
-                                    "Cumul": st.column_config.NumberColumn("Part cumulée", format="%.1f %%",
-                                                                           width="small")})
+        # Liste plutôt que tableau : sur téléphone, le tableau coupait les messages et cachait les parts
+        # (retour d'un visiteur, 09/12/2026). Même contenu, le message passe à la ligne.
+        virg = (lambda v: f"{v:.1f}") if langue() == "en" else (lambda v: f"{v:.1f}".replace(".", ","))
+        lib_l, lib_c = ("rows", "cumulative") if langue() == "en" else ("lignes", "cumul")
+        st.markdown('<div class="qdd-crit-liste">' + "".join(
+            f'<div class="qdd-pareto"><div class="qdd-pareto-tete"><b>{escape(str(r["Contrôle"]))}</b>'
+            f'<span>{virg(r["Part"])} %</span></div>'
+            f'<div class="qdd-pareto-msg">{escape(str(r["Message"]))}</div>'
+            f'<div class="qdd-crit-barre"><span class="qdd-pareto-part" style="width:{min(max(r["Part"], 0), 100):.2f}%"></span></div>'
+            f'<div class="qdd-pareto-pied">{int(r["Lignes en anomalie"])} {lib_l} · {lib_c} {virg(r["Cumul"])} %</div></div>'
+            for _, r in top.iterrows()) + '</div>', unsafe_allow_html=True)
         st.caption("Priorisation de Pareto : la part correspond aux lignes du message divisées par le total "
                    "des lignes en anomalie de cohérence. Elle ne mesure pas la gravité métier.")
 

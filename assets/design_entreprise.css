@@ -499,3 +499,20 @@ header[data-testid="stHeader"] {background: #F6F4EF; border-bottom: 1px solid va
   letter-spacing: .02em;}
 [data-testid="stExpandSidebarButton"]:hover {filter: brightness(1.12);}
 [data-testid="stExpandSidebarButton"]:focus-visible {outline: 3px solid var(--qdd-accent); outline-offset: 2px;}
+
+/* Phrase de lecture sous la note (E36, retour du 09/12/2026 : « 97,49 % » sans savoir ce que cela veut dire). */
+.qdd-lecture-note {font-size: .9rem; line-height: 1.45; color: var(--qdd-gris); margin: .55rem .1rem .35rem;}
+/* « Où concentrer les corrections ? » en liste : lisible sur téléphone (retour du 09/12/2026). */
+.qdd-pareto {padding: .65rem 0; border-bottom: 1px solid #edf0f3;}
+.qdd-pareto:last-child {border-bottom: 0;}
+.qdd-pareto-tete {display: flex; justify-content: space-between; font-size: .85rem; color: var(--qdd-encre); font-variant-numeric: tabular-nums;}
+.qdd-pareto-tete span {font-weight: 600;}
+.qdd-pareto-msg {font-size: .85rem; color: var(--qdd-encre); margin: .15rem 0 .4rem; line-height: 1.4;}
+.qdd-pareto-part {position: absolute; left: 0; top: 0; height: 100%; background: var(--qdd-accent); border-radius: 2px;}
+.qdd-pareto-pied {font-size: .74rem; color: var(--qdd-gris); margin-top: .3rem; font-variant-numeric: tabular-nums;}
+/* Tableaux sur écran étroit : l'en-tête invite à faire glisser (texte selon la langue, posé par appliquer_style). */
+@media (max-width: 640px) {
+  [data-testid="stDataFrame"] {margin-top: 1.4rem; position: relative; overflow: visible;}
+  [data-testid="stDataFrame"]::before {content: var(--qdd-glisser); position: absolute; top: -1.35rem; left: 0;
+    font-size: .75rem; color: var(--qdd-gris);}
+}

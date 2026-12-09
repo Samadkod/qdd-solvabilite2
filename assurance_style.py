@@ -11,6 +11,10 @@ def appliquer_style() -> None:
     st.markdown(f"<style>{habillage.read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
     entreprise = Path(__file__).parent / "assets" / "design_entreprise.css"
     st.markdown(f"<style>{entreprise.read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
+    # Texte d'aide des tableaux sur téléphone (voir design_entreprise.css), dans la langue de l'interface.
+    glisser = ("↔ Swipe to see every column" if st.session_state.get("langue") == "en"
+               else "↔ Faites glisser pour tout voir")
+    st.markdown(f'<style>:root {{--qdd-glisser: "{glisser}";}}</style>', unsafe_allow_html=True)
     if theme_sombre():
         sombre = Path(__file__).parent / "assets" / "design_sombre.css"
         st.markdown(f"<style>{sombre.read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
