@@ -228,7 +228,7 @@ dernière campagne ; l'application complète permet de vérifier chaque chiffre.
 <div class="carte"><h3>S'intégrer</h3><p>Version SAS des calculs, comparée valeur par valeur au moteur Python ; rapport Excel et export pour Qlik Sense.</p></div>
 </div>
 <div class="assist">
-<div class="ia"><div class="tag">Assistant IA</div><h3>Assistant QDD</h3><p>Posez votre question en français : il répond avec les chiffres de la campagne affichée, jamais de mémoire.</p>
+<div class="ia"><div class="tag">Assistant IA</div><h3>Assistant QDD</h3><p>Posez votre question en français : il répond avec les chiffres de la campagne affichée, sans rien inventer.</p>
 <ul><li>Consulte le moteur, la notice ACPR, le glossaire et la base, en lecture seule.</li><li>Montre ce qu'il a consulté sous chaque réponse.</li>
 <li>Mode diagnostic : remonte d'une anomalie jusqu'à la règle, au lignage et aux lignes fautives, en séparant ce qui est prouvé de ce qui est déduit.</li></ul>
 <p class="ex">« Pourquoi les provisions sinistres RC décennale sont-elles hors tolérance ? »</p></div>
