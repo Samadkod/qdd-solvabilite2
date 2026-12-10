@@ -63,3 +63,10 @@ def test_assistants_presentes_avec_chiffres_lus(page):
     assert "Motard" not in html and "ISFA" not in html  # mention du mémoire retirée (propriétaire, 09/12/2026)
     assert d["nb_rapports"] == 22 and "parmi 22 rapports fictifs" in html
     assert "Ses limites" in html and "déclarative" in html
+
+
+def test_page_github_pages_a_jour(page):
+    """docs/index.html (GitHub Pages) doit être la vitrine régénérée : python scripts/construire_vitrine.py."""
+    from scripts.construire_vitrine import PAGES
+    _, html = page
+    assert PAGES.read_text(encoding="utf-8") == html

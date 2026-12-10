@@ -23,7 +23,11 @@ def calculer(base: Path = RACINE / "data" / "btp_fictif.duckdb") -> dict:
     return donnees(c, prev, lignes(str(base), c["date"]))
 
 
+PAGES = RACINE / "docs" / "index.html"  # servi par GitHub Pages (branche main, dossier /docs)
+
 if __name__ == "__main__":
-    sortie = RACINE / "output" / "vitrine.html"
-    sortie.write_text(construire(calculer()), encoding="utf-8")
-    print(f"Vitrine écrite : {sortie}")
+    html = construire(calculer())
+    for sortie in (RACINE / "output" / "vitrine.html", PAGES):
+        sortie.parent.mkdir(exist_ok=True)
+        sortie.write_text(html, encoding="utf-8")
+        print(f"Vitrine écrite : {sortie}")
