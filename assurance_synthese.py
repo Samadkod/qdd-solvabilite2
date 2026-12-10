@@ -18,6 +18,12 @@ def reserves_verdict(hors_tol: int, bloquants: int, lang: str = "fr") -> str:
     return " · ".join(m for m in morceaux if m)
 
 
+def accorder(libelle: str, n: int) -> str:
+    """« donnée(s) critique(s) » → « données critiques » si n > 1, « donnée critique » sinon (leçon de la vitrine)."""
+    import re
+    return re.sub(r"\(s\)", "s" if n > 1 else "", libelle)
+
+
 def afficher_synthese(c: dict, prev: dict | None, xlsx: bytes, aller, df_lignes: pd.DataFrame | None = None,
                       volumes: pd.DataFrame | None = None, execution: pd.DataFrame | None = None,
                       precedentes: list[Tuile] | None = None, base=None, methode=None) -> None:
@@ -76,46 +82,58 @@ def afficher_synthese(c: dict, prev: dict | None, xlsx: bytes, aller, df_lignes:
     # ---------- 1. Verdict : note, objectif et N-1, sans barre (les valeurs sont écrites) ----------
     conforme = note >= objectif
     marge = (note - objectif) * 100
-    marge_txt = ("+" if marge >= 0 else "−") + f"{abs(marge):.2f}".replace(".", ",")
-    legende_n1 = f' · {tr("N-1")} <b>{pct(n1)} %</b>' if n1 is not None else ""
-    delta_note = par_cle["note"].delta or ""
     # Un objectif agrégé atteint ne vaut pas feu vert : les risques individuels bloquants sont dits dans le verdict.
     reserves = reserves_verdict(par_cle["hors_tol"].nombre or 0, par_cle["ctrl_rouges"].nombre or 0, langue())
     classe = "ko" if not conforme else ("reserve" if reserves else "ok")
     etat = ("Objectif global non atteint" if not conforme else
             "Objectif global atteint, avec réserves" if reserves else "Objectif global atteint")
-    # Pas de ligne de plus : les réserves remplacent la phrase générique de droite (les tuiles suivent juste dessous).
+    # Verdict en carte sombre avec anneau et deux écarts encadrés : leçons de la page vitrine (F82, F83).
     if langue() == "en":
-        phrase = (f"but {escape(reserves.replace(' · ', ' and '))}: see the attention points below." if reserves and conforme else
-                  escape(tr("La note agrégée ne remplace pas la revue des risques individuels.")))
+        phrase = (f"The score passes the target, but {escape(reserves.replace(' · ', ' and '))}. "
+                  "An average that passes is not a green light." if reserves and conforme else
+                  "The score is below the target: corrections come first." if not conforme else
+                  "The score passes the target and no critical data item is out of tolerance.")
     else:
-        phrase = (f"mais {escape(reserves.replace(' · ', ' et '))} : voir les points de vigilance ci-dessous." if reserves and conforme else
-                  escape(tr("La note agrégée ne remplace pas la revue des risques individuels.")))
+        phrase = (f"La note passe l'objectif, mais {escape(reserves.replace(' · ', ' et '))}. "
+                  "Une moyenne qui passe ne vaut pas feu vert." if reserves and conforme else
+                  "La note est sous l'objectif : les corrections passent en premier." if not conforme else
+                  "La note passe l'objectif et aucune donnée critique n'est hors tolérance.")
+
+    def pt(v: float) -> str:
+        return (f"{v:+.2f}").replace("-", "−") if langue() == "en" else (f"{v:+.2f}").replace(".", ",").replace("-", "−")
+
+    deltas = (f'<div class="qdd-delta {"pos" if marge >= 0 else "neg"}"><span>{tr("Écart à l\'objectif")} '
+              f'<em>({pct(objectif)} %)</em></span><b>{pt(marge)} pt</b></div>')
+    if n1 is not None:
+        var = (note - n1) * 100
+        deltas += (f'<div class="qdd-delta {"pos" if var >= 0 else "neg"}"><span>{tr("Depuis N-1")} <em>({pct(n1)} %)</em></span>'
+                   f'<b>{pt(var)} pt</b></div>')
+    tour = 2 * 3.141592653589793 * 54
+    anneau = (f'<div class="qdd-anneau" role="img" aria-label="{tr("Note QDD agrégée")} {pct(note)} / 100">'
+              f'<svg viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="54" fill="none" '
+              f'stroke-width="10" class="fond"/><circle cx="70" cy="70" r="54" fill="none" stroke-width="10" class="arc" '
+              f'stroke-dasharray="{max(0.0, min(1.0, note)) * tour:.1f} {tour:.1f}" transform="rotate(-90 70 70)"/></svg>'
+              f'<div class="qdd-anneau-centre"><b class="qdd-anneau-v"><span class="qdd-compte" data-cible="{note * 100:.2f}" '
+              f'data-dec="2" data-sep="{"." if langue() == "en" else ","}">{pct(note)}</span></b><small>/ 100</small></div></div>')
     gauche, droite = st.columns([3, 1], gap="medium")
     with droite:
         _actions(c, xlsx, aller)
-    gauche.markdown(
-        f'''<div class="qdd-verdict {classe}">
-  <div class="qdd-verdict-gauche">
-    <div class="qdd-verdict-etat">{tr(etat)}</div>
-    <div class="qdd-verdict-note"><span class="qdd-compte" data-cible="{note * 100:.2f}" data-dec="2"
-      data-sep="{"." if langue() == "en" else ","}">{pct(note)}</span><span> %</span></div>
-    <div class="qdd-verdict-libelle">{tr("Note QDD agrégée")} ·
-      <span style="color:{COULEURS[par_cle["note"].delta_ton]}">{escape(tr(delta_note))}</span></div>
-  </div>
-  <div class="qdd-verdict-droite">
-    <div class="qdd-regle-legende">{tr("Objectif")} <b>{pct(objectif)} %</b>{legende_n1}</div>
-    <p><b>{marge_txt} pt</b> {tr("au-dessus de l'objectif" if marge >= 0 else "sous l'objectif")}{"," if reserves and conforme else "."}
-      {phrase}</p>
-  </div>
-</div>''',
-        unsafe_allow_html=True)
-    # Lecture de la note et visite guidée, pour un visiteur non spécialiste (E36, retour du 09/12/2026).
     from visite_guidee import afficher_visite, lecture_note
     nombres = {k: par_cle[k].nombre or 0 for k in ("ctrl_notes", "hors_tol", "ctrl_rouges", "ouvertes", "haute")}
+    lecture = escape(lecture_note(ind, nombres["ctrl_notes"], c.get("params"), langue()))
+    gauche.markdown(
+        f'''<div class="qdd-verdict {classe}">
+  <div class="qdd-verdict-gauche">{anneau}</div>
+  <div class="qdd-verdict-droite">
+    <div class="qdd-verdict-etat">{tr(etat)}</div>
+    <p class="qdd-verdict-phrase">{phrase}</p>
+    <div class="qdd-deltas">{deltas}</div>
+  </div>
+  <div class="qdd-lecture-note">{lecture}</div>
+</div>''',
+        unsafe_allow_html=True)
+    # Visite guidée, pour un visiteur non spécialiste (E36, retour du 09/12/2026).
     with gauche:
-        st.markdown(f'<div class="qdd-lecture-note">{escape(lecture_note(ind, nombres["ctrl_notes"], c.get("params"), langue()))}</div>',
-                    unsafe_allow_html=True)
         afficher_visite(ind, nombres, c.get("params"), aller, langue())
 
     # ---------- 2. Points de vigilance : une liste d'actions ----------
@@ -135,8 +153,9 @@ def afficher_synthese(c: dict, prev: dict | None, xlsx: bytes, aller, df_lignes:
     for col, (cle, libelle, action, page, etat) in zip(cols_vig, vigilance):
         n = par_cle[cle].nombre or 0
         ton = par_cle[cle].ton if n else "vert"
+        texte = tr(libelle) if langue() == "en" else accorder(libelle, n)
         with col, st.container(border=True, key=f"qdd_vig_{cle}"):
-            st.markdown(f'<div class="qdd-vig" data-ton="{ton}"><b>{n}</b><span>{escape(tr(libelle))}</span></div>',
+            st.markdown(f'<div class="qdd-vig" data-ton="{ton}"><b>{n}</b><span>{escape(texte)}</span></div>',
                         unsafe_allow_html=True)
             if st.button(tr(action), key=f"action_{page}_{action}", type="tertiary", icon=":material/arrow_forward:"):
                 aller(page, **etat)

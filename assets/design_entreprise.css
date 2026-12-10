@@ -516,3 +516,29 @@ header[data-testid="stHeader"] {background: #F6F4EF; border-bottom: 1px solid va
   [data-testid="stDataFrame"]::before {content: var(--qdd-glisser); position: absolute; top: -1.35rem; left: 0;
     font-size: .75rem; color: var(--qdd-gris);}
 }
+
+/* F83 : verdict en carte sombre, anneau de la note sur 100 et écarts encadrés (leçons de la page vitrine) */
+.qdd-verdict {background: #0f2740; border: 1px solid #0f2740; border-left: 6px solid #c77a00; border-radius: 10px;
+  color: #e9eef3; grid-template-columns: auto 1fr; gap: .4rem 1.8rem; padding: 1.3rem 1.5rem;}
+.qdd-verdict.ok {border-left-color: #6fcf97;} .qdd-verdict.ko {border-left-color: #f2827b;}
+.qdd-verdict .qdd-verdict-etat, .qdd-verdict.reserve .qdd-verdict-etat {color: #f0b45a;} .qdd-verdict.ok .qdd-verdict-etat {color: #6fcf97;}
+.qdd-verdict.ko .qdd-verdict-etat {color: #f2827b;}
+.qdd-anneau {position: relative; width: 140px; height: 140px;}
+.qdd-anneau svg {position: absolute; inset: 0; width: 100%; height: 100%;}
+.qdd-anneau .fond {stroke: rgba(255,255,255,.14);} .qdd-anneau .arc {stroke: #5fc4d0;}
+.qdd-anneau-centre {position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;}
+.qdd-anneau-v {display: block; font-size: 1.75rem; font-weight: 700; color: #fff !important; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1;}
+.qdd-anneau-centre small {font-size: .8rem; color: #9fb0bf; margin-top: .25rem;}
+.qdd-verdict p.qdd-verdict-phrase {font-size: 1rem; font-weight: 500; color: #dfe6ed; margin: .35rem 0 .8rem; line-height: 1.45;}
+.qdd-deltas {display: flex; flex-wrap: wrap; gap: .6rem;}
+.qdd-delta {background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 8px; padding: .5rem .8rem; min-width: 170px;}
+.qdd-delta span {display: block; font-size: .74rem; color: #9fb0bf;} .qdd-delta em {font-style: normal; white-space: nowrap;}
+.qdd-delta b {font-size: 1.2rem; font-variant-numeric: tabular-nums; white-space: nowrap;}
+.qdd-delta.pos b {color: #6fcf97;} .qdd-delta.neg b {color: #f2827b;}
+.qdd-verdict .qdd-lecture-note {grid-column: 1 / -1; color: #b7c4d0; border-top: 1px solid rgba(255,255,255,.14);
+  padding-top: .7rem; margin: .5rem 0 0; font-size: .86rem; background: none;}
+@media (max-width: 640px) {
+  .qdd-verdict {grid-template-columns: 1fr; justify-items: start; padding: 1.1rem;}
+  .qdd-verdict-gauche {justify-self: center;}
+  .qdd-delta {min-width: 0; flex: 1;}
+}

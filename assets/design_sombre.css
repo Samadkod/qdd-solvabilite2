@@ -70,3 +70,7 @@ header[data-testid="stHeader"] {background: #0E1A24;}
 [data-testid="stExpandSidebarButton"] span {color: #0b151e !important;}
 [data-testid="stExpandSidebarButton"] svg {fill: #0b151e !important; color: #0b151e !important;}
 .qdd-pareto {border-bottom-color: #22323f;}
+/* F83 : la carte du verdict reste sombre, légèrement détachée du fond */
+.qdd-verdict {background: #15283a; border-color: #26384a;}
+.qdd-verdict.reserve {border-left-color: #e0a35a;} .qdd-verdict.ok {border-left-color: #6fcf97;} .qdd-verdict.ko {border-left-color: #f2827b;}
+.qdd-verdict .qdd-verdict-etat {color: #f0b45a;} .qdd-verdict.ok .qdd-verdict-etat {color: #6fcf97;} .qdd-verdict.ko .qdd-verdict-etat {color: #f2827b;}

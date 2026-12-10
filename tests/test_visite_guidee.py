@@ -57,3 +57,20 @@ def test_les_pages_des_etapes_existent_et_sont_publiques(vue):
     v, n = vue
     pages = {x["page"] for x in etapes(v["ind"], n, v["params"])}
     assert pages <= set(menu) and not pages & PRIVEES
+
+
+def test_verdict_de_la_synthese_repris_de_la_vitrine():
+    """F83 : anneau sur 100, deux écarts encadrés, phrase de verdict, lecture dans la carte, pluriels accordés."""
+    from streamlit.testing.v1 import AppTest
+    from assurance_synthese import accorder
+    at = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "streamlit_assurance.py"), default_timeout=300)
+    at.query_params["page"] = "synthese"
+    at.run()
+    assert not at.exception
+    html = " ".join(m.value for m in at.markdown)
+    for attendu in ('class="qdd-anneau"', "/ 100", "Écart à l'objectif <em>(97,10 %)</em>", "+0,39 pt",
+                    "Depuis N-1 <em>(98,79 %)</em>", "−1,29 pt", "Une moyenne qui passe ne vaut pas feu vert.",
+                    "2 données critiques hors tolérance", "Comment lire : 97,49 %"):
+        assert attendu in html, attendu
+    assert "données critiques hors tolérance" in html and "donnée(s)" not in html
+    assert accorder("contrôle(s) en retard", 1) == "contrôle en retard"

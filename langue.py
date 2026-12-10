@@ -120,6 +120,7 @@ EN = {
     "Rapport complet · Excel": "Full report · Excel",
     "Points de vigilance": "Attention points", "Indicateurs de la campagne": "Campaign indicators",
     "Points critiques hors seuil": "Critical points below threshold", "Note": "Score", "Objectif": "Target",
+    "Écart à l'objectif": "Gap to target", "Depuis N-1": "Since N-1",
     "au-dessus de l'objectif": "above target", "sous l'objectif": "below target",
     "contrôle(s) bloquant(s)": "blocking control(s)", "contrôle(s) en retard": "overdue control(s)",
     "Voir les contrôles en retard": "See overdue controls",
