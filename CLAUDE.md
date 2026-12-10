@@ -13,7 +13,7 @@ Ce fichier est lu automatiquement par Claude Code. Il donne le contexte, les rè
 | Couche | Chemin | Statut |
 |---|---|---|
 | Version **production** | `sas/` (00 config → 07 export Qlik, 98 vérification, 99 exécution ; point d'entrée `lancer_qdd.sas` : `&RACINE` + contrôle des fichiers) | **Exécutée sur SAS OnDemand le 23/10/2026 puis le 01/12/2026 (SAS 9.4M9) : 59 valeurs sur 59 égales à Python** (`WORK.VERIFICATION`, 0 écart ; résultat versionné dans `resultats_sas/verification_sas.csv`). Depuis E18 (décembre 2026) : 5 macros et 4 tables de plus, 14 valeurs attendues changées, **à relancer** |
-| Référence testée | `qdd_s2/` (moteur, campagne, gouvernance, sensibilité, rapport Excel, export Qlik) | 325 tests verts |
+| Référence testée | `qdd_s2/` (moteur, campagne, gouvernance, sensibilité, rapport Excel, export Qlik) | 326 tests verts |
 | Contrôles | `sql/controles/*.sql` (25, ANSI, sans CTE ; R07, R08, R09, C11, C12 sur les flux aval, ajoutés en décembre 2026) + macros SAS équivalentes dans `sas/02_controles.sas` | Testés sur DuckDB |
 | Référentiels | `referentiels/` : dictionnaire (avec `origine` Interne / Externe, fournisseur, traitement), référentiel des contrôles (avec `risque_couvert`, `mode_realisation`, `mode_operatoire`, rédigés d'après le SQL de chaque contrôle), lignage (flux avec `origine`, fournisseur ; chemins), plan de campagne, historique. Colonnes ajoutées en fin de fichier : l'import SAS (`01_import_demo.sas`) les ignore | Source de vérité ; copie `sas/donnees_demo/` identique (`tests/test_conformite_notice.py`) |
 | Atelier HTML | `app/template.html` + `app/moteur.js` + `app/contenu.js` → `scripts/construire_appli.py` | Parité JS = Python testée |
@@ -39,7 +39,7 @@ Ce fichier est lu automatiquement par Claude Code. Il donne le contexte, les rè
 | Noms en clair | `noms_clair.py` : segments affichés « RC décennale », « Dommages-ouvrage », « Flottes auto », « Transverse » ; points « R04 · RC décennale » ; codes inchangés dans les identifiants, téléchargements et exports (Excel, SAS, Qlik) | `tests/test_noms_clair.py` (7 pages sans code de segment à l'écran) |
 | Suivi en direct de l'assistant | `suivi_direct.py` (appelé par `assistant_qdd.py`) : phrase du moment, compteurs par famille, étapes (demandé, éléments reçus, durée), étape en cours, lecture seule ; bouton « Arrêter » (question marquée arrêtée, historique API rétabli : `marquer_arrets`). Consigne commune aux deux profils `LISTES` (critère explicite, source de vérité, cas témoins, contre-exemple instruit, correction comparée, prouvé / déduit) | `tests/test_suivi_direct.py` |
 | Rechargement après mise à jour | `rechargement.py` (appelé en tête de `streamlit_app.py`) : si un fichier du projet a changé depuis son chargement ou depuis le démarrage du serveur, tous les modules du projet sont relus et les caches vidés (incident du 06/12/2026 : ImportError en ligne jusqu'au « Reboot app ») | `tests/test_rechargement.py` ; épreuve sur un vrai serveur : incident reproduit sans, page affichée avec |
-| Page vitrine | `vitrine.py` + `scripts/construire_vitrine.py` → `output/vitrine.html` et `docs/index.html` (GitHub Pages) (F82, prototype) : page légère sans ressource externe, verdict avec anneau de la note sur 100, vigilance, points critiques, Pareto, ce que fait l’application et ses deux assistants, limites à part, bouton vers l’application ; idées d'une maquette du propriétaire, affirmations non vérifiées écartées | Chiffres = moteur (`tests/test_vitrine.py`) ; publiée le 09/12/2026 en lien Artifact privé ; `docs/index.html` identique à la vitrine régénérée (test) |
+| Page vitrine | `vitrine.py` + `scripts/construire_vitrine.py` → `output/vitrine.html` et `docs/index.html` (GitHub Pages) (F82, prototype) : page légère sans ressource externe, verdict avec anneau de la note sur 100, vigilance, points critiques, Pareto, ce que fait l’application et ses deux assistants, limites à part, bouton vers l’application ; idées d'une maquette du propriétaire, affirmations non vérifiées écartées | Chiffres = moteur (`tests/test_vitrine.py`) ; publiée le 09/12/2026 en lien Artifact privé ; `docs/index.html` identique à la vitrine régénérée (test) ; aperçu des liens (balises og, `docs/apercu.png` 1200 × 627 par `scripts/apercu_vitrine.cjs`, à relancer si les chiffres changent) |
 | Données fictives | `scripts/generer_donnees_btp.py` → `data/btp_fictif.duckdb` (3 arrêtés : 31/03, 30/06, 30/09/2026) ; CSV pour SAS dans `sas/donnees_demo/` | Déterministes ; un flux aléatoire par arrêté |
 
 ## Commandes
@@ -47,7 +47,7 @@ Ce fichier est lu automatiquement par Claude Code. Il donne le contexte, les rè
 pip install -r requirements.txt
 python scripts/generer_donnees_btp.py      # base fictive
 python -m qdd_s2                           # campagnes N-2, N-1 et N -> output/ (Excel, JSON, registre, journal, Qlik)
-python -m pytest -q                        # 325 tests, tous doivent passer
+python -m pytest -q                        # 326 tests, tous doivent passer
 python scripts/lint_sas.py                 # vérification statique du SAS (doit afficher « Lint SAS OK »)
 python scripts/construire_appli.py         # régénère l'atelier HTML (après python -m qdd_s2)
 streamlit run streamlit_app.py

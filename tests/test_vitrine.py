@@ -44,7 +44,8 @@ def test_affirmations_ecartees_de_la_maquette(page):
                  "vient de cinq contrôles", "plage habituelle", "Contrôle RC décennale"):
         assert faux not in html, faux
     assert "ne mesure ni la gravité métier ni l'effet sur la note" in html
-    assert "http" not in html.replace("https://appassurancepy-", "")  # aucune ressource externe
+    from vitrine import URL_PAGES
+    assert "http" not in html.replace("https://appassurancepy-", "").replace(URL_PAGES, "")  # aucune ressource externe
 
 
 def test_anneau_sur_100_couleur_neutre(page):
@@ -70,3 +71,14 @@ def test_page_github_pages_a_jour(page):
     from scripts.construire_vitrine import PAGES
     _, html = page
     assert PAGES.read_text(encoding="utf-8") == html
+
+
+def test_apercu_des_liens(page):
+    """Balises d'aperçu (LinkedIn) et image docs/apercu.png au format recommandé 1200 × 627."""
+    from PIL import Image
+    from vitrine import URL_PAGES
+    _, html = page
+    assert f'<meta property="og:image" content="{URL_PAGES}apercu.png">' in html
+    assert 'property="og:title"' in html and 'property="og:description"' in html
+    with Image.open(RACINE / "docs" / "apercu.png") as im:
+        assert im.size == (1200, 627)

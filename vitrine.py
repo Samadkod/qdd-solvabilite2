@@ -14,6 +14,12 @@ import pandas as pd
 from noms_clair import segment
 
 URL_APPLI = "https://appassurancepy-c8qx6jv2si6vydsyodtnwo.streamlit.app/?page=synthese"
+URL_PAGES = "https://samadkod.github.io/qdd-solvabilite2/"  # adresse publique de la vitrine (GitHub Pages)
+# Aperçu des liens (LinkedIn, messageries) : image générée par scripts/apercu_vitrine.cjs dans docs/apercu.png.
+TITRE_APERCU = "Piloter la qualité des données qui servent au calcul de la solvabilité"
+DESCRIPTION_APERCU = ("Projet personnel : pilotage de la qualité des données Solvabilité II sur un assureur dommages "
+                      "fictif. Contrôles SQL, note par donnée critique, registre des anomalies, dossier de comité, "
+                      "version SAS et deux assistants IA. Données 100 % fictives.")
 
 
 def _p(v: float, d: int = 2) -> str:
@@ -133,6 +139,12 @@ def construire(d: dict) -> str:
 <title>Atelier QDD</title>
 <meta name="claude:search" content="Page de présentation d'un outil de pilotage de la qualité des données Solvabilité II, sur un assureur fictif. On y lit le verdict de la campagne avec la note dans un anneau, les points de contrôle hors seuil, les corrections prioritaires, ce que fait l'application et ses deux assistants. Carte sombre, barres bleu-vert, sections numérotées ; une sorte de page d'accueil ou de vitrine produit.">
 <meta name="description" content="Pilotage de la qualité des données Solvabilité II sur un assureur fictif : verdict de la campagne, points de vigilance, corrections prioritaires.">
+<meta property="og:type" content="website"><meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="{URL_PAGES}"><meta property="og:title" content="{escape(TITRE_APERCU)}">
+<meta property="og:description" content="{escape(DESCRIPTION_APERCU)}">
+<meta property="og:image" content="{URL_PAGES}apercu.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="Carte du verdict de la campagne : note de qualité {_p(d['note'])} sur 100, {escape(d['etat'][0].lower() + d['etat'][1:])}.">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{{--fond:#f6f4ef;--carte:#fff;--encre:#14202e;--gris:#5a6878;--ligne:#d9dee5;--accent:#0e5a69;--marine:#0f2740;
 --rouge:#b3261e;--orange:#9c6400;--vert:#22744a;--piste:#e6eaef;--cta-encre:#fff;--verdict:#0f2740;--verdict-bord:transparent}}

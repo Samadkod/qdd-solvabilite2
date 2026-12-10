@@ -171,7 +171,8 @@ EXTENSIONS = [
                   'vigilance, points critiques, Pareto, limites), sans ressource externe, avec un bouton vers '
                   'l’application. But : montrer l’essentiel en une seconde pendant le réveil de l’application. Deuxième version : anneau de la note sur 100 (« / 100 » au centre), couleur d’accent du Pareto plutôt qu’un vert « tout va bien », sans repère d’objectif (choix du propriétaire : l’objectif et les écarts sont dans les encadrés à côté) ; section « Ce que fait l’application » en six cartes, les deux assistants présentés avec un exemple de question vérifié, nombre de rapports lu dans le référentiel, limites dans une carte à part.',
          prerequis='tests/test_vitrine.py (chiffres = moteur, affirmations écartées absentes, docs/index.html à jour). '
-                   'Hébergement : lien Artifact privé, puis GitHub Pages (dossier docs/ de main, activation dans les réglages du dépôt).',
+                   'Hébergement : lien Artifact privé, puis GitHub Pages (dossier docs/ de main), publié le 10/12/2026 ; aperçu LinkedIn '
+                   '(balises og, docs/apercu.png par scripts/apercu_vitrine.cjs).',
          effort='—'),
     dict(id='F81', statut='Fait', titre='Assistant : 4 questions sans compte, et la raison du plafond dite',
          pourquoi='Retour d’un visiteur (09/12/2026) : 3 questions puis connexion Google, frustrant quand on veut juste '
