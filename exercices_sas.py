@@ -174,10 +174,33 @@ EXERCICES = [
                  ") order by a, o",
          remarque="C'est le principe de toute l'automatisation : le même programme, rejoué à chaque arrêté, "
                   "laisse une trace datée de ce qu'il a trouvé."),
+    dict(id="E14", niveau=4, duree=30, titre="Expliquer l'écart d'un QRT entre deux trimestres (PROC COMPARE)",
+         apprend="PROC SORT, PROC COMPARE (ID, VAR, OUT=, OUTBASE, OUTCOMP, OUTDIF, OUTNOEQUAL), variable _TYPE_.",
+         enonce="Le total de la liste des placements S.06.02 a bougé entre le 30/06 et le 30/09/2026 : il faut "
+                "dire d'où vient l'écart. Comparez les deux extractions ligne à ligne par `actif_id` avec "
+                "`PROC COMPARE`, sur la valeur de marché et le code CIC, puis résumez par classe d'actifs : "
+                "nombre d'actifs modifiés, variation de valeur de marché, nombre de CIC modifiés.",
+         indice="Triez les deux tables sur `actif_id` (obligatoire avec `ID`). Avec `out=ecarts outnoequal "
+                "outbase outcomp outdif noprint`, la table ne garde que les actifs qui ont changé, sur trois "
+                "lignes : `_TYPE_='BASE'` (ancienne valeur), `'COMPARE'` (nouvelle) et `'DIF'` (nouvelle moins "
+                "ancienne ; pour du texte, un X marque chaque caractère qui change). Un actif entré ou sorti y "
+                "apparaît seul, en COMPARE ou en BASE : pas besoin de LISTBASE ni LISTCOMP, qui n'écrivent que "
+                "dans le rapport imprimé, supprimé par `NOPRINT`.",
+         attendu="select b.classe, count(*) as nb_actifs_modifies, "
+                 "sum(b.valeur_marche - a.valeur_marche) as variation_vm, "
+                 "count(*) filter (where a.cic <> b.cic) as nb_cic_modifies "
+                 "from (select * from qrt_s0602 where arrete = DATE '2026-06-30') a "
+                 "join (select * from qrt_s0602 where arrete = DATE '2026-09-30') b using (actif_id) "
+                 "where a.valeur_marche <> b.valeur_marche or a.cic <> b.cic group by b.classe order by b.classe",
+         remarque="Les 420 actifs sont présents aux deux dates : aucun entré ni sorti, l'écart vient des "
+                  "valorisations et de 8 changements de CIC. Sans `VAR`, PROC COMPARE signalerait aussi les 420 "
+                  "codes ISIN : dans les données fictives, l'ISIN est tiré au hasard à chaque arrêté, alors qu'un "
+                  "vrai titre garde le sien. C'est le genre d'écart qu'une comparaison ligne à ligne fait "
+                  "apparaître et qu'il faut expliquer avant de valider le QRT."),
 ]
 
 TABLES = ["gestion_contrats", "dwh_contrats", "compta_primes", "gestion_sinistres", "ref_activites_btp",
-          "placements_depositaire"]
+          "placements_depositaire", "qrt_s0602"]
 
 
 def corriges() -> dict[str, tuple[str, str]]:
@@ -231,7 +254,7 @@ def afficher_exercices() -> None:
     fait = {e["id"] for e in EXERCICES if st.session_state.get(f"fait_{e['id']}")}
 
     st.markdown(
-        "**13 exercices progressifs** sur les tables fictives du projet, des bases jusqu'à l'automatisation "
+        f"**{len(EXERCICES)} exercices progressifs** sur les tables fictives du projet, des bases jusqu'à l'automatisation "
         "d'une campagne de contrôles. Chaque exercice reprend un vrai contrôle QDD.")
     c1, c2, c3 = st.columns(3)
     with c1, st.container(border=True):
@@ -279,8 +302,9 @@ def afficher_exercices() -> None:
                     st.info(e["remarque"], icon=":material/search_insights:")
     with st.expander("E99 · Afficher tous les résultats pour les comparer", icon=":material/fact_check:"):
         st.code(code["E99"][1], language="sql")
-        st.caption("E04, E05, E06, E09, E12 et E13 créent une table sans l'afficher : ce bloc les imprime. "
+        st.caption("E04, E05, E06, E09, E12, E13 et E14 créent une table sans l'afficher : ce bloc les imprime. "
                    "E11 écrit son résultat dans le journal (lignes « NOTE: [QDD] »).")
     st.caption("Résultats attendus recalculés en SQL (DuckDB) sur les mêmes fichiers CSV que ceux chargés par SAS "
                "(sas/donnees_demo). Corrigés exécutés sur SAS OnDemand le 23/10/2026 : E01, E02, E03, E07, E08 et "
-               "E10 conformes ; les autres sont à comparer avec le bloc E99.")
+               "E10 conformes ; les autres sont à comparer avec le bloc E99. E14 (ajouté le 10/12/2026) n'a pas encore été "
+               "exécuté sur SAS.")

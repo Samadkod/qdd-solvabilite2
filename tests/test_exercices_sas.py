@@ -32,6 +32,14 @@ def test_resultats_attendus():
     e12 = r["E12"].set_index("segment")["ecart_relatif"]
     assert (e5.sort_index() - e12.sort_index()).abs().max() < 1e-12
     assert r["E13"]["nb_anomalies"].tolist() == [5, 25, 13, 6, 13, 16, 6, 12, 54]
+    # E14 (PROC COMPARE) : la somme des écarts par actif redonne l'écart du total S.06.02 entre T2 et T3
+    e14 = r["E14"].set_index("classe")
+    assert e14["nb_actifs_modifies"].to_dict() == {"ACTIONS": 60, "OBLIGATIONS": 360}
+    assert e14["nb_cic_modifies"].sum() == 8  # chiffre cité dans la remarque
+    con = ex._connexion()
+    t2, t3 = (con.execute(f"select sum(valeur_marche) from qrt_s0602 where arrete = DATE '{d}'").fetchone()[0]
+              for d in ("2026-06-30", "2026-09-30"))
+    assert abs(e14["variation_vm"].sum() - (t3 - t2)) < 1e-4
 
 
 def test_formatage_francais():

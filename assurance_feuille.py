@@ -145,6 +145,23 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F84', statut='À vérifier', titre='Exercice SAS E14 : expliquer l’écart d’un QRT avec PROC COMPARE',
+         pourquoi='Astuce lue par le propriétaire (10/12/2026) : comparer deux extractions S.06.02 ligne à ligne avec '
+                  'PROC COMPARE. Code juste (c’est l’exemple 6 de la documentation SAS), mais deux phrases corrigées '
+                  'd’après la documentation : la table OUT= garde aussi les actifs entrés ou sortis (seuls, en BASE ou '
+                  'en COMPARE), et LISTBASE / LISTCOMP n’écrivent que dans le rapport imprimé, que NOPRINT supprime. '
+                  'Exercice E14 sur qrt_s0602 du 30/06 au 30/09/2026 : 420 actifs modifiés, 8 CIC changés, aucun entré '
+                  'ni sorti ; la comparaison sans VAR montre aussi que l’ISIN fictif change à chaque arrêté.',
+         prerequis='Résultat attendu (DuckDB) dont la somme redonne l’écart du total S.06.02 (tests/test_exercices_sas.py) ; '
+                   'lint SAS OK ; pas encore exécuté sur SAS OnDemand.', effort='—'),
+    dict(id='F83', statut='À vérifier', titre='Synthèse : carte de verdict reprise de la vitrine',
+         pourquoi='Ce que la vitrine lisait mieux, appliqué à la Synthèse : carte sombre avec l’anneau de la note sur '
+                  '100 (couleur d’accent), deux écarts encadrés (à l’objectif, depuis N-1) au lieu d’une ligne de petit '
+                  'texte, phrase de verdict plus lisible (« une moyenne qui passe ne vaut pas feu vert »), « Comment '
+                  'lire » dans la carte, et pluriels accordés dans les points de vigilance (« 2 données critiques » '
+                  'au lieu de « donnée(s) critique(s) »). Mêmes chiffres, mêmes tuiles.',
+         prerequis='tests/test_visite_guidee.py (carte rendue par l’application, chiffres du moteur) ; captures '
+                   'ordinateur, téléphone, sombre.', effort='—'),
     dict(id='F82', statut='À vérifier', titre='Page vitrine légère, générée par le moteur (prototype)',
          pourquoi='Maquettes soumises par le propriétaire (09/12/2026) : bonnes idées (carte de verdict, sections '
                   'numérotées, carte des limites), mais plusieurs affirmations fausses ou non vérifiées (« les contrôles '
@@ -153,7 +170,8 @@ EXTENSIONS = [
                   'reprises : scripts/construire_vitrine.py écrit output/vitrine.html depuis le moteur (verdict, '
                   'vigilance, points critiques, Pareto, limites), sans ressource externe, avec un bouton vers '
                   'l’application. But : montrer l’essentiel en une seconde pendant le réveil de l’application. Deuxième version : anneau de la note sur 100 (« / 100 » au centre), couleur d’accent du Pareto plutôt qu’un vert « tout va bien », sans repère d’objectif (choix du propriétaire : l’objectif et les écarts sont dans les encadrés à côté) ; section « Ce que fait l’application » en six cartes, les deux assistants présentés avec un exemple de question vérifié, nombre de rapports lu dans le référentiel, limites dans une carte à part.',
-         prerequis='tests/test_vitrine.py (chiffres = moteur, affirmations écartées absentes). Hébergement à décider.',
+         prerequis='tests/test_vitrine.py (chiffres = moteur, affirmations écartées absentes, docs/index.html à jour). '
+                   'Hébergement : lien Artifact privé, puis GitHub Pages (dossier docs/ de main, activation dans les réglages du dépôt).',
          effort='—'),
     dict(id='F81', statut='Fait', titre='Assistant : 4 questions sans compte, et la raison du plafond dite',
          pourquoi='Retour d’un visiteur (09/12/2026) : 3 questions puis connexion Google, frustrant quand on veut juste '

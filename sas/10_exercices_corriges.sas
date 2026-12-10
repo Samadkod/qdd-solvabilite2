@@ -222,8 +222,36 @@ proc export data=work.journal_exercices outfile="&SORTIE./journal_exercices.csv"
   delimiter=";";
 run;
 
+/* ===== E14 | Expliquer l'écart d'un QRT entre deux trimestres (PROC COMPARE) ===== */
+/* Liste des placements S.06.02 au 30/06 contre le 30/09/2026, comparée ligne à ligne par actif.
+   ID impose que les deux tables soient triées sur actif_id.
+   OUTBASE, OUTCOMP et OUTDIF écrivent trois lignes par actif modifié (_TYPE_ = BASE, COMPARE, DIF) ;
+   OUTNOEQUAL écarte les actifs identiques. Un actif présent d'un seul côté (entré ou sorti) apparaît
+   seul, en BASE ou en COMPARE. NOPRINT supprime tout le rapport imprimé, y compris LISTBASE et LISTCOMP. */
+proc sort data=SI.qrt_s0602(where=(arrete = '30JUN2026'd)) out=work.s0602_t2; by actif_id; run;
+proc sort data=SI.qrt_s0602(where=(arrete = '30SEP2026'd)) out=work.s0602_t3; by actif_id; run;
+
+proc compare base=work.s0602_t2 compare=work.s0602_t3
+             out=work.ecarts outnoequal outbase outcomp outdif noprint;
+  id actif_id;
+  var valeur_marche cic;   /* sans VAR, toutes les colonnes communes sont comparées */
+run;
+
+/* Lignes DIF : valeur numérique = nouvelle - ancienne (.E si égale) ; texte : X là où un caractère change. */
+proc sql;
+  create table work.ecarts_resume as
+  select c.classe,
+         count(*) as nb_actifs_modifies,
+         sum(d.valeur_marche) as variation_vm format=comma18.2,
+         sum(index(d.cic, 'X') > 0) as nb_cic_modifies
+  from work.ecarts(where=(_type_ = 'DIF')) as d
+       inner join work.s0602_t3 as c on c.actif_id = d.actif_id
+  group by c.classe
+  order by c.classe;
+quit;
+
 /* ===== E99 | Afficher tous les résultats pour les comparer ===== */
-/* Les exercices E04, E05, E06, E09, E12 et E13 créent une table sans l'afficher : ce bloc les imprime,
+/* Les exercices E04, E05, E06, E09, E12, E13 et E14 créent une table sans l'afficher : ce bloc les imprime,
    à comparer au « résultat attendu » de chaque exercice dans l'application (page SAS pratique).
    E11 écrit son résultat dans le JOURNAL : chercher les lignes « NOTE: [QDD] ». */
 title "E04 - Primes acquises par segment";        proc print data=work.primes_gestion noobs; run;
@@ -232,4 +260,5 @@ title "E06 - Contrats en double";                  proc print data=work.doublons
 title "E09 - Codes activité hors nomenclature";     proc print data=work.activites_inconnues noobs; run;
 title "E12 - Rapprochement par boucle macro";       proc print data=work.rappro noobs; run;
 title "E13 - Journal des contrôles automatisés";    proc print data=work.journal_exercices noobs; run;
+title "E14 - Écarts S.06.02 entre le 30/06 et le 30/09/2026"; proc print data=work.ecarts_resume noobs; run;
 title;
