@@ -1325,6 +1325,11 @@ ARRET = "Arrêté à votre demande : la question n'a pas été traitée, rien n'
 ERREURS = ("L'assistant en direct est momentanément", "Arrêté à votre demande", "Trop de demandes", "Le service est surchargé",
            "Service injoignable", "Service trop lent")
 BADGE = "Lecture seule · chiffres tirés du moteur"
+INVITE = "Posez votre question… (vous pouvez joindre un fichier)"
+INVITE_DIAGNOSTIC = "Mode diagnostic : décrivez l'anomalie à enquêter (contrôle, donnée, objet)…"
+AIDE_DIAGNOSTIC = ("Enquête jusqu'à la ligne fautive : cause prouvée dans les données, objets fautifs, une action par "
+                   "objet. Plus de consultations, donc plus long et plus coûteux : 0,14 à 0,27 $ par enquête lors de "
+                   "l'évaluation du 27/11/2026, contre quelques centimes pour une question simple.")
 AVERTISSEMENT = "L'assistant lit les données, il ne modifie rien. Vérifiez sa réponse avant d'agir."
 
 
@@ -1672,7 +1677,12 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
                         + ("En mode démo, l'assistant ne répond pas en direct : en ligne, elle lui serait posée tout "
                            "de suite." if demo else "Budget de la visite atteint : posez-la lors d'une prochaine visite."),
                         icon=":material/forward:")
-        saisie = st.chat_input("Posez votre question… (vous pouvez joindre un fichier)", disabled=not cle or epuise,
+        if profil == "qdd":
+            with st.container(key="assistant_pastille_diag", horizontal=True, horizontal_alignment="right"):
+                st.toggle(":material/troubleshoot: Mode diagnostic", key="assistant_diagnostic",
+                          disabled=not cle or epuise, help=AIDE_DIAGNOSTIC)
+        enquete = profil == "qdd" and bool(st.session_state.get("assistant_diagnostic"))
+        saisie = st.chat_input(INVITE_DIAGNOSTIC if enquete else INVITE, disabled=not cle or epuise,
                                key="assistant_saisie", accept_file="multiple", file_type=TYPES_FICHIERS)
         fichiers = []
         if saisie is not None:
@@ -1682,10 +1692,6 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
                 fichiers = list(saisie.files or [])
                 question = (saisie.text or "").strip() or ("Explique-moi ce fichier." if fichiers else None)
         pied_g, pied_d = st.columns([3, 1.6], vertical_alignment="center")
-        if profil == "qdd":
-            pied_g.toggle("Mode diagnostic", key="assistant_diagnostic", disabled=not cle or epuise,
-                          help="Enquête jusqu'à la ligne fautive : cause prouvée dans les données, objets fautifs, "
-                               "une action par objet. Plus de consultations, donc plus long et plus coûteux.")
         pied_g.caption(":material/lock: " + AVERTISSEMENT)
         if dev:
             pied_d.markdown(anneau_html(cout_session, BUDGET_VISITE, conv["compteur"]["contexte"]), unsafe_allow_html=True)

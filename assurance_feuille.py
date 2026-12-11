@@ -145,6 +145,14 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F88', statut='À vérifier', titre='Assistant : « Mode diagnostic » en pastille au-dessus de la saisie',
+         pourquoi='Maquette du propriétaire (11/12/2026) : l’interrupteur était sous la saisie, vu trop tard. Il passe '
+                  'juste au-dessus, aligné à droite, en pastille, avec une icône d’enquête (pas d’étincelles « IA »). '
+                  'Activé, l’invite de la saisie change (« décrivez l’anomalie à enquêter ») et l’aide rappelle le coût '
+                  'mesuré (0,14 à 0,27 $ par enquête le 27/11/2026). Pas dans la barre elle-même : Streamlit ne le '
+                  'permet pas sans superposition CSS fragile sur téléphone.',
+         prerequis='Invite qui suit l’interrupteur (tests/test_priorites.py) ; captures ordinateur, téléphone, sombre.',
+         effort='—'),
     dict(id='F87', statut='À vérifier', titre='Synthèse : trois priorités chiffrées ; assistant : verdict en tête, vos messages à droite',
          pourquoi='Tri des propositions de Grok et d’une maquette d’assistant (11/12/2026) : images rejetées (chiffres '
                   'inventés, « conforme Solvency 2 », « Sources vérifiées »), idées déjà présentes écartées. Gardé : sur la '

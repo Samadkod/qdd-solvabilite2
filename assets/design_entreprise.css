@@ -606,3 +606,10 @@ header[data-testid="stHeader"] {background: #F6F4EF; border-bottom: 1px solid va
 .qdd-rep-verdict span {display: block; font-size: .68rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--qdd-gris);}
 .qdd-rep-verdict p {margin: .15rem 0 0; font-size: 1.02rem; font-weight: 600; color: var(--qdd-encre); line-height: 1.45;}
 @media (max-width: 640px) {[data-testid="stChatMessage"]:has(.qdd-msg-vous) {max-width: 92%;}}
+
+/* F88 : interrupteur « Mode diagnostic » en pastille, juste au-dessus de la saisie */
+.st-key-assistant_pastille_diag{margin-bottom:-.35rem}
+.st-key-assistant_pastille_diag [data-testid="stCheckbox"]{background:var(--qdd-surface);border:1px solid var(--qdd-ligne);
+  border-radius:999px;padding:.25rem .8rem .25rem .7rem;width:auto}
+.st-key-assistant_pastille_diag [data-testid="stCheckbox"]:has(input:checked){background:var(--qdd-accent-doux);border-color:var(--qdd-accent)}
+.st-key-assistant_pastille_diag [data-testid="stCheckbox"] p{font-size:.9rem;font-weight:500}

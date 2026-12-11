@@ -85,3 +85,19 @@ def test_page_assistant_badge_bulle_et_verdict(monkeypatch):
     assert "vérifiées" not in BADGE
     assert '<div class="qdd-msg-meta qdd-msg-vous">' in html
     assert '<div class="qdd-rep-verdict"><span>Verdict</span><p>oui.</p></div>' in html
+
+
+def test_pastille_diagnostic_avant_la_saisie_et_invite(monkeypatch):
+    """F88 : l'interrupteur est au-dessus de la saisie ; activé, l'invite de la saisie change."""
+    from assistant_qdd import INVITE, INVITE_DIAGNOSTIC, AIDE_DIAGNOSTIC
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "factice")
+    monkeypatch.delenv("ASSISTANT_MODE", raising=False)
+    at = AppTest.from_file(str(APP), default_timeout=300)
+    at.session_state["page"] = "assistant"
+    at.run()
+    assert not at.exception
+    assert at.chat_input[0].placeholder == INVITE
+    t = next(t for t in at.toggle if t.key == "assistant_diagnostic")
+    assert "0,14 à 0,27 $" in AIDE_DIAGNOSTIC
+    t.set_value(True).run()
+    assert at.chat_input[0].placeholder == INVITE_DIAGNOSTIC
