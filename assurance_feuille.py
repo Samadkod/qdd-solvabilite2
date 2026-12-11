@@ -382,6 +382,14 @@ EXTENSIONS = [
          prerequis='tests/test_pied_page.py : liens vers des pages existantes, charte fidèle au code (avis sans nom '
                    'ni adresse), traductions, pied présent et cliquable ; tests/test_assistant_qdd.py : cartes de '
                    'sélection.', effort='—'),
+    dict(id='E51', statut='En attente de décision', titre='Données fictives : ISIN redessiné à chaque arrêté',
+         pourquoi='Défaut trouvé en préparant l’exercice E14 (10/12/2026) : comparer qrt_s0602 du 30/06 au 30/09/2026 '
+                  'sans liste de variables montre que l’ISIN fictif de chaque actif change à chaque arrêté, alors qu’un '
+                  'ISIN est stable dans la réalité. Sans effet sur la note ni sur les 59 valeurs SAS (aucun contrôle ne '
+                  'compare l’ISIN d’un arrêté à l’autre), mais irréaliste pour un exercice de comparaison. Le corriger '
+                  'change les données générées et peut-être le contrôle C08 : décision du propriétaire attendue.',
+         prerequis='Si oui : ISIN tiré une fois par actif, autres tables identiques au bit près, valeurs de référence '
+                   'revérifiées, CSV SAS régénérés.', effort='Moyen'),
     dict(id='E50', statut='En attente de décision', titre='Garder le site public éveillé : changer de déclencheur',
          pourquoi='Constat du 09/12/2026 : la vérification horaire (verification_site.yml) réussit, mais GitHub ne lance '
                   'ses tâches programmées qu’environ deux fois par jour (écarts relevés de 9 h 18 à 14 h 36, dont '
