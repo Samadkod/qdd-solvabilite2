@@ -82,3 +82,25 @@ def test_page_controles_affiche_la_grille():
     at.selectbox(key="avancement_responsable").select("Actuariat").run()
     html = " ".join(m.value for m in at.markdown)
     assert not at.exception and "12 / 12" in html
+
+
+def test_deux_mesures_nommees_differemment():
+    """Revue du propriétaire (11/12/2026) : « à jour dans leur rythme » (grille) et « exécutés pour cet arrêté »
+    (panneau de droite) ne doivent pas se confondre ; l'exemple donné (contrôle annuel à jour, non exécuté pour
+    l'arrêté) existe dans les données : R05."""
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(str(RACINE / "streamlit_app.py"), default_timeout=300)
+    at.session_state["page"] = "controles"
+    at.run()
+    assert at.expander[0].label.startswith("Contrôles à jour dans leur rythme, par donnée")
+    textes = " ".join(m.value for m in at.markdown) + " ".join(x.value for x in at.caption)
+    assert "Points à jour dans leur rythme" in textes and "contrôles exécutés pour cet arrêté" in textes
+    assert "À jour n'est pas exécuté pour cet arrêté" in textes and "21 contrôles sur 25" in textes
+
+
+def test_exemple_du_controle_annuel(vues):
+    from suivi_controles import liste_suivi
+    df = liste_suivi(vues[-1])
+    r05 = df[df["Contrôle"] == "R05"]
+    assert (r05["Fréquence"] == "Annuelle").all() and (r05["Exécution"] == "Non réalisé").all()
+    assert (r05["Retard (périodes)"] == 0).all()

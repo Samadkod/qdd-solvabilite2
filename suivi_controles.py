@@ -195,10 +195,12 @@ def afficher_suivi(c: dict, execution: pd.DataFrame, aller, couleurs: dict, hist
 
     with detail, st.container(border=True):
         d = detail_campagne(df)
-        st.markdown(f"**Campagne {c['campagne']}**")
+        st.markdown(f"**Campagne {c['campagne']} · contrôles exécutés pour cet arrêté**")
         st.markdown(f'<div class="qdd-tuile-valeur">{d["avancement"] * 100:.0f} %</div>'.replace(".", ","),
                     unsafe_allow_html=True)
-        st.caption(f"des contrôles exécutés pour l'arrêté ({d['nb_executes']} sur {d['nb_controles']})")
+        st.caption(f"{d['nb_executes']} contrôles sur {d['nb_controles']} ont tourné pour l'arrêté du "
+                   f"{pd.Timestamp(c['date']):%d/%m/%Y}. À ne pas confondre avec les points « à jour dans leur "
+                   "rythme » de la grille du haut.")
         st.progress(d["avancement"])
         st.markdown(compteurs([("Exécuté", d["nb_executes"]), ("Non réalisé", d["nb_non_realises"])]
                               + ([("Saisi hors outil", d["nb_saisis"])] if d["nb_saisis"] else [])

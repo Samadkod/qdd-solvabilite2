@@ -151,7 +151,10 @@ EXTENSIONS = [
                   'une carte par donnée, jauge = points de contrôle à jour dans leur périodicité sur points prévus, '
                   'pourcentage dans la jauge (pas de tuile qui le répète), statut de la donnée et anomalies non '
                   'clôturées à la place, cartes graves d’abord, filtre par responsable. La jauge mesure l’avancement, '
-                  'jamais la note : une note de 97 % peut être Bloquante.',
+                  'jamais la note : une note de 97 % peut être Bloquante. Après la revue du propriétaire : bloc repliable '
+                  '(ouvert par défaut) au-dessus du tableau, qui reste inchangé ; deux mesures nommées sans ambiguïté, '
+                  '« à jour dans leur rythme » (grille) et « exécutés pour cet arrêté » (panneau de droite), avec '
+                  'l’exemple du contrôle annuel R05.',
          prerequis='Chiffres égaux au moteur et aux valeurs de référence (58 / 64 à jour, 6 en retard, 7 anomalies dont '
                    '5 hautes, 2 / 8 hors tolérance) ; filtre qui partage les points (tests/test_avancement.py) ; '
                    'captures ordinateur, téléphone, sombre.', effort='—'),

@@ -108,7 +108,7 @@ def grille_html(cs: list[dict]) -> str:
 
 
 def tuiles_html(r: dict) -> str:
-    tuiles = [("Points à jour", f"{r['a_jour']} / {r['points']}", "refaits dans leur périodicité"),
+    tuiles = [("Points à jour dans leur rythme", f"{r['a_jour']} / {r['points']}", "refaits dans leur périodicité"),
               ("Points en retard", str(r["en_retard"]), "à refaire, résultat pénalisé"),
               ("Anomalies non clôturées", str(r["anomalies"]),
                f"dont {r['anomalies_hautes']} de gravité haute" if r["anomalies"] else "registre à jour"),
@@ -119,9 +119,10 @@ def tuiles_html(r: dict) -> str:
 
 def afficher(c: dict) -> None:
     import streamlit as st
-    with st.container(border=True, key="qdd_avancement"):
+    with st.expander(f"Contrôles à jour dans leur rythme, par donnée · campagne {c['campagne']}", expanded=True,
+                     icon=":material/speed:"), st.container(key="qdd_avancement"):
         g, d = st.columns([3, 1.3], vertical_alignment="center")
-        g.markdown(f"**Avancement de la campagne {c['campagne']}, par donnée**")
+        g.caption("Repliez ce bloc pour aller directement au tableau détaillé des points de contrôle.")
         qui = d.selectbox("Responsable", [TOUS] + responsables(c), key="avancement_responsable",
                           label_visibility="collapsed")
         st.markdown(tuiles_html(resume(c, qui)), unsafe_allow_html=True)
@@ -130,6 +131,8 @@ def afficher(c: dict) -> None:
             st.info("Ce responsable n'a aucun point de contrôle : seules ses anomalies sont comptées ci-dessus.")
         else:
             st.markdown(grille_html(cs), unsafe_allow_html=True)
-        st.caption("**Jauge** : points de contrôle à jour (refaits dans leur périodicité) sur points prévus, pour la "
-                   "donnée. Elle mesure l'avancement, pas la qualité : la qualité est le statut sous la jauge. "
-                   "Cartes classées par gravité, puis de la moins avancée à la plus avancée.")
+        st.caption("**Jauge** : points de contrôle à jour dans leur rythme (refaits dans leur périodicité) sur points "
+                   "prévus, pour la donnée. Elle mesure l'avancement, pas la qualité : la qualité est le statut sous "
+                   "la jauge. Cartes classées par gravité, puis de la moins avancée à la plus avancée. **À jour n'est "
+                   "pas exécuté pour cet arrêté** (panneau de droite plus bas) : un contrôle annuel fait en décembre "
+                   "dernier est à jour en septembre sans avoir tourné pour l'arrêté.")
