@@ -118,7 +118,7 @@ EN = {
     "Des livrables pour documenter et partager la revue": "Deliverables to document and share the review",
     "Registre des anomalies · CSV": "Issue log · CSV", "Contrôles en anomalie · CSV": "Failing controls · CSV",
     "Rapport complet · Excel": "Full report · Excel",
-    "Points de vigilance": "Attention points", "Priorités de la campagne": "Campaign priorities", "Gain recalculé par le moteur, action par action": "Gain recomputed by the engine, action by action", "Indicateurs de la campagne": "Campaign indicators",
+    "Points de vigilance": "Attention points", "Indicateurs de la campagne": "Campaign indicators",
     "Points critiques hors seuil": "Critical points below threshold", "Note": "Score", "Objectif": "Target",
     "Écart à l'objectif": "Gap to target", "Depuis N-1": "Since N-1",
     "au-dessus de l'objectif": "above target", "sous l'objectif": "below target",

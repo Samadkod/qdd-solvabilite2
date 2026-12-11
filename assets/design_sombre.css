@@ -80,8 +80,6 @@ header[data-testid="stHeader"] {background: #0E1A24;}
 .qdd-av-statut.vert {background: #173a2a; color: #7fd8a4;} .qdd-av-statut.orange {background: #3a2e17; color: #f0b45a;}
 .qdd-av-statut.rouge {background: #3d1f1f; color: #f2a0a0;}
 .qdd-av-ano {color: #f2a0a0;}
-.qdd-prio-n {color: #0b151e;}
-.qdd-prio-qui .retard {color: #f2a0a0;}
 
 /* F88 : pastille du mode diagnostic */
 .st-key-assistant_pastille_diag [data-testid="stCheckbox"]{background:#16232f;border-color:rgba(255,255,255,.14)}

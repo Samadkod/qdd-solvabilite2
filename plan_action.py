@@ -48,83 +48,18 @@ def actions(c: dict, plan: pd.DataFrame) -> list[dict]:
     return lignes
 
 
-def plan_calcule(c: dict):
-    """Plan du moteur (gain.plan_prioritaire), gardé en cache : partagé par la page Relances et la Synthèse."""
-    import streamlit as st
-
-    @st.cache_data(show_spinner="Recalcul du plan par le moteur…", max_entries=12)
-    def _calcul(campagne: str, _c: dict, _p, cle: str):
-        from gain import plan_prioritaire
-        return plan_prioritaire(_c, _p)
-
-    params = c["params"]
-    return _calcul(c["campagne"], c, params, repr(params))
-
-
-VERBES = {"Refaire": "Refaire", "Corriger": "Corriger"}
-
-
-def priorites(plan: pd.DataFrame, bilan: dict, arrete, n: int = 3) -> dict:
-    """Les n premières actions du plan, en une ligne chacune, et la note atteinte après elles (recalcul cumulé du
-    moteur : colonne note_cumulee). Demande du propriétaire (11/12/2026), version courte du plan de la page Relances."""
-    arrete = pd.Timestamp(arrete)
-    lignes = []
-    for r in plan.head(n).itertuples(index=False):
-        ech = pd.Timestamp(r.echeance) if pd.notna(r.echeance) else pd.NaT
-        lignes.append({
-            "verbe": next((v for k, v in VERBES.items() if str(r.action).startswith(k)), str(r.action)),
-            "point": point(r.point), "libelle": str(r.libelle), "responsable": str(r.responsable),
-            "gain": float(r.gain_etape), "echeance": ech,
-            "retard": bool(pd.notna(ech) and ech < arrete)})
-    k = len(lignes)
-    apres = float(plan["note_cumulee"].iloc[k - 1]) if k else bilan["note_avant"]
-    return {"lignes": lignes, "note_avant": bilan["note_avant"], "note_apres": apres, "toutes": k == len(plan),
-            "hors_apres": len(bilan["hors_apres"]) if k == len(plan) else None, "total": len(plan)}
-
-
-def priorites_html(p: dict) -> str:
-    rangs = []
-    for n, x in enumerate(p["lignes"], 1):
-        if pd.isna(x["echeance"]):
-            ech = "sans échéance"
-        else:
-            ech = (f"dépassée depuis le {x['echeance']:%d/%m/%Y}" if x["retard"]
-                   else f"avant le {x['echeance']:%d/%m/%Y}")
-        rangs.append(f'<div class="qdd-prio"><span class="qdd-prio-n">{n}</span>'
-                     f'<span class="qdd-prio-quoi"><b>{escape(x["verbe"])} {escape(x["point"])}</b> '
-                     f'<em>{escape(x["libelle"])}</em></span>'
-                     f'<span class="qdd-prio-qui">{escape(x["responsable"])} · '
-                     f'<span class="{"retard" if x["retard"] else ""}">{escape(ech)}</span></span>'
-                     f'<span class="qdd-prio-gain">{_pt(x["gain"])}</span></div>')
-    bilan = f"Ces {len(p['lignes'])} actions faites : note {_pct(p['note_avant'])} % → <b>{_pct(p['note_apres'])} %</b>"
-    if p["hors_apres"] is not None:
-        bilan += (" · aucune donnée critique hors tolérance" if p["hors_apres"] == 0
-                  else f" · {p['hors_apres']} donnée(s) critique(s) hors tolérance")
-    return f'<div class="qdd-prios">{"".join(rangs)}<div class="qdd-prio-bilan">{bilan}</div></div>'
-
-
-def afficher_priorites(c: dict, aller) -> None:
-    """Synthèse : trois lignes, puis le lien vers le plan complet (page Relances)."""
-    import streamlit as st
-    if c.get("params") is None or "donnees" not in c:
-        return
-    plan, bilan = plan_calcule(c)
-    if plan.empty:
-        return
-    p = priorites(plan, bilan, c["date"])
-    st.markdown(priorites_html(p), unsafe_allow_html=True)
-    if st.button("Voir le plan complet et qui relancer", key="synthese_priorites", type="tertiary",
-                 icon=":material/arrow_forward:"):
-        aller("relances")
-
-
 def afficher(c: dict, df_relances: pd.DataFrame) -> None:
     import streamlit as st
     params = c.get("params")
     if params is None or "donnees" not in c:
         return
 
-    plan, bilan = plan_calcule(c)
+    @st.cache_data(show_spinner="Recalcul du plan par le moteur…", max_entries=12)
+    def _calcul(campagne: str, _c: dict, _p, cle: str):
+        from gain import plan_prioritaire
+        return plan_prioritaire(_c, _p)
+
+    plan, bilan = _calcul(c["campagne"], c, params, repr(params))
     lignes = actions(c, plan)
     if not lignes:
         return

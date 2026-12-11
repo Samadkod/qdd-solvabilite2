@@ -1,9 +1,8 @@
-"""Synthèse : trois priorités chiffrées par le moteur ; assistant : verdict en tête, vos messages à droite, badge.
-Revue des maquettes de Grok (11/12/2026) : on garde ce qui est vrai et utile, rien d'inventé."""
+"""Assistant : verdict en tête, vos messages à droite, badge, pastille du mode diagnostic (F87, F88).
+Le plan d'action reste sur la page Relances, pas sur la Synthèse (décision du propriétaire)."""
 import re
 from pathlib import Path
 
-import pandas as pd
 import pytest
 
 pytest.importorskip("streamlit")
@@ -18,36 +17,17 @@ def _texte(at) -> str:
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", brut)).replace("&#x27;", "'")
 
 
-@pytest.fixture(scope="module")
-def synthese():
-    a = AppTest.from_file(str(APP), default_timeout=300)
-    a.session_state["page"] = "synthese"
-    return a.run()
-
-
-def test_trois_priorites_sous_la_vigilance(synthese):
-    """Mêmes chiffres que le plan de la page Relances (tests/test_plan_action.py) : R03, R04, C07, puis 99,30 %."""
-    assert not synthese.exception
-    t = _texte(synthese)
-    attendus = ["Points de vigilance", "Priorités de la campagne",
-                "1 Corriger R03 · RC décennale Provisions gestion vs entrepôt vs actuariat",
-                "Actuariat · dépassée depuis le 30/05/2026 +1,06 pt",
-                "2 Refaire R04 · RC décennale", "Contrôle de gestion · avant le 30/10/2026 +0,44 pt",
-                "3 Refaire C07 · Transverse", "Direction sinistres · dépassée depuis le 30/07/2026 +0,31 pt",
-                "Ces 3 actions faites : note 97,49 % → 99,30 % · aucune donnée critique hors tolérance"]
-    positions = [t.index(x) for x in attendus]
-    assert positions == sorted(positions)
-    assert any(b.label == "Voir le plan complet et qui relancer" for b in synthese.button)
-
-
-def test_priorites_sans_toutes_les_actions():
-    """Plan plus long que 3 actions : la note affichée est la note cumulée après la 3e, sans bilan des données."""
-    from plan_action import priorites
-    plan = pd.DataFrame({"action": ["Refaire le contrôle"] * 4, "point": ["C01|TOUS", "C02|TOUS", "C03|TOUS", "C04|TOUS"],
-                         "libelle": ["a", "b", "c", "d"], "responsable": ["x"] * 4, "gain_etape": [0.4, 0.3, 0.2, 0.1],
-                         "echeance": [pd.NaT] * 4, "note_cumulee": [0.95, 0.96, 0.97, 0.98]})
-    p = priorites(plan, {"note_avant": 0.94, "hors_apres": []}, "2026-09-30")
-    assert len(p["lignes"]) == 3 and p["note_apres"] == 0.97 and p["hors_apres"] is None
+def test_plan_reste_dans_relances_pas_dans_la_synthese():
+    """Décision du propriétaire (06/12/2026, confirmée le 11/12/2026) : le plan d'action est sur la page Relances,
+    pas sur la Synthèse, qui renvoie déjà vers les listes par ses points de vigilance."""
+    at = AppTest.from_file(str(APP), default_timeout=300)
+    at.session_state["page"] = "synthese"
+    at.run()
+    assert not at.exception
+    t = _texte(at)
+    assert "Points de vigilance" in t
+    assert "Priorités de la campagne" not in t and "Par où commencer" not in t
+    assert not (RACINE / "assurance_synthese.py").read_text(encoding="utf-8").count("plan_action")
 
 
 def test_verdict_isole_en_tete():

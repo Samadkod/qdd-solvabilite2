@@ -151,19 +151,17 @@ EXTENSIONS = [
                   'Activé, l’invite de la saisie change (« décrivez l’anomalie à enquêter ») et l’aide rappelle le coût '
                   'mesuré (0,14 à 0,27 $ par enquête le 27/11/2026). Pas dans la barre elle-même : Streamlit ne le '
                   'permet pas sans superposition CSS fragile sur téléphone.',
-         prerequis='Invite qui suit l’interrupteur (tests/test_priorites.py) ; captures ordinateur, téléphone, sombre.',
+         prerequis='Invite qui suit l’interrupteur (tests/test_assistant_rendu.py) ; captures ordinateur, téléphone, sombre.',
          effort='—'),
-    dict(id='F87', statut='À vérifier', titre='Synthèse : trois priorités chiffrées ; assistant : verdict en tête, vos messages à droite',
+    dict(id='F87', statut='À vérifier', titre='Assistant : verdict en tête, vos messages à droite, badge honnête',
          pourquoi='Tri des propositions de Grok et d’une maquette d’assistant (11/12/2026) : images rejetées (chiffres '
-                  'inventés, « conforme Solvency 2 », « Sources vérifiées »), idées déjà présentes écartées. Gardé : sur la '
-                  'Synthèse, sous les points de vigilance, les 3 premières actions du plan de la page Relances '
-                  '(gain.plan_prioritaire : R03, R04, C07 ; 97,49 % → 99,30 %, aucune donnée hors tolérance) avec un lien '
-                  'vers le plan complet. Version minimale, car le propriétaire avait décidé le 06/12/2026 que le plan '
-                  'n’avait pas sa place dans la Synthèse : à confirmer. Assistant : vos questions à droite dans une bulle, '
-                  'le verdict isolé en tête de la réponse (sans pastille « Conforme »), badge « Lecture seule · chiffres '
-                  'tirés du moteur » au lieu d’une promesse de vérification.',
-         prerequis='Mêmes chiffres que le plan de la page Relances ; verdict échappé (pas de HTML injecté) '
-                   '(tests/test_priorites.py) ; captures ordinateur, téléphone, sombre.', effort='—'),
+                  'inventés, « conforme Solvency 2 », « Sources vérifiées »), idées déjà présentes écartées. Gardé : vos '
+                  'questions à droite dans une bulle, le verdict isolé en tête de la réponse (sans pastille « Conforme »), '
+                  'badge « Lecture seule · chiffres tirés du moteur » au lieu d’une promesse de vérification. Écarté après '
+                  'essai : trois priorités sur la Synthèse ; le propriétaire maintient sa décision du 06/12/2026, le plan '
+                  'd’action reste sur la page Relances (doublon avec les points de vigilance).',
+         prerequis='Verdict échappé (pas de HTML injecté) ; Synthèse sans plan d’action (tests/test_assistant_rendu.py) ; '
+                   'captures ordinateur, téléphone, sombre.', effort='—'),
     dict(id='F86', statut='À vérifier', titre='Page Contrôles : avancement de la campagne, une carte par donnée',
          pourquoi='Idée reprise d’un tableau de bord de suivi apprécié par le propriétaire (11/12/2026 ; capture gardée '
                   'hors du dépôt) : un filtre, quelques chiffres de contexte, une grille de cartes à demi-jauge. Adaptée : '
