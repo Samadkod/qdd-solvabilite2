@@ -578,3 +578,31 @@ header[data-testid="stHeader"] {background: #F6F4EF; border-bottom: 1px solid va
 @media (max-width: 640px) {.qdd-av-grille {grid-template-columns: repeat(2, minmax(0, 1fr));} .qdd-av-tuiles {grid-template-columns: repeat(2, minmax(0, 1fr));}
   .qdd-av-tuile b {font-size: 1.25rem;} .qdd-av-carte {padding: .5rem .45rem;} .qdd-av-nom {font-size: .78rem;}
   .qdd-av-pied, .qdd-av-ano {font-size: .68rem; line-height: 1.3;}}
+/* Synthèse : trois priorités de la campagne (11/12/2026) */
+.qdd-prios {background: var(--qdd-surface); border: 1px solid var(--qdd-ligne); border-radius: 6px; overflow: hidden;}
+.qdd-prio {display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) auto auto; gap: .75rem; align-items: center;
+  padding: .55rem .9rem; font-size: .86rem;}
+.qdd-prio + .qdd-prio {border-top: 1px solid var(--qdd-ligne);}
+.qdd-prio-n {width: 1.45rem; height: 1.45rem; border-radius: 50%; background: var(--qdd-accent); color: #fff;
+  font-size: .75rem; font-weight: 600; display: flex; align-items: center; justify-content: center;}
+.qdd-prio-quoi {color: var(--qdd-encre); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.qdd-prio-quoi em {font-style: normal; color: var(--qdd-gris); margin-left: .3rem;}
+.qdd-prio-qui {font-size: .78rem; color: var(--qdd-gris); white-space: nowrap;}
+.qdd-prio-qui .retard {color: #AD3030; font-weight: 600;}
+.qdd-prio-gain {font-weight: 600; color: var(--qdd-accent); font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 4.6rem; text-align: right;}
+.qdd-prio-bilan {padding: .5rem .9rem; background: var(--qdd-accent-doux); font-size: .82rem; color: var(--qdd-encre);}
+@media (max-width: 640px) {.qdd-prio {grid-template-columns: 1.6rem minmax(0, 1fr) auto; row-gap: .15rem;}
+  .qdd-prio-quoi {white-space: normal;} .qdd-prio-qui {grid-column: 2; grid-row: 2; white-space: normal;}
+  .qdd-prio-gain {grid-column: 3; grid-row: 1;}}
+/* Assistant : vos messages à droite, verdict en tête de réponse, badge (11/12/2026) */
+[data-testid="stChatMessage"]:has(.qdd-msg-vous) {flex-direction: row-reverse; margin-left: auto; max-width: 78%;
+  background: var(--qdd-accent-doux); border-radius: 12px 12px 2px 12px; padding: .6rem .9rem;}
+[data-testid="stChatMessage"]:has(.qdd-msg-vous) .qdd-msg-meta {text-align: right;}
+.qdd-badge-assist {display: inline-block; font-size: .74rem; font-weight: 600; color: var(--qdd-gris);
+  border: 1px solid var(--qdd-ligne); border-radius: 999px; padding: .12rem .7rem; margin-bottom: .45rem; background: var(--qdd-surface);}
+.qdd-badge-assist::before {content: "\1F512\FE0E"; margin-right: .35rem; font-size: .7rem;}
+.qdd-rep-verdict {border-left: 3px solid var(--qdd-accent); padding: .1rem 0 .55rem .8rem; margin: .2rem 0 .7rem;
+  border-bottom: 1px solid var(--qdd-ligne);}
+.qdd-rep-verdict span {display: block; font-size: .68rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--qdd-gris);}
+.qdd-rep-verdict p {margin: .15rem 0 0; font-size: 1.02rem; font-weight: 600; color: var(--qdd-encre); line-height: 1.45;}
+@media (max-width: 640px) {[data-testid="stChatMessage"]:has(.qdd-msg-vous) {max-width: 92%;}}

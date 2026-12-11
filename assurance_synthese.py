@@ -160,6 +160,12 @@ def afficher_synthese(c: dict, prev: dict | None, xlsx: bytes, aller, df_lignes:
             if st.button(tr(action), key=f"action_{page}_{action}", type="tertiary", icon=":material/arrow_forward:"):
                 aller(page, **etat)
 
+    # Trois priorités chiffrées par le moteur, version courte du plan de la page Relances (11/12/2026).
+    with gauche:
+        from plan_action import afficher_priorites
+        section("Priorités de la campagne", "Gain recalculé par le moteur, action par action")
+        afficher_priorites(c, aller)
+
     if df_lignes is not None:
         from operations_qdd.ui import afficher_diagnostic
         with gauche:

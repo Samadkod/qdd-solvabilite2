@@ -1092,8 +1092,32 @@ def separer_notes(texte: str) -> list[tuple[str, str]]:
     return morceaux
 
 
+VERDICT_TETE = re.compile(r"^\s*\*\*Verdict\s*:\*\*\s*(.+?)(?:\n\s*\n|\Z)", re.S)
+
+
+def _md_court(t: str) -> str:
+    """Gras et code d'une ligne de Markdown en HTML, le reste échappé (verdict affiché en tête de réponse)."""
+    from html import escape
+    t = escape(" ".join(t.split()))
+    t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
+    return re.sub(r"`(.+?)`", r"<code>\1</code>", t)
+
+
+def separer_verdict(texte: str) -> tuple[str | None, str]:
+    """« **Verdict :** … » en tête de réponse : isolé pour être affiché en tête de carte (maquettes revues le
+    11/12/2026 : on garde le verdict mis en avant, sans pastille de statut ni coche, réservées au moteur)."""
+    m = VERDICT_TETE.match(texte)
+    if not m:
+        return None, texte
+    return m.group(1).strip(), texte[m.end():]
+
+
 def afficher_reponse(texte: str) -> None:
     import streamlit as st
+    verdict, texte = separer_verdict(texte)
+    if verdict:
+        st.markdown(f'<div class="qdd-rep-verdict"><span>Verdict</span><p>{_md_court(verdict)}</p></div>',
+                    unsafe_allow_html=True)
     for genre, contenu in decouper_reponse(lignes_de_tete(texte)):
         if genre == "tableau":
             st.dataframe(contenu, hide_index=True, width="stretch")
@@ -1300,6 +1324,7 @@ def ajouter_preparee(conv: dict, r: dict) -> None:
 ARRET = "Arrêté à votre demande : la question n'a pas été traitée, rien n'a été modifié. Reposez-la quand vous voulez."
 ERREURS = ("L'assistant en direct est momentanément", "Arrêté à votre demande", "Trop de demandes", "Le service est surchargé",
            "Service injoignable", "Service trop lent")
+BADGE = "Lecture seule · chiffres tirés du moteur"
 AVERTISSEMENT = "L'assistant lit les données, il ne modifie rien. Vérifiez sa réponse avant d'agir."
 
 
@@ -1474,6 +1499,9 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
         transmise = st.session_state.pop("assistant_question_transmise", None)
         # deux cartes côte à côte : l'assistant actif se voit tout de suite (retour d'une bêta-testeuse, 04/12/2026 :
         # le menu déroulant passait inaperçu) ; un clic sur l'autre carte l'ouvre
+        # Badge honnête (revue des maquettes de Grok, 11/12/2026 : « sources vérifiées » promettait une garantie que
+        # personne ne donne ; les sources sont consultées, les chiffres viennent du moteur).
+        st.markdown(f'<div class="qdd-badge-assist">{BADGE}</div>', unsafe_allow_html=True)
         with st.container(key="assistant_choix"):
             for cle_p, col in zip(PROFILS, st.columns(len(PROFILS), gap="small")):
                 p_, actif_p = PROFILS[cle_p], cle_p == profil
@@ -1535,7 +1563,7 @@ def afficher(c: dict, camps: list, var: pd.DataFrame, base: Path) -> None:
         for n, m in enumerate(conv["fil"]):
             if m["role"] == "user":
                 with st.chat_message("user", avatar=":material/person:"):
-                    st.markdown(f'<div class="qdd-msg-meta">Vous · {date_courte(m["date"])}</div>',
+                    st.markdown(f'<div class="qdd-msg-meta qdd-msg-vous">Vous · {date_courte(m["date"])}</div>',
                                 unsafe_allow_html=True)
                     for x in m.get("pieces", []):
                         st.markdown(f'<div class="qdd-piece">{x}</div>', unsafe_allow_html=True)
