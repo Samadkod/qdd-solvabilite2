@@ -125,3 +125,73 @@ def test_table_et_copies_sur_deux_lignes():
     assert lignes_de_tete(t) == t.replace("\n", "\n\n")
     assert lignes_de_tete("a\n\n**Copies :** b") == "a\n\n**Copies :** b"  # déjà séparé : inchangé
     assert lignes_de_tete("x\n**Gras** y") == "x\n**Gras** y"  # seules les lignes de tête connues
+
+
+def test_consignes_de_redaction_dans_les_deux_profils():
+    """Leçons des captures d'un assistant de données en production (11/12/2026) : hypothèse confirmée ou corrigée,
+    date de calcul sous un tableau (date d'arrêté, jamais du jour), codes en pastilles, fin de réponse séparée."""
+    import assistant_qdd as aq
+    for s in (aq.SYSTEME, aq.SYSTEME_CATALOGUE):
+        bloc = s[s.index("Rédaction d'une réponse d'analyse"):]
+        for attendu in ("Votre lecture est juste", "juste en partie", "Calculé au", "date_arrete", "jamais du jour",
+                        "`C07`", "**Point à surveiller :**", "**Point urgent :**", "**Conclusion :**",
+                        "risque métier ou un point bloquant", "seulement s'ils ont un contenu"):
+            assert attendu in bloc, attendu
+    assert "règle de longueur reste prioritaire" in open(aq.__file__, encoding="utf-8").read()
+    assert "**Point urgent :**" in aq.DIAGNOSTIC
+
+
+def test_bandeau_des_consultations_par_famille_et_temps_total():
+    cons = [{"outil": "requete_sql", "duree": 0.4}, {"outil": "requete_sql", "duree": 0.6},
+            {"outil": "dictionnaire", "duree": 0.25}, {"outil": "anomalies", "duree": None}]
+    h = sd.resume(cons)
+    assert "2 requêtes SQL" in h and "1 référentiel" in h and "1 consultation du moteur" in h
+    assert "1,2 s de consultation" in h
+    assert sd.resume([]) == ""
+    assert "rien n'a été modifié ni déclenché" in sd.LECTURE_SEULE
+
+
+def test_reponse_affiche_bandeau_et_lecture_seule(monkeypatch):
+    """Une réponse avec consultations montre le bandeau au-dessus et la ligne « lecture seule » dessous ;
+    une réponse sans consultation n'en montre aucun."""
+    from pathlib import Path
+
+    import anthropic
+    from streamlit.testing.v1 import AppTest
+
+    from assistant_qdd import _nouvelle
+    racine = Path(__file__).resolve().parent.parent
+
+    def interdit(*a, **k):
+        raise AssertionError("aucun appel à l'API")
+    monkeypatch.setattr(anthropic, "Anthropic", interdit)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "factice")
+    monkeypatch.delenv("ASSISTANT_MODE", raising=False)
+    conv = _nouvelle("N")
+    conv["titre"] = "Essai"
+    rep = {"role": "assistant", "texte": "**Verdict :** oui.", "sources": [], "erreur": False, "date": conv["cree"],
+           "duree": 2.0, "avis": None, "reflexion": [], "jetons": 10, "cout": 0.01,
+           "consultations": [{"nom": "Requête SQL (lecture seule)", "outil": "requete_sql", "appel": "SELECT 1",
+                              "elements": 1, "duree": 0.5, "erreur": False, "entree": {}, "resultat": {}}]}
+    conv["fil"] += [{"role": "user", "texte": "q", "date": conv["cree"], "pieces": []}, rep]
+    at = AppTest.from_file(str(racine / "streamlit_app.py"), default_timeout=300)
+    at.session_state["page"] = "assistant"
+    at.session_state["assistant_convs"] = [conv]
+    at.run()
+    assert not at.exception
+    html = " ".join(m.value for m in at.markdown)
+    assert "<div class=\"qdd-resume-cons\">" in html and "1 requête SQL" in html and "0,5 s de consultation" in html
+    assert "<div class=\"qdd-lecture-seule\">" in html
+    rep["consultations"] = []
+    at.run()
+    html = " ".join(m.value for m in at.markdown)
+    assert "<div class=\"qdd-resume-cons\">" not in html and "<div class=\"qdd-lecture-seule\">" not in html
+
+
+def test_note_de_calcul_isolee_sous_le_tableau():
+    from assistant_qdd import separer_notes
+    t = "| a |\n|---|\n| 1 |\n\n\\* Calculé au 30/09/2026 (date d'arrêté de la campagne).\n\n**Conclusion :** rien."
+    m = separer_notes(t)
+    assert ("note", "* Calculé au 30/09/2026 (date d'arrêté de la campagne).") in m
+    assert m[-1][0] == "texte" and "Conclusion" in m[-1][1]
+    assert separer_notes("* une puce ordinaire") == [("texte", "* une puce ordinaire")]

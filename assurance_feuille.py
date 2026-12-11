@@ -145,6 +145,17 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F85', statut='À vérifier', titre='Assistants : réponses d’analyse mieux structurées',
+         pourquoi='Leçons tirées de captures d’un assistant de données en production (11/12/2026 ; captures gardées '
+                  'hors du dépôt, seules les idées sont reprises). Consignes communes aux deux profils : l’hypothèse '
+                  'de l’utilisateur confirmée ou corrigée dès la première phrase, une note « Calculé au … (date '
+                  'd’arrêté) » sous un tableau à colonne calculée, les codes en pastilles, et une fin de réponse en '
+                  '« Point à surveiller », « Point urgent » (échéance comparée à l’arrêté) et « Conclusion » (risque '
+                  'métier ou point bloquant), seulement si elles ont un contenu. Affichage : bandeau des consultations '
+                  'par famille avec le temps total au-dessus de la réponse, ligne « Lecture seule : rien n’a été '
+                  'modifié ni déclenché » dessous.',
+         prerequis='Consignes et rendu testés sans appel à l’API (tests/test_suivi_direct.py) ; la règle de longueur '
+                   'reste prioritaire ; à évaluer en ligne sur quelques questions d’analyse.', effort='—'),
     dict(id='F84', statut='À vérifier', titre='Exercice SAS E14 : expliquer l’écart d’un QRT avec PROC COMPARE',
          pourquoi='Astuce lue par le propriétaire (10/12/2026) : comparer deux extractions S.06.02 ligne à ligne avec '
                   'PROC COMPARE. Code juste (c’est l’exemple 6 de la documentation SAS), mais deux phrases corrigées '

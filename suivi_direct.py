@@ -72,3 +72,22 @@ def rendu(etapes: list[dict], duree: float, reflexion: str = "") -> str:
              '</div></div>')
     html += f'<div class="qdd-suivi-etapes">{"".join(lignes)}</div>' if lignes else ""
     return html + "</div>"
+
+
+LECTURE_SEULE = "Lecture seule : rien n'a été modifié ni déclenché."
+
+
+def resume(consultations: list[dict]) -> str:
+    """Bandeau au-dessus d'une réponse terminée : consultations par famille et temps total (captures d'un assistant
+    de données en production, 11/12/2026). Vide s'il n'y a eu aucune consultation."""
+    if not consultations:
+        return ""
+    familles: dict[tuple[str, str], int] = {}
+    for x in consultations:
+        f = FAMILLES.get(x.get("outil", ""), MOTEUR)
+        familles[f] = familles.get(f, 0) + 1
+    total = sum(x.get("duree") or 0 for x in consultations)
+    puces = "".join(f'<span class="qdd-suivi-puce">{escape(_compte(n, f))}</span>' for f, n in familles.items())
+    temps = f"{total:.1f} s".replace(".", ",")
+    return (f'<div class="qdd-resume-cons">{puces}<span class="qdd-resume-temps">{temps} de consultation</span>'
+            '</div>')

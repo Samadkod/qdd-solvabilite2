@@ -542,3 +542,13 @@ header[data-testid="stHeader"] {background: #F6F4EF; border-bottom: 1px solid va
   .qdd-verdict-gauche {justify-self: center;}
   .qdd-delta {min-width: 0; flex: 1;}
 }
+/* Assistant : bandeau des consultations, codes en pastilles, ligne « lecture seule » (11/12/2026) */
+.qdd-resume-cons {display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: .1rem 0 .4rem;}
+.qdd-resume-temps {font-size: .72rem; color: var(--qdd-gris); font-variant-numeric: tabular-nums; margin-left: .2rem;}
+[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] p code,
+[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] li code {font-size: .78em; font-weight: 600;
+  color: var(--qdd-encre); background: var(--qdd-fond); border: 1px solid var(--qdd-ligne); border-radius: 999px;
+  padding: .05rem .45rem; white-space: nowrap;}
+.qdd-lecture-seule {font-size: .74rem; color: var(--qdd-gris); margin-top: .5rem; border-top: 1px dashed var(--qdd-ligne);
+  padding-top: .35rem;}
+.qdd-lecture-seule::before {content: "\1F512\FE0E"; margin-right: .3rem; font-size: .7rem;}
