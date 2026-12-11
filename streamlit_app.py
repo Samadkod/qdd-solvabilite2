@@ -30,6 +30,7 @@ from qdd_s2.niveau2 import niveau2_par_campagne
 from qdd_s2.moteur import Parametres
 from qdd_s2.gouvernance import cycle_de_vie
 from suivi_controles import afficher_suivi
+from avancement import afficher as afficher_avancement
 from assistant_qdd import afficher as afficher_assistant, cle_api
 from fiche_assistant import afficher as afficher_fiche_assistant
 from relances import afficher as afficher_relances
@@ -425,6 +426,7 @@ def page_donnees() -> None:
 
 
 def page_controles() -> None:
+    afficher_avancement(c)
     afficher_suivi(c, execution_cache(str(base_fictive()), c["date"]), aller, COULEUR, camps[:k + 1])
     _niveau2()
     with st.expander("Tableau technique (toutes les colonnes du moteur)"):

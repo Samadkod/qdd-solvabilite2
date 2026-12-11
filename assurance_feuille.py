@@ -145,6 +145,16 @@ EXTENSIONS = [
                   'la page au lieu de répondre de mémoire.',
          prerequis='Notice découpée en points et vérifiée contre le texte du document ; à évaluer en ligne sur des '
                    'questions réglementaires.', effort='—'),
+    dict(id='F86', statut='À vérifier', titre='Page Contrôles : avancement de la campagne, une carte par donnée',
+         pourquoi='Idée reprise d’un tableau de bord de suivi apprécié par le propriétaire (11/12/2026 ; capture gardée '
+                  'hors du dépôt) : un filtre, quelques chiffres de contexte, une grille de cartes à demi-jauge. Adaptée : '
+                  'une carte par donnée, jauge = points de contrôle à jour dans leur périodicité sur points prévus, '
+                  'pourcentage dans la jauge (pas de tuile qui le répète), statut de la donnée et anomalies non '
+                  'clôturées à la place, cartes graves d’abord, filtre par responsable. La jauge mesure l’avancement, '
+                  'jamais la note : une note de 97 % peut être Bloquante.',
+         prerequis='Chiffres égaux au moteur et aux valeurs de référence (58 / 64 à jour, 6 en retard, 7 anomalies dont '
+                   '5 hautes, 2 / 8 hors tolérance) ; filtre qui partage les points (tests/test_avancement.py) ; '
+                   'captures ordinateur, téléphone, sombre.', effort='—'),
     dict(id='F85', statut='À vérifier', titre='Assistants : réponses d’analyse mieux structurées',
          pourquoi='Leçons tirées de captures d’un assistant de données en production (11/12/2026 ; captures gardées '
                   'hors du dépôt, seules les idées sont reprises). Consignes communes aux deux profils : l’hypothèse '

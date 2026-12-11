@@ -76,3 +76,7 @@ header[data-testid="stHeader"] {background: #0E1A24;}
 .qdd-verdict .qdd-verdict-etat {color: #f0b45a;} .qdd-verdict.ok .qdd-verdict-etat {color: #6fcf97;} .qdd-verdict.ko .qdd-verdict-etat {color: #f2827b;}
 [data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] p code,
 [data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] li code {background: #0f1c27;}
+.qdd-av-statut {background: #22323f; color: #c3cfda;}
+.qdd-av-statut.vert {background: #173a2a; color: #7fd8a4;} .qdd-av-statut.orange {background: #3a2e17; color: #f0b45a;}
+.qdd-av-statut.rouge {background: #3d1f1f; color: #f2a0a0;}
+.qdd-av-ano {color: #f2a0a0;}

@@ -552,3 +552,29 @@ header[data-testid="stHeader"] {background: #F6F4EF; border-bottom: 1px solid va
 .qdd-lecture-seule {font-size: .74rem; color: var(--qdd-gris); margin-top: .5rem; border-top: 1px dashed var(--qdd-ligne);
   padding-top: .35rem;}
 .qdd-lecture-seule::before {content: "\1F512\FE0E"; margin-right: .3rem; font-size: .7rem;}
+/* Page Contrôles : avancement de la campagne par donnée (11/12/2026) */
+.qdd-av-tuiles {display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .6rem; margin: .2rem 0 .8rem;}
+.qdd-av-tuile {border: 1px solid var(--qdd-ligne); border-radius: 4px; background: var(--qdd-surface); padding: .55rem .8rem;}
+.qdd-av-tuile span {display: block; font-size: .72rem; font-weight: 600; color: var(--qdd-gris); text-transform: uppercase; letter-spacing: .05em;}
+.qdd-av-tuile b {display: block; font-size: 1.55rem; font-weight: 600; color: var(--qdd-encre); font-variant-numeric: tabular-nums; line-height: 1.25;}
+.qdd-av-tuile small {display: block; font-size: .74rem; line-height: 1.35; color: var(--qdd-gris);}
+.qdd-av-grille {display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: .6rem;}
+.qdd-av-carte {border: 1px solid var(--qdd-ligne); border-top: 3px solid #9aa6b2; border-radius: 4px;
+  background: var(--qdd-surface); padding: .6rem .75rem .65rem; display: flex; flex-direction: column; align-items: center; text-align: center;}
+.qdd-av-carte.rouge {border-top-color: #c0392b;} .qdd-av-carte.orange {border-top-color: #d08a00;} .qdd-av-carte.vert {border-top-color: #2e8b57;}
+.qdd-av-nom {font-size: .84rem; font-weight: 600; color: var(--qdd-encre); min-height: 2.3em; line-height: 1.25;}
+.qdd-jauge {width: 150px; max-width: 100%; margin: .25rem 0 0;}
+.qdd-jauge path {fill: none; stroke-width: 12;}
+.qdd-jauge .fond {stroke: var(--qdd-ligne);}
+.qdd-jauge .arc {stroke: var(--qdd-accent);}
+.qdd-jauge .v {font-size: 17px; font-weight: 600; fill: var(--qdd-encre); font-variant-numeric: tabular-nums;}
+.qdd-jauge .b {font-size: 9px; fill: var(--qdd-gris);}
+.qdd-av-pied {font-size: .74rem; color: var(--qdd-gris); margin: .15rem 0 .4rem; font-variant-numeric: tabular-nums;}
+.qdd-av-statut {font-size: .72rem; font-weight: 600; border-radius: 999px; padding: .08rem .6rem; background: #eceff2; color: #4a5866;}
+.qdd-av-statut.vert {background: #DCF1E4; color: #22744A;} .qdd-av-statut.orange {background: #FBEBCB; color: #9C6400;}
+.qdd-av-statut.rouge {background: #F8DEDE; color: #AD3030;}
+.qdd-av-ano {font-size: .74rem; color: #AD3030; margin-top: .35rem; font-weight: 600;}
+.qdd-av-ano.ok {color: var(--qdd-gris); font-weight: 400;}
+@media (max-width: 640px) {.qdd-av-grille {grid-template-columns: repeat(2, minmax(0, 1fr));} .qdd-av-tuiles {grid-template-columns: repeat(2, minmax(0, 1fr));}
+  .qdd-av-tuile b {font-size: 1.25rem;} .qdd-av-carte {padding: .5rem .45rem;} .qdd-av-nom {font-size: .78rem;}
+  .qdd-av-pied, .qdd-av-ano {font-size: .68rem; line-height: 1.3;}}
